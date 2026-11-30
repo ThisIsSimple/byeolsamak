@@ -134,7 +134,7 @@ export function skyBackdrop(): string {
   // 말풍선과 히어로 글자를 피해 이름표 양옆 띠에만 둔다
   const left = constellation([[22, 108], [56, 90], [94, 104], [130, 88]], [0, 1, 2, 3])
   const right = constellation([[352, 92], [388, 108], [420, 86], [456, 112], [434, 134]], [0, 1, 2, 3, 4])
-  const twinkles = [[14, 160], [470, 58], [318, 142], [466, 196], [12, 226]]
+  const twinkles = [[14, 160], [470, 58], [318, 142], [466, 196], [176, 126]]
     .map(([x, y], i) => star5(x!, y!, i % 2 ? 9 : 12, `tw tw-${i}`))
     .join('')
   return `
