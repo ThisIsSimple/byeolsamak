@@ -1,49 +1,38 @@
 import './styles.css'
-import { postReading, readPerson, renderReading, wireCalendar } from './api.js'
-import { personFields, placeList } from './person-fields.js'
+import { startFlow } from './flow.js'
+import { personFields, placeList, reuseButton, wirePerson, wireReuse } from './form.js'
+import { wireSheetButtons } from './sheet.js'
+import { themeArt, themeById } from './themes.js'
+import { dateBadge, mountChrome } from './ui.js'
 
-const THEME_TITLES: Record<string, string> = {
-  'new-year-2027': '2027 신년운세',
-  'christmas-love': '이브 연애 일기예보',
-  natal: '타고난 사주',
-  'money-work-2027': '2027 돈·일',
-  'love-2027': '2027 연애운',
-}
+mountChrome()
 
-const theme = new URLSearchParams(location.search).get('theme') ?? ''
-const title = THEME_TITLES[theme]
-const heading = document.querySelector('#title')
+const theme = themeById(new URLSearchParams(location.search).get('theme'))
 const form = document.querySelector('#birth')
 const fields = document.querySelector('#fields')
-const error = document.querySelector('#error')
-const result = document.querySelector('#result')
+const head = document.querySelector('#theme-head')
 
-if (
-  !title ||
-  !(form instanceof HTMLFormElement) ||
-  !fields ||
-  !(error instanceof HTMLElement) ||
-  !(result instanceof HTMLElement) ||
-  !heading
-) {
-  location.replace('/')
+if (!theme || theme.id === 'compatibility' || !(form instanceof HTMLFormElement) || !fields || !head) {
+  location.replace(theme?.id === 'compatibility' ? '/compatibility.html' : '/')
 } else {
-  heading.textContent = `${title} 미리보기`
-  document.title = `${title} · 별사막`
-  fields.innerHTML = personFields() + placeList
-  wireCalendar(form)
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault()
-    error.hidden = true
-    try {
-      const person = readPerson(form)
-      const payload = await postReading(`/api/v1/readings/${theme}`, { person, preview: true })
-      result.hidden = false
-      renderReading(result, payload)
-      result.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    } catch (caught) {
-      error.hidden = false
-      error.textContent = caught instanceof Error ? caught.message : '풀이를 받지 못했어요.'
-    }
-  })
+  document.title = `${theme.title} · 별사막`
+  head.innerHTML = `
+    <div class="theme-head theme-card--${theme.tone} on-card" data-testid="theme-card">
+      ${themeArt(theme)}
+      <div class="theme-head__text">
+        <h1 class="theme-head__title display">${theme.title}</h1>
+        <p class="theme-head__sub">${theme.sub}</p>
+        <p class="theme-head__price">미리보기 무료 · 전체 ${dateBadge(1)}</p>
+      </div>
+    </div>`
+  fields.innerHTML = `
+    ${reuseButton()}
+    ${personFields()}
+    ${placeList}
+    <p class="form-error" data-form-error role="alert" hidden></p>`
+  wirePerson(form)
+  wireReuse(form)
+  startFlow({ form, theme: () => theme.id })
 }
+
+wireSheetButtons()

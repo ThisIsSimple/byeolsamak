@@ -2,36 +2,47 @@
 <html lang="ko">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>별사막</title>
-    <meta name="description" content="여울이가 읽어 주는 사주. 미리보기는 무료, 전체는 대추야자 1알." />
-    <meta name="theme-color" content="#1F2340" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>별사막 · 여울이가 읽어 주는 990원 사주</title>
+    <meta name="description" content="생일만 알려 주면 여울이가 모래 위에 별을 이어 사주를 읽어 줘요. 미리보기는 무료, 전체는 대추야자 1알 990원." />
+    <meta name="theme-color" content="#0B0D1F" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="별사막" />
+    <meta property="og:title" content="별사막 · 여울이가 읽어 주는 990원 사주" />
+    <meta property="og:description" content="생일만 알려 주면 여울이가 모래 위에 별을 이어 사주를 읽어 줘요. 미리보기는 무료, 전체는 대추야자 1알 990원." />
+    <meta property="og:url" content="https://saju.yeodam.ai/" />
+    <meta property="og:image" content="https://saju.yeodam.ai/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/mascot.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
   </head>
   <body>
-    <div class="wrap">
-      <header class="site-header">
-        <a class="brand" href="/">별사막<small>여울이</small></a>
+    <div class="page" data-page="landing">
+      <div class="sky" aria-hidden="true"></div>
+      <header class="site-header col">
+        <a class="brand" href="/" aria-label="별사막 처음으로">별사막</a>
+        <button class="text-btn" type="button" data-open-sheet="login">로그인</button>
       </header>
-      <main>
-        <section class="hero">
-          <img src="/mascot.svg" alt="모래색 사막여우 여울이" width="120" height="105" />
-          <h1>별사막</h1>
-          <p class="lede">밤사막의 여울이가 모래 위에 별을 이어 드려요. 큰 귀로 듣고, 텐트 등불 아래에서 짧게 말해요.</p>
-          <p class="price">미리보기는 무료 · 전체 풀이는 대추야자 1알, 990원</p>
-        </section>
-        <section class="themes" aria-label="주제">
-          <a class="card" href="/read.html?theme=new-year-2027"><strong>2027 신년운세</strong><span>한 해와 열두 달. 중심 풀이.</span></a>
-          <a class="card" href="/read.html?theme=christmas-love"><strong>이브 연애 일기예보</strong><span>크리스마스 전후의 연애 공기.</span></a>
-          <a class="card" href="/read.html?theme=natal"><strong>타고난 사주</strong><span>원국, 오행, 대운.</span></a>
-          <a class="card" href="/read.html?theme=money-work-2027"><strong>2027 돈·일</strong><span>그해의 돈과 일.</span></a>
-          <a class="card" href="/read.html?theme=love-2027"><strong>2027 연애운</strong><span>그해의 마음.</span></a>
-          <a class="card" href="/compatibility.html"><strong>궁합</strong><span>두 사람의 별을 나란히.</span></a>
-        </section>
+      <main class="col">
+        <div data-stage="form">
+          <section class="hero" aria-labelledby="hero-line">
+            <h1 class="sr-only">별사막, 여울이가 읽어 주는 사주</h1>
+            <p class="bubble bubble--right hero__bubble" id="hero-line"><strong>생일만 알려 주면<br />별을 이어 볼게요!</strong></p>
+            <p class="hero__price" id="hero-price"></p>
+            <img class="hero__yeoul" src="/yeoul/sit.svg" alt="모래 언덕에 앉은 사막여우 여울이" width="200" height="220" fetchpriority="high" />
+          </section>
+          <form id="birth" class="ticket on-card" data-testid="birth-form" novalidate aria-label="생일 입력"></form>
+          <div id="below"></div>
+        </div>
+        <section id="loading" data-stage="loading" hidden></section>
+        <section id="result" class="result" data-testid="result" data-stage="result" hidden></section>
       </main>
-      <footer class="site-footer">
-        <p><strong>여담 시리즈</strong></p>
-        <p>사업자 정보 자리. yeodam.ai에 적힌 상호와 등록번호를 여기에 넣습니다.</p>
-      </footer>
+      <footer class="site-footer"></footer>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

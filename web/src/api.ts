@@ -30,6 +30,7 @@ export interface ReadingView {
   sections: Array<{ id: string; title: string; body: string }>
   scores: Array<{ key: string; label: string; score: number }>
   lucky: { color: string; direction: string; number: number; item: string }
+  months?: Array<{ month: number; keyword: string; body: string; score: number }>
   outro: string
   factLine: string
 }
@@ -59,19 +60,20 @@ export async function postReading(path: string, body: unknown): Promise<ReadingR
   return payload as ReadingResponse
 }
 
+/** 폼 값을 API 입력으로 바꾼다. 이름이 비면 "손님", 출생지가 비면 "서울". 날짜 8자리 → YYYY-MM-DD, 시간 4자리 → HH:MM. */
 export function readPerson(form: HTMLFormElement, prefix = ''): PersonInput {
   const field = (name: string) => form.elements.namedItem(prefix + name) as HTMLInputElement | HTMLSelectElement | null
-  const nickname = field('nickname')?.value.trim() ?? ''
+  const nickname = field('nickname')?.value.trim() || '손님'
   const gender = field('gender')?.value === 'male' ? 'male' : 'female'
   const calendar = field('calendar')?.value === 'lunar' ? 'lunar' : 'solar'
   const leap = (form.elements.namedItem(prefix + 'leap') as HTMLInputElement | null)?.checked === true
-  const date = field('date')?.value ?? ''
+  const dateDigits = (field('date')?.value ?? '').replace(/\D/g, '')
   const unknown = (form.elements.namedItem(prefix + 'unknown') as HTMLInputElement | null)?.checked === true
-  const timeValue = field('time')?.value ?? ''
-  const place = field('place')?.value.trim() ?? ''
+  const timeDigits = (field('time')?.value ?? '').replace(/\D/g, '')
+  const place = field('place')?.value.trim() || '서울'
   const lonRaw = field('longitude')?.value.trim() ?? ''
-  if (!nickname || !date || !place) throw new Error('이름, 날짜, 출생지를 입력해 주세요.')
-  if (!unknown && !timeValue) throw new Error('시간을 입력하거나, 시간을 모른다고 표시해 주세요.')
+  if (dateDigits.length !== 8) throw new Error('생년월일을 숫자 8자리로 적어 주세요.')
+  if (!unknown && timeDigits.length !== 4) throw new Error('시간을 숫자 4자리로 적거나, 모른다고 표시해 주세요.')
   const birthplace: PersonInput['birthplace'] = { name: place }
   if (lonRaw) {
     const longitude = Number(lonRaw)
@@ -83,63 +85,8 @@ export function readPerson(form: HTMLFormElement, prefix = ''): PersonInput {
     gender,
     calendar,
     isLeapMonth: calendar === 'lunar' && leap,
-    date,
-    time: unknown ? null : timeValue,
+    date: `${dateDigits.slice(0, 4)}-${dateDigits.slice(4, 6)}-${dateDigits.slice(6, 8)}`,
+    time: unknown ? null : `${timeDigits.slice(0, 2)}:${timeDigits.slice(2, 4)}`,
     birthplace,
   }
-}
-
-export function renderReading(target: HTMLElement, payload: ReadingResponse): void {
-  const people = payload.charts
-    .map((chart) => {
-      const hour = chart.pillars.hour ? chart.pillars.hour.hanja : '시주 없음'
-      const elements = ['목', '화', '토', '금', '수']
-        .map((name) => `${name} ${chart.elements[name] ?? 0}`)
-        .join(' ')
-      return `<p class="pillars">${chart.nickname} ${chart.pillars.year.hanja} ${chart.pillars.month.hanja} ${chart.pillars.day.hanja} ${hour}</p><p class="note">오행 ${elements}</p>`
-    })
-    .join('')
-  const sections = payload.reading.sections
-    .map((section) => `<h2>${escapeHtml(section.title)}</h2><p>${escapeHtml(section.body)}</p>`)
-    .join('')
-  const scores = payload.reading.scores
-    .map((score) => `<div class="score"><span>${escapeHtml(score.label)}</span><span>${score.score}</span></div>`)
-    .join('')
-  const sample = payload.sample
-    ? '<p class="sample">예시 풀이예요. Gemini 키가 없어 고정된 문장으로 보여 드려요.</p>'
-    : ''
-  target.innerHTML = `
-    ${sample}
-    <h1>${escapeHtml(payload.title)} 미리보기</h1>
-    ${people}
-    <p>${escapeHtml(payload.reading.intro)}</p>
-    <p>${escapeHtml(payload.reading.summary)}</p>
-    ${sections}
-    ${scores}
-    <p class="note">행운의 색 ${escapeHtml(payload.reading.lucky.color)} · ${escapeHtml(payload.reading.lucky.direction)} · 숫자 ${payload.reading.lucky.number} · ${escapeHtml(payload.reading.lucky.item)}</p>
-    <p>${escapeHtml(payload.reading.outro)}</p>
-    <button class="cta" type="button" disabled>대추야자 1알로 전체 보기</button>
-    <p class="note">결제는 아직 열리지 않았어요. 전체 풀이는 대추야자 1알, 990원이에요.</p>
-  `
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-}
-
-export function wireCalendar(form: HTMLFormElement, prefix = ''): void {
-  const calendar = form.elements.namedItem(prefix + 'calendar') as HTMLSelectElement | null
-  const leap = form.querySelector<HTMLElement>(`[data-leap="${prefix}"]`)
-  const unknown = form.elements.namedItem(prefix + 'unknown') as HTMLInputElement | null
-  const time = form.elements.namedItem(prefix + 'time') as HTMLInputElement | null
-  const sync = () => {
-    if (leap) leap.hidden = calendar?.value !== 'lunar'
-    if (time && unknown) time.disabled = unknown.checked
-  }
-  calendar?.addEventListener('change', sync)
-  unknown?.addEventListener('change', sync)
-  sync()
 }
