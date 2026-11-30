@@ -7,6 +7,7 @@ import { createProviderFromEnv } from '../llm/index.js'
 import { priceRatesFromEnv, type PriceRates } from '../llm/pricing.js'
 import type { LlmProvider } from '../llm/types.js'
 import { generateReading } from '../reading/service.js'
+import { caseLatencies, percentile } from './stats.js'
 import { THEME_IDS, type ThemeId } from '../reading/themes.js'
 
 interface PersonaFile {
@@ -197,7 +198,7 @@ function renderReport(input: {
 }): string {
   const passed = input.results.filter((item) => item.ok)
   const failed = input.results.filter((item) => !item.ok)
-  const latencies = passed.map((item) => item.latencyMs).sort((a, b) => a - b)
+  const latencies = caseLatencies(input.results)
   const inputTokens = sum(input.results.map((item) => item.inputTokens))
   const outputTokens = sum(input.results.map((item) => item.outputTokens))
   const krw = Math.round(sum(input.results.map((item) => item.estimatedKrw)) * 100) / 100
@@ -218,7 +219,7 @@ function renderReport(input: {
     `- 케이스: ${input.results.length} (본편 + 2027 신년 preview + 궁합 1쌍)`,
     `- 통과: ${passed.length} / ${input.results.length}`,
     `- 총 시간: ${input.elapsedMs} ms`,
-    `- 지연 p50 / p95 / max: ${pct(latencies, 0.5)} / ${pct(latencies, 0.95)} / ${latencies.at(-1) ?? 0} ms`,
+    `- 지연 p50 / p95 / max: ${percentile(latencies, 0.5)} / ${percentile(latencies, 0.95)} / ${latencies.at(-1) ?? 0} ms (통과와 실패를 모두 포함)`,
     `- 토큰 입력 / 출력: ${inputTokens} / ${outputTokens}`,
     `- 추정 원화: ${krw} KRW`,
     `- 단가: 입력 $${input.rates.inputUsdPerMtok}/1M, 출력 $${input.rates.outputUsdPerMtok}/1M, 1 USD = ${input.rates.usdKrw} KRW`,
@@ -248,12 +249,6 @@ function renderReport(input: {
 
 function sum(values: number[]): number {
   return values.reduce((total, value) => total + value, 0)
-}
-
-function pct(sorted: number[], p: number): number {
-  if (sorted.length === 0) return 0
-  const index = Math.min(sorted.length - 1, Math.max(0, Math.ceil(p * sorted.length) - 1))
-  return sorted[index]
 }
 
 function flag(args: string[], name: string): string | undefined {

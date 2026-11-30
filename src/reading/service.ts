@@ -3,7 +3,10 @@ import type { ReadingCache } from '../cache/memory.js'
 import type { Chart } from '../calc/chart.js'
 import { estimateKrw, type PriceRates } from '../llm/pricing.js'
 import type { LlmProvider, TokenUsage } from '../llm/types.js'
+import { checkMinorReading } from './age.js'
 import { checkClaims, expectedFactLine } from './claims.js'
+import { toGeminiSchema } from './gemini-schema.js'
+import { normalizeReading } from './normalize.js'
 import { buildMessages } from './prompts.js'
 import { formatZodError, readingSchema, type Reading } from './schema.js'
 import type { ThemeId } from './themes.js'
@@ -74,6 +77,7 @@ export async function generateReading(args: {
   const started = Date.now()
 
   for (let attempt = 1; attempt <= 2; attempt++) {
+    const schema = schemaFor(args.theme, args.preview)
     const response = await args.provider.complete({
       messages: buildMessages({
         theme: args.theme,
@@ -83,6 +87,7 @@ export async function generateReading(args: {
         retry,
       }),
       temperature: 0.7,
+      responseSchema: toGeminiSchema(schema),
     })
     total.inputTokens += response.usage.inputTokens
     total.outputTokens += response.usage.outputTokens
@@ -93,9 +98,15 @@ export async function generateReading(args: {
       retry = { reason: lastReason, previous: response.text }
       continue
     }
-    const checked = schemaFor(args.theme, args.preview).safeParse(parsed.value)
+    const checked = schema.safeParse(normalizeReading(parsed.value))
     if (!checked.success) {
       lastReason = formatZodError(checked.error)
+      retry = { reason: lastReason, previous: response.text }
+      continue
+    }
+    const age = checkMinorReading(checked.data, args.charts)
+    if (!age.ok) {
+      lastReason = age.reason
       retry = { reason: lastReason, previous: response.text }
       continue
     }

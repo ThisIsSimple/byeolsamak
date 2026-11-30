@@ -1,6 +1,6 @@
 import type { LlmProvider, LlmRequest, LlmResponse } from './types.js'
 
-const DEFAULT_MODEL = 'gemini-2.5-flash'
+const DEFAULT_MODEL = 'gemini-3.8-flash'
 
 export class GeminiProvider implements LlmProvider {
   readonly id = 'gemini' as const
@@ -34,6 +34,7 @@ export class GeminiProvider implements LlmProvider {
           generationConfig: {
             temperature: request.temperature ?? 0.7,
             responseMimeType: 'application/json',
+            ...(request.responseSchema ? { responseSchema: request.responseSchema } : {}),
           },
         }),
       },

@@ -6,6 +6,8 @@ export interface LlmMessage {
 export interface LlmRequest {
   messages: LlmMessage[]
   temperature?: number
+  /** Gemini responseSchema. Mock ignores it. */
+  responseSchema?: Record<string, unknown>
 }
 
 export interface TokenUsage {

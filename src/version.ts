@@ -2,7 +2,7 @@
 export const CALC_VERSION = '1'
 
 /** Bump when prompt text changes so cached readings are not reused. */
-export const PROMPT_VERSION = '1'
+export const PROMPT_VERSION = '2'
 
 /** Calculation core. The cross-check pipeline that picked this library is a separate tool. */
 export const ENGINE = 'manseryeok@2.0.0'

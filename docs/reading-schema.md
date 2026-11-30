@@ -30,7 +30,10 @@
 - `sections`는 본편 2–6개, 미리보기 1–2개. `body`는 900자 이하.
 - `scores`는 1–6개. `score`는 0–100 정수.
 - `lucky.number`는 0–99 정수.
-- `months`는 `new-year-2027`, `money-work-2027`, `love-2027`의 본편에서만 길이 12다. 1월부터 12월이 각각 한 번씩이다. 미리보기, 타고난 사주, 이브 연애 일기예보, 궁합은 달을 생략하거나 최대 1개다.
+- `months`는 `new-year-2027`, `money-work-2027`, `love-2027`의 본편에서만 길이 12다. 1월부터 12월이 각각 한 번씩이다. 각 달은 `keyword`, `score`, `body`(조언 한 문장)만 가진다. `body`에 절기 이름과 간지를 다시 적지 않는다. 미리보기, 타고난 사주, 이브 연애 일기예보, 궁합은 달을 생략하거나 최대 1개다.
+- 서버는 검증 전에 가까운 키를 고친다. `sections[].content`는 `body`, 달의 `summary`/`fortune`/`advice`는 `body`다. `lucky.item`과 `lucky.direction`은 다른 이름으로 와도 같은 칸으로 옮긴다. 값이 없으면 만들지 않는다.
+- Gemini에는 이 zod 스키마로 만든 `responseSchema`와 `responseMimeType: application/json`을 보낸다. 기본 모델은 `gemini-3.8-flash`다. `gemini-2.5-flash`는 새 키에서 404다.
+- 2027년 세는나이가 15세 미만이면 연애, 크리스마스 연애, 돈·일의 투자·계약 주제를 친구·가족·공부·용돈으로 바꾼다. 본문에 그 표현이 남으면 한 번 다시 받는다.
 
 ## factLine
 

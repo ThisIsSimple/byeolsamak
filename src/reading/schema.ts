@@ -5,7 +5,7 @@ import { THEMES } from './themes.js'
 const sectionSchema = z.object({
   id: z.string().min(1).max(40),
   title: z.string().min(1).max(40),
-  body: z.string().min(1).max(900),
+  body: z.string().min(1).max(900).describe('해요체 본문. 키 이름은 body이며 content가 아니다.'),
 })
 
 const scoreSchema = z.object({
@@ -17,15 +17,19 @@ const scoreSchema = z.object({
 
 const luckySchema = z.object({
   color: z.string().min(1).max(20),
-  direction: z.string().min(1).max(20),
+  direction: z.string().min(1).max(20).describe('방향. direction 키는 필수다.'),
   number: z.number().int().min(0).max(99),
-  item: z.string().min(1).max(40),
+  item: z.string().min(1).max(40).describe('물건. item 키는 필수다.'),
 })
 
 export const monthSchema = z.object({
   month: z.number().int().min(1).max(12),
-  keyword: z.string().min(1).max(40),
-  body: z.string().min(1).max(800),
+  keyword: z.string().min(1).max(40).describe('그 달의 짧은 낱말.'),
+  body: z
+    .string()
+    .min(1)
+    .max(160)
+    .describe('조언 한 문장, 해요체. 절기 이름과 간지를 다시 적지 않는다.'),
   score: z.number().int().min(0).max(100),
 })
 

@@ -8,8 +8,9 @@ export interface PriceRates {
 
 export function priceRatesFromEnv(env: EnvLike): PriceRates {
   return {
-    inputUsdPerMtok: numberEnv(env.GEMINI_INPUT_USD_PER_MTOK, 0.3),
-    outputUsdPerMtok: numberEnv(env.GEMINI_OUTPUT_USD_PER_MTOK, 2.5),
+    // gemini-3.8-flash intro list price through 2026-12-31.
+    inputUsdPerMtok: numberEnv(env.GEMINI_INPUT_USD_PER_MTOK, 0.75),
+    outputUsdPerMtok: numberEnv(env.GEMINI_OUTPUT_USD_PER_MTOK, 3.75),
     usdKrw: numberEnv(env.USD_KRW, 1400),
   }
 }

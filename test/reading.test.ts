@@ -4,7 +4,7 @@ import { MemoryCache } from '../src/cache/memory.js'
 import { readingCacheKey, stableStringify } from '../src/cache/key.js'
 import { calculateChart } from '../src/calc/chart.js'
 import { MockProvider, renderMockReading } from '../src/llm/mock.js'
-import { estimateKrw } from '../src/llm/pricing.js'
+import { estimateKrw, priceRatesFromEnv } from '../src/llm/pricing.js'
 import type { LlmProvider, LlmResponse } from '../src/llm/types.js'
 import { checkClaims, expectedFactLine } from '../src/reading/claims.js'
 import { ReadingError, generateReading } from '../src/reading/service.js'
@@ -39,11 +39,12 @@ describe('reading schema and claims', () => {
     expect(claim.ok).toBe(false)
   })
 
-  it('prices tokens in KRW at 1400 per USD', () => {
-    const rates = { inputUsdPerMtok: 0.3, outputUsdPerMtok: 2.5, usdKrw: 1400 }
-    // $0.30 × 1,400 = 420원 per 1,000,000 input tokens. $2.50 × 2,000,000 / 1,000,000 × 1,400 = 7,000원.
-    expect(estimateKrw({ inputTokens: 1_000_000, outputTokens: 0 }, rates)).toBe(420)
-    expect(estimateKrw({ inputTokens: 0, outputTokens: 2_000_000 }, rates)).toBe(7_000)
+  it('prices the gemini-3.8-flash intro list price at 1400 KRW per USD', () => {
+    const rates = priceRatesFromEnv({})
+    expect(rates).toMatchObject({ inputUsdPerMtok: 0.75, outputUsdPerMtok: 3.75, usdKrw: 1400 })
+    // $0.75 × 1,400 = 1,050원 per 1,000,000 input tokens. $3.75 × 1,400 = 5,250원 per 1,000,000 output tokens.
+    expect(estimateKrw({ inputTokens: 1_000_000, outputTokens: 0 }, rates)).toBe(1050)
+    expect(estimateKrw({ inputTokens: 0, outputTokens: 1_000_000 }, rates)).toBe(5250)
   })
 
   it('retries once when the first model output is not JSON', async () => {

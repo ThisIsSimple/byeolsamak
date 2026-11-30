@@ -21,10 +21,10 @@
   "routes": [{ "pattern": "saju.yeodam.ai", "custom_domain": true }],
   "vars": {
     "APP_BASE_URL": "https://saju.yeodam.ai",
-    "GEMINI_MODEL": "gemini-2.5-flash",
+    "GEMINI_MODEL": "gemini-3.8-flash",
     "USD_KRW": "1400",
-    "GEMINI_INPUT_USD_PER_MTOK": "0.30",
-    "GEMINI_OUTPUT_USD_PER_MTOK": "2.50"
+    "GEMINI_INPUT_USD_PER_MTOK": "0.75",
+    "GEMINI_OUTPUT_USD_PER_MTOK": "3.75"
   }
   // GEMINI_API_KEY is a secret, not a var:
   //   npx wrangler secret put GEMINI_API_KEY

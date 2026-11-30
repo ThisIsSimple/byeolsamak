@@ -1,4 +1,5 @@
 import type { Chart } from '../calc/chart.js'
+import { readingIsMinor } from '../reading/age.js'
 import type { Reading } from '../reading/schema.js'
 import { THEMES, type ThemeId } from '../reading/themes.js'
 import type { LlmProvider, LlmRequest, LlmResponse } from './types.js'
@@ -76,15 +77,16 @@ function tag(source: string, name: string): string | null {
 
 export function renderMockReading(input: Envelope): Reading {
   const primary = input.charts[0]
+  const minor = readingIsMinor(input.charts)
   const lucky = LUCKY[primary.pillars.day.stem.element] ?? LUCKY.토
   const names = input.charts.map((chart) => chart.nickname).join(', ')
-  const title = input.theme === 'compatibility' ? '궁합' : THEMES[input.theme].title
+  const title = displayTitle(input.theme, minor)
   const intro = input.preview
     ? `${names}님, 대추야자 없이 모래만 살짝 훑어 볼게요.`
-    : `${names}님, 대추야자 고마워요. 오늘 밤은 별이 맑아서 잘 보여요.`
+    : paidIntro(names)
   const outro = input.preview
     ? '나머지는 대추야자 한 알을 주면 이어서 볼게요.'
-    : '2027년엔 당신 쪽으로 바람이 불어요. 제일 센 달은 같이 볼까요?'
+    : '내일 밤에도 같은 자리에서 귀를 열어 둘게요.'
   const needsMonths = !input.preview && input.theme !== 'compatibility' && THEMES[input.theme].months
   const sections = input.preview
     ? [
@@ -110,7 +112,7 @@ export function renderMockReading(input: Envelope): Reading {
     intro,
     summary: `${names}님의 ${title}을 계산된 사주만 보고 짧게 정리했어요.`,
     sections,
-    scores: scoresFor(input),
+    scores: scoresFor(input, minor),
     lucky: {
       ...lucky,
       number: (STEM_INDEX[primary.pillars.day.stem.ko] ?? 0) + 1,
@@ -121,11 +123,30 @@ export function renderMockReading(input: Envelope): Reading {
   }
 }
 
+function paidIntro(names: string): string {
+  const openings = [
+    `${names}님, 모래가 식어서 별이 더 선명해요.`,
+    `${names}님, 등불을 조금 낮출게요. 귀가 먼저 반응해요.`,
+    `${names}님, 야자 한 알이 손바닥에 남아요. 오늘 밤은 바람이 낮아요.`,
+  ]
+  const index = [...names].reduce((sum, char) => sum + char.charCodeAt(0), 0) % openings.length
+  return openings[index] ?? openings[0]
+}
+
+function displayTitle(theme: Envelope['theme'], minor: boolean): string {
+  if (!minor) return theme === 'compatibility' ? '궁합' : THEMES[theme].title
+  if (theme === 'love-2027') return '2027년의 마음'
+  if (theme === 'christmas-love') return '이브의 따뜻한 공기'
+  if (theme === 'money-work-2027') return '2027년의 공부와 용돈'
+  if (theme === 'compatibility') return '궁합'
+  return THEMES[theme].title
+}
+
 function coreBody(input: Envelope): string {
   return input.charts
     .map((chart) => {
-      const hour = chart.pillars.hour ? `시주 ${chart.pillars.hour.hanja}` : '시주는 비움'
-      return `${chart.nickname} 연주 ${chart.pillars.year.hanja} 월주 ${chart.pillars.month.hanja} 일주 ${chart.pillars.day.hanja} ${hour}. 오행 목 ${chart.elements.목} 화 ${chart.elements.화} 토 ${chart.elements.토} 금 ${chart.elements.금} 수 ${chart.elements.수}.`
+      const hour = chart.pillars.hour ? `시주는 ${chart.pillars.hour.hanja}` : '시주는 비워 두었어요'
+      return `${chart.nickname}님의 연주는 ${chart.pillars.year.hanja}, 월주는 ${chart.pillars.month.hanja}, 일주는 ${chart.pillars.day.hanja}예요. ${hour}. 오행은 목 ${chart.elements.목}, 화 ${chart.elements.화}, 토 ${chart.elements.토}, 금 ${chart.elements.금}, 수 ${chart.elements.수}예요.`
     })
     .join(' ')
 }
@@ -136,12 +157,12 @@ function flowBody(input: Envelope): string {
   const daeun = active ? `${active.hanja} 대운(세는나이 ${primary.daeun.activeIn2027.koreanAge})` : '대운 전'
   if (input.theme === 'compatibility') {
     const other = input.charts[1]
-    return `${primary.nickname}의 일간은 ${primary.pillars.day.stem.ko}, ${other.nickname}의 일간은 ${other.pillars.day.stem.ko}입니다. 2027 세운은 ${primary.fortune2027.pillarHanja}입니다.`
+    return `${primary.nickname}의 일간은 ${primary.pillars.day.stem.ko}이고, ${other.nickname}의 일간은 ${other.pillars.day.stem.ko}예요. 2027 세운은 ${primary.fortune2027.pillarHanja}예요.`
   }
-  return `${primary.nickname}님의 2027년은 세운 ${primary.fortune2027.pillarHanja}와 ${daeun}이 같이 지나갑니다. 표면 오행은 목 ${primary.elements.목} 화 ${primary.elements.화} 토 ${primary.elements.토} 금 ${primary.elements.금} 수 ${primary.elements.수}입니다.`
+  return `${primary.nickname}님의 2027년은 세운 ${primary.fortune2027.pillarHanja}와 ${daeun}이 같이 지나가요. 표면 오행은 목 ${primary.elements.목}, 화 ${primary.elements.화}, 토 ${primary.elements.토}, 금 ${primary.elements.금}, 수 ${primary.elements.수}예요.`
 }
 
-function scoresFor(input: Envelope): Reading['scores'] {
+function scoresFor(input: Envelope, minor: boolean): Reading['scores'] {
   const chart = input.charts[0]
   const base = 42 + chart.elements.화 * 6 + chart.elements.목 * 3
   const clamp = (value: number) => Math.max(0, Math.min(100, value))
@@ -152,16 +173,26 @@ function scoresFor(input: Envelope): Reading['scores'] {
     ]
   }
   if (input.theme === 'money-work-2027') {
-    return [
-      { key: 'money', label: '돈', score: clamp(base + chart.elements.토 * 4) },
-      { key: 'work', label: '일', score: clamp(base + 4) },
-    ]
+    return minor
+      ? [
+          { key: 'pocket', label: '용돈', score: clamp(base) },
+          { key: 'study', label: '공부', score: clamp(base + 4) },
+        ]
+      : [
+          { key: 'money', label: '돈', score: clamp(base + chart.elements.토 * 4) },
+          { key: 'work', label: '일', score: clamp(base + 4) },
+        ]
   }
   if (input.theme === 'love-2027' || input.theme === 'christmas-love') {
-    return [
-      { key: 'romance', label: '연애', score: clamp(base + 5) },
-      { key: 'timing', label: '타이밍', score: clamp(base - 3) },
-    ]
+    return minor
+      ? [
+          { key: 'friendship', label: '친구', score: clamp(base + 5) },
+          { key: 'family', label: '가족', score: clamp(base - 3) },
+        ]
+      : [
+          { key: 'romance', label: '연애', score: clamp(base + 5) },
+          { key: 'timing', label: '타이밍', score: clamp(base - 3) },
+        ]
   }
   if (input.theme === 'natal') {
     return [
@@ -177,11 +208,10 @@ function scoresFor(input: Envelope): Reading['scores'] {
 
 function monthsFor(chart: Chart): NonNullable<Reading['months']> {
   return chart.fortune2027.calendarMonths.map((entry) => {
-    const cited = entry.segments.map((segment) => segment.pillarHanja).join(' · ')
     return {
       month: entry.month,
       keyword: MONTH_KEYWORDS[entry.month - 1] ?? '흐름',
-      body: `${entry.month}월에 지나는 간지는 ${cited}입니다. 세운 ${chart.fortune2027.pillarHanja} 안에서 이 달의 속도만 보면 됩니다.`,
+      body: '서두르지 말고 하루를 한 가지로 정리해요.',
       score: 40 + ((entry.month * 5) % 40),
     }
   })
