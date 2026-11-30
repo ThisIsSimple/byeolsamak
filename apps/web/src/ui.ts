@@ -1,4 +1,5 @@
 /** 공통 부품: 아이콘, 대추야자 배지, 밤사막 배경, 푸터. 전부 직접 그린 SVG다. */
+import { mountYeoul } from './yeoul.js'
 
 export function esc(value: string): string {
   return value
@@ -101,10 +102,11 @@ export function footerHtml(): string {
     </div>`
 }
 
-/** 배경과 푸터를 꽂는다. HTML에는 빈 자리(.sky, .site-footer)만 둔다. */
+/** 배경과 푸터를 꽂고, 헤더 가운데에 여울이를 앉힌다. HTML에는 빈 자리(.sky, .site-footer)만 둔다. */
 export function mountChrome(): void {
   const sky = document.querySelector('.sky')
   if (sky && !sky.childElementCount) sky.innerHTML = skyBackdrop()
   const footer = document.querySelector('.site-footer')
   if (footer && !footer.childElementCount) footer.innerHTML = footerHtml()
+  mountYeoul()
 }

@@ -1,5 +1,6 @@
 /** 결제 시트. UI 상태만 있다. 토스도 로그인도 부르지 않는다. */
 import { dateBadge, icon } from './ui.js'
+import { mood } from './yeoul.js'
 
 let closeCurrent: (() => void) | null = null
 
@@ -33,6 +34,7 @@ export function openPaySheet(mode: 'pay' | 'login' = 'pay', opener?: HTMLElement
       <p class="sheet__note">로그인과 결제는 준비 중이에요. 지금은 미리보기까지 볼 수 있어요.</p>
     </div>`
   document.body.append(root)
+  mood('date')
 
   const sheet = root.querySelector<HTMLElement>('.sheet')
   const closeButton = root.querySelector<HTMLButtonElement>('.sheet__close')
@@ -64,6 +66,7 @@ export function openPaySheet(mode: 'pay' | 'login' = 'pay', opener?: HTMLElement
     html.style.paddingRight = ''
     root.remove()
     closeCurrent = null
+    mood('idle')
     opener?.focus()
   }
   closeCurrent = close

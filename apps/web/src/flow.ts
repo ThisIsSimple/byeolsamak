@@ -3,6 +3,7 @@ import { postReading, readPerson } from './api.js'
 import { fill, savePerson, validatePerson, type StoredPerson } from './form.js'
 import { renderLoader, renderResult } from './render.js'
 import type { ThemeId } from './themes.js'
+import { mood } from './yeoul.js'
 
 type Stage = 'form' | 'loading' | 'result'
 
@@ -48,6 +49,7 @@ export function startFlow(config: FlowConfig): void {
     if (second && second.nickname === first.nickname) second.nickname = `${first.nickname === '손님' ? '' : first.nickname + '의 '}상대`
     const body = second ? { personA: first, personB: second, preview } : { person: first, preview }
     setStage('loading')
+    mood('thinking')
     const stop = renderLoader(loading)
     try {
       const [payload] = await Promise.all([postReading(`/readings/${theme}`, body), wait(MIN_WAIT_MS)])
@@ -55,10 +57,14 @@ export function startFlow(config: FlowConfig): void {
       renderResult(result, payload, theme)
       history.pushState({ stage: 'result' }, '')
       setStage('result')
+      mood('idle', '')
+      mood('happy')
       result.querySelector<HTMLElement>('[data-summary]')?.focus({ preventScroll: true })
     } catch (caught) {
       stop()
       setStage('form')
+      mood('idle', '')
+      mood('sad')
       if (errorBox) {
         // 빈 상태·오류에는 잠든 여울이
         const fox = new Image(56, 62)

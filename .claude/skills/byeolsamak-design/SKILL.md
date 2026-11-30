@@ -106,4 +106,12 @@ node .claude/skills/byeolsamak-design/scripts/screenshot.mjs http://localhost:51
 - idle: 무작위 깜빡임, 숨쉬기, 꼬리 살랑. 탭: 튀기 + 말풍선. 입력 포커스: listen. 제출: thinking. 결과: happy. 오류: sad. 결제 시트: date.
 - 버튼 역할 + `aria-live` 말풍선. `prefers-reduced-motion`에서 루프 끔.
 - 라이브러리 금지, JS 2KB gzip 이하.
-- 검사: 390/1280 모든 화면에서 상단 중앙에 보이고, 카드·CTA를 가리지 않는다. Playwright로 탭 → 말풍선 스크린샷(`m390-yeoul-poke.png`)도 찍는다.
+- 검사: 390/1280 모든 화면에서 상단 중앙에 보이고, 카드·CTA를 가리지 않는다. 스크린샷 스크립트가 탭 → 말풍선(`*-yeoul-poke.png`), 스크롤 뒤 56px(`*-yeoul-scrolled.png`), 제출 직후(`*-yeoul-thinking.png`), 결과 직후(`*-yeoul-happy.png`)를 찍고, `report.json`의 `page: "yeoul"` 줄에 단계별 `data-mood`를 적는다.
+
+구현된 모양(`apps/web/src/yeoul.ts`, `styles.css`의 "상단 중앙 여울이"):
+- `mountChrome()`이 `.site-header` 안에 `.yeoul`을 꽂는다. HTML은 고치지 않는다. 헤더는 `position: sticky`, 높이 `--header-h`(64px, 데스크톱 72px). 스크롤하면 `.is-scrolled`가 붙어 밤색 띠가 깔리고 버튼이 `scale: .636`(88→56)로 줄어든다.
+- `main`은 여울이 아래 절반만큼 `padding-top: 46px`를 둔다. 말풍선(`.yeoul__say`)은 여울이 **오른쪽**, 이 띠 안에 뜬다. 아래로 띄우면 랜딩 히어로 말풍선과 겹친다.
+- 다른 모듈은 `import { mood } from './yeoul.js'` 뒤 `mood('thinking')`처럼 부른다. 안에서 `yeoul:mood` 이벤트를 쏜다. `detail`은 `{ mood, say? }`이고 `say: ''`이면 말하지 않는다.
+- `poke`, `nod`, `happy`, `sad`는 잠깐 하고 머물던 상태(`idle`, `listen`, `thinking`, `date`)로 돌아온다. 입력 포커스·생년월일 8자리·탭은 `yeoul.ts`가 직접 듣고, 제출·결과·오류는 `flow.ts`, 결제 시트는 `sheet.ts`가 알린다.
+- 포즈는 `data-mood`별 `transform`으로 잡고 그 위에 애니메이션을 얹는다. `prefers-reduced-motion`에서는 tokens.css가 애니메이션을 끄므로 포즈만 바뀌고, 깜빡임 타이머도 돌지 않는다.
+- 얼굴 좌표는 `tools/make-yeoul.mjs`의 `head()`와 같다. 얼굴을 고치면 둘을 같이 고친다. 별자리 선과 초승달은 가운데 자리를 비켜 오른쪽으로 옮겼다.
