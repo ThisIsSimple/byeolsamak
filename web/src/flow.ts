@@ -42,10 +42,11 @@ export function startFlow(config: FlowConfig): void {
     if (busy) return
     busy = true
     const theme = config.theme()
-    const body =
-      people.length === 2
-        ? { personA: readPerson(form, people[0]), personB: readPerson(form, people[1]), preview }
-        : { person: readPerson(form, people[0]), preview }
+    const first = readPerson(form, people[0])
+    const second = people.length === 2 ? readPerson(form, people[1]) : null
+    // 둘 다 이름을 비우면 두 번째 사람은 "상대"로 부른다
+    if (second && second.nickname === first.nickname) second.nickname = `${first.nickname === '손님' ? '' : first.nickname + '의 '}상대`
+    const body = second ? { personA: first, personB: second, preview } : { person: first, preview }
     setStage('loading')
     const stop = renderLoader(loading)
     try {

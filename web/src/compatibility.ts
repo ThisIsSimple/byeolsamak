@@ -29,7 +29,7 @@ if (theme && form instanceof HTMLFormElement && fields && head) {
     </div>
     <div class="ticket__tear" aria-hidden="true"></div>
     <div role="tabpanel" id="panel-a" aria-labelledby="tab-a">${personFields('')}</div>
-    <div role="tabpanel" id="panel-b" aria-labelledby="tab-b" hidden>${personFields('b_')}</div>
+    <div role="tabpanel" id="panel-b" aria-labelledby="tab-b" hidden>${personFields('b_', '상대')}</div>
     ${placeList}
     <p class="form-error" data-form-error role="alert" hidden></p>`
 

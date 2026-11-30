@@ -16,7 +16,7 @@ export interface StoredPerson {
   longitude: string
 }
 
-export function personFields(prefix = ''): string {
+export function personFields(prefix = '', namePlaceholder = '손님'): string {
   const id = (name: string) => `f-${prefix}${name}`
   const tid = (name: string) => (prefix ? '' : ` data-testid="${name}"`)
   return `
@@ -24,7 +24,7 @@ export function personFields(prefix = ''): string {
       <div class="pf__row pf__row--name">
         <label class="field">
           <span class="field__label">여울이가 부를 이름 <small>(선택)</small></span>
-          <input class="input" name="${prefix}nickname"${tid('nickname')} maxlength="20" autocomplete="${prefix ? 'off' : 'nickname'}" placeholder="손님" enterkeyhint="next" />
+          <input class="input" name="${prefix}nickname"${tid('nickname')} maxlength="20" autocomplete="${prefix ? 'off' : 'nickname'}" placeholder="${namePlaceholder}" enterkeyhint="next" />
         </label>
         <div class="field">
           <span class="field__label" id="${id('gender')}">성별</span>
@@ -145,7 +145,10 @@ export function wirePerson(form: HTMLFormElement, prefix = ''): void {
     if (time && unknown) {
       time.disabled = unknown.checked
       time.placeholder = unknown.checked ? '몰라도 괜찮아요' : '09 : 30'
-      if (unknown.checked) clearError(root, 'time', time)
+      if (unknown.checked) {
+        time.value = ''
+        clearError(root, 'time', time)
+      }
     }
   }
 
@@ -234,7 +237,7 @@ export function snapshot(form: HTMLFormElement, prefix = ''): StoredPerson {
     calendar: radio(form, prefix + 'calendar'),
     leap: input(form, prefix + 'leap')?.checked === true,
     date: digits(input(form, prefix + 'date')?.value ?? '', 8),
-    time: digits(input(form, prefix + 'time')?.value ?? '', 4),
+    time: input(form, prefix + 'unknown')?.checked ? '' : digits(input(form, prefix + 'time')?.value ?? '', 4),
     unknown: input(form, prefix + 'unknown')?.checked === true,
     place: input(form, prefix + 'place')?.value.trim() ?? '',
     longitude: input(form, prefix + 'longitude')?.value.trim() ?? '',
@@ -289,7 +292,7 @@ export function wireReuse(form: HTMLFormElement): void {
   fill(form, saved)
   if (!button) return
   const label = button.querySelector('span')
-  if (label) label.innerHTML = `<b>${esc(saved.nickname || '손님')}</b>님 정보로 바로 보기`
+  if (label) label.innerHTML = saved.nickname ? `<b>${esc(saved.nickname)}</b>님 정보로 바로 보기` : '지난번 생일로 바로 보기'
   button.hidden = false
   button.addEventListener('click', () => {
     fill(form, saved)
