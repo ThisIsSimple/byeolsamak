@@ -19,8 +19,8 @@
 ## 아키텍처
 
 ```
-POST /readings/:theme
-POST /readings/compatibility
+POST /api/v1/readings/:theme
+POST /api/v1/readings/compatibility
         │  zod 입력
         ▼
 calculateChart()          src/calc/chart.ts
@@ -60,12 +60,14 @@ npm test                 # vitest. 키 불필요
 npm run typecheck
 npm run dev              # http://localhost:3000
 npm start
+npm run build
+npm run deploy:dry
 LLM_PROVIDER=mock npm run eval
 ```
 
 Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PROVIDER=gemini`이면 eval은 종료한다.
 
-Workers 번들은 `src/index.ts`만 들어가면 된다. `src/node.ts`, `src/env.ts`, `src/eval/`는 Node 전용이라 워커 엔트리에서 import하지 않는다.
+Workers 번들은 `src/index.ts`만 들어가면 된다. `src/node.ts`, `src/env.ts`, `src/eval/`는 Node 전용이라 워커 엔트리에서 import하지 않는다. 화면은 `web/`이고 `npm run build`가 `dist/client`를 만든다. 배포 방식은 [docs/deployment.md](docs/deployment.md).
 
 ## 규칙
 
@@ -85,7 +87,7 @@ Workers 번들은 `src/index.ts`만 들어가면 된다. `src/node.ts`, `src/env
 4. 프롬프트에 간지를 새로 만들라는 문장을 넣지 않는다. 원국 라벨(연주·월주·일주·시주)은 그 사람의 원국에만 붙인다.
 5. `npm test`와 `LLM_PROVIDER=mock npm run eval`이 통과해야 한다.
 
-궁합은 주제가 아니라 `POST /readings/compatibility`다. 두 차트를 평균내지 않는다.
+궁합은 주제가 아니라 `POST /api/v1/readings/compatibility`다. 두 차트를 평균내지 않는다.
 
 ## 테스트
 

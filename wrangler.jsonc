@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "byeolsamak",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-30",
+  "upload_source_maps": true,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  },
+  // One Worker serves the site and /api. Static files win unless the path is /api/*.
+  // https://developers.cloudflare.com/workers/static-assets/
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  // Custom domain. yeodam.ai nameservers must be on Cloudflare.
+  // https://developers.cloudflare.com/workers/configuration/routing/custom-domains/
+  "routes": [{ "pattern": "saju.yeodam.ai", "custom_domain": true }],
+  "vars": {
+    "APP_BASE_URL": "https://saju.yeodam.ai",
+    "GEMINI_MODEL": "gemini-2.5-flash",
+    "USD_KRW": "1400",
+    "GEMINI_INPUT_USD_PER_MTOK": "0.30",
+    "GEMINI_OUTPUT_USD_PER_MTOK": "2.50"
+  }
+  // GEMINI_API_KEY is a secret, not a var:
+  //   npx wrangler secret put GEMINI_API_KEY
+}

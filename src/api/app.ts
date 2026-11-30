@@ -16,19 +16,22 @@ export interface AppDeps {
 
 export function createApp(deps: AppDeps) {
   const app = new Hono()
+  const api = new Hono()
   const ttlSeconds = deps.ttlSeconds ?? 7 * 24 * 60 * 60
   const rates = deps.rates ?? priceRatesFromEnv({})
+  const sample = deps.provider.id === 'mock'
 
-  app.get('/health', (c) =>
+  api.get('/health', (c) =>
     c.json({
       ok: true,
       service: 'byeolsamak',
       provider: deps.provider.id,
       model: deps.provider.model,
+      sample,
     }),
   )
 
-  app.get('/themes', (c) =>
+  api.get('/themes', (c) =>
     c.json({
       themes: Object.values(THEMES).map((theme) => ({
         id: theme.id,
@@ -36,12 +39,12 @@ export function createApp(deps: AppDeps) {
         priceWon: theme.priceWon,
         months: theme.months,
       })),
-      compatibility: { path: '/readings/compatibility', title: '궁합', priceWon: 990 },
+      compatibility: { path: '/api/v1/readings/compatibility', title: '궁합', priceWon: 990 },
       preview: { priceWon: 0 },
     }),
   )
 
-  app.post('/readings/compatibility', async (c) => {
+  api.post('/readings/compatibility', async (c) => {
     const json = await readJson(c)
     if (!json.ok) return c.json(json.body, 400)
     const parsed = compatibilityBodySchema.safeParse(json.value)
@@ -67,7 +70,7 @@ export function createApp(deps: AppDeps) {
     }
   })
 
-  app.post('/readings/:theme', async (c) => {
+  api.post('/readings/:theme', async (c) => {
     const theme = c.req.param('theme')
     if (!isThemeId(theme)) {
       return c.json({ error: { code: 'unknown_theme', message: `없는 주제입니다: ${theme}` } }, 404)
@@ -93,6 +96,7 @@ export function createApp(deps: AppDeps) {
     }
   })
 
+  app.route('/api/v1', api)
   return app
 }
 
@@ -110,6 +114,7 @@ function toResponse(outcome: ReadingOutcome) {
     attempts: outcome.attempts,
     provider: outcome.provider,
     model: outcome.model,
+    sample: outcome.provider === 'mock',
     charts: outcome.charts,
     reading: outcome.reading,
     usage: outcome.usage,

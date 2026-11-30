@@ -32,22 +32,24 @@ cp .env.example .env
 ## API
 
 ```bash
-npm run dev     # 파일 변경을 다시 읽는다
-npm start       # 한 번만 띄운다
+npm run dev       # API http://localhost:3000
+npm run dev:web   # 화면 http://localhost:5173  (/api 는 위의 API로 넘긴다)
+npm start
+npm run build     # dist/client 에 화면. wrangler 가 이 폴더를 정적 자산으로 올린다
 ```
 
 ```bash
-curl -s http://localhost:3000/health
-curl -s http://localhost:3000/themes
+curl -s http://localhost:3000/api/v1/health
+curl -s http://localhost:3000/api/v1/themes
 
-curl -s http://localhost:3000/readings/new-year-2027 \
+curl -s http://localhost:3000/api/v1/readings/new-year-2027 \
   -H 'content-type: application/json' \
   -d '{"person":{"nickname":"모래","gender":"female","calendar":"solar","date":"1995-03-15","time":"14:30","birthplace":{"name":"서울","longitude":126.978}},"preview":true}'
 ```
 
-주제 id: `new-year-2027`, `christmas-love`, `natal`, `money-work-2027`, `love-2027`. 궁합은 `POST /readings/compatibility`에 `personA`, `personB`.
+주제 id: `new-year-2027`, `christmas-love`, `natal`, `money-work-2027`, `love-2027`. 궁합은 `POST /api/v1/readings/compatibility`에 `personA`, `personB`.
 
-Cloudflare Workers로 띄울 때는 `src/index.ts`가 엔트리다. `wrangler.toml`의 `APP_BASE_URL`은 `https://saju.yeodam.ai`다. 키는 `npx wrangler secret put GEMINI_API_KEY`로 넣는다. KV 바인딩 `READING_CACHE`가 없으면 그 isolate의 메모리 캐시를 쓴다. 도메인, CORS, 토스 가맹 범위는 [docs/deployment.md](docs/deployment.md).
+화면과 API는 워커 하나에서 같은 출처로 나간다. 키가 없으면 mock이고, 응답의 `sample`이 true다. 배포 명령과 도메인은 [docs/deployment.md](docs/deployment.md).
 
 ## 테스트와 eval
 

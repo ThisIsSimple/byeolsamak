@@ -97,8 +97,9 @@ describe('HTTP API', () => {
       ttlSeconds: 60,
       rates: { inputUsdPerMtok: 0.3, outputUsdPerMtok: 2.5, usdKrw: 1400 },
     })
-    const health = await app.request('/health')
+    const health = await app.request('/api/v1/health')
     expect(health.status).toBe(200)
+    expect((await app.request('/health')).status).toBe(404)
     const body = {
       person: {
         nickname: '모래',
@@ -110,7 +111,7 @@ describe('HTTP API', () => {
       },
       preview: true,
     }
-    const first = await app.request('/readings/natal', {
+    const first = await app.request('/api/v1/readings/natal', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -119,15 +120,17 @@ describe('HTTP API', () => {
     const firstJson = (await first.json()) as {
       cache: string
       provider: string
+      sample: boolean
       reading: { factLine: string }
       charts: Array<{ pillars: { hour: { hanja: string } } }>
     }
     expect(firstJson.cache).toBe('miss')
     expect(firstJson.provider).toBe('mock')
+    expect(firstJson.sample).toBe(true)
     expect(firstJson.reading.factLine).toContain('乙亥')
     expect(firstJson.charts[0].pillars.hour.hanja).toBe('癸未')
 
-    const second = await app.request('/readings/natal', {
+    const second = await app.request('/api/v1/readings/natal', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -136,21 +139,21 @@ describe('HTTP API', () => {
     expect(secondJson.cache).toBe('hit')
     expect(secondJson.usage.inputTokens).toBe(0)
 
-    const bad = await app.request('/readings/natal', {
+    const bad = await app.request('/api/v1/readings/natal', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ person: { nickname: '' } }),
     })
     expect(bad.status).toBe(400)
 
-    const missing = await app.request('/readings/not-a-theme', {
+    const missing = await app.request('/api/v1/readings/not-a-theme', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
     })
     expect(missing.status).toBe(404)
 
-    const pair = await app.request('/readings/compatibility', {
+    const pair = await app.request('/api/v1/readings/compatibility', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({

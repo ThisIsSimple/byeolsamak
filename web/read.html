@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>미리보기 · 별사막</title>
+    <meta name="theme-color" content="#1F2340" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="site-header">
+        <a class="brand" href="/">별사막<small>여울이</small></a>
+        <a href="/">주제</a>
+      </header>
+      <main>
+        <section class="panel">
+          <h1 id="title">미리보기</h1>
+          <p class="lede">무료로 짧게 봐요. 기둥은 서버가 계산하고, 여울이는 그 결과만 말해요.</p>
+          <form id="birth">
+            <div id="fields"></div>
+            <button class="primary" type="submit">무료 미리보기</button>
+          </form>
+          <p id="error" class="error" hidden></p>
+        </section>
+        <section id="result" class="result" hidden></section>
+      </main>
+      <footer class="site-footer">
+        <p><strong>여담 시리즈</strong></p>
+        <p>사업자 정보 자리. yeodam.ai에 적힌 상호와 등록번호를 여기에 넣습니다.</p>
+      </footer>
+    </div>
+    <script type="module" src="/src/read.ts"></script>
+  </body>
+</html>
