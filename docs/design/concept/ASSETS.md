@@ -23,4 +23,4 @@
 ```html
 <img src="/yeoul/face@1x.webp" srcset="/yeoul/face@1x.webp 1x, /yeoul/face@2x.webp 2x, /yeoul/face@3x.webp 3x" width="97" height="80" alt="여울이">
 ```
-`yeoul-face.svg`, `yeoul-mini.svg`는 참고용. 헤더에는 생성 아트(face@*.webp)가 기본이고, SVG는 생성 아트와 똑같이 보일 때만 애니메이션 레이어로 쓴다.
+v3 구현은 `apps/web/src/ui.ts`의 `art()`가 `srcset`(폭 서술자)·`sizes`·`width`/`height`·`loading`을 붙인다. 전신 표정(`expr-*`)은 2x 원본이 280px라 140px 이하로 쓴다. `yeoul-face.svg`, `yeoul-mini.svg`는 참고용이고 화면에서는 쓰지 않는다. 헤더에는 생성 아트(face@*.webp)가 기본이고, SVG는 생성 아트와 똑같이 보일 때만 애니메이션 레이어로 쓴다.

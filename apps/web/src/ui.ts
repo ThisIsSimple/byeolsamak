@@ -131,10 +131,10 @@ function constellation(points: Array<[number, number]>, order: number[]): string
 
 /** 거의 검정에 가까운 남색 하늘 + 금색 별·별자리 선 + 언덕 실루엣 2겹. 반짝이는 별은 5개. */
 export function skyBackdrop(): string {
-  // 말풍선과 히어로 글자를 피해 이름표 양옆 띠에만 둔다
+  // 별자리는 이름표 양옆 띠에만, 반짝 별은 좌우 가장자리에만 둔다(말풍선·글자·버튼 옆에 붙지 않게)
   const left = constellation([[22, 108], [56, 90], [94, 104], [130, 88]], [0, 1, 2, 3])
   const right = constellation([[352, 92], [388, 108], [420, 86], [456, 112], [434, 134]], [0, 1, 2, 3, 4])
-  const twinkles = [[14, 160], [470, 58], [318, 142], [466, 196], [176, 126]]
+  const twinkles = [[14, 160], [470, 58], [466, 196], [6, 276], [472, 250]]
     .map(([x, y], i) => star5(x!, y!, i % 2 ? 9 : 12, `tw tw-${i}`))
     .join('')
   return `

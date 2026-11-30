@@ -35,7 +35,7 @@ description: 별사막(saju.yeodam.ai) 웹 화면을 만들거나 고칠 때 쓴
 
 그림은 늘 `ui.ts`의 `art(name, { height, alt, cls, priority, stage })`로 넣는다. 이 함수가 `srcset`(폭 서술자, 1x/2x/3x 파일), `sizes`, `width`/`height`, `loading="lazy"`를 붙인다. 첫 화면의 헤더 얼굴과 히어로만 `priority: true`(`fetchpriority="high"`). 파일 크기 표는 `ui.ts`의 `ART`에 있고, 에셋을 더하면 거기에 픽셀 크기를 적는다. 장식이면 `alt=""`, 내용이 있으면 한 문장 alt.
 
-`stage: true`를 주면 그 전신 그림은 여울이 상태에 따라 표정이 바뀐다(`data-yeoul-stage`). 파비콘은 `public/favicon.png`(face로 만든 한 장).
+`stage: true`를 주면 그 전신 그림은 여울이 상태에 따라 표정이 바뀐다(`data-yeoul-stage`). **전신 표정은 2x 원본이 280px라 140px 이하로만 쓴다.** 히어로(190px)처럼 큰 자리에서는 바뀐 동안 `[data-swapped]`로 150px까지 줄여 보여 준다. 파비콘은 `public/favicon.png`(face로 만든 한 장).
 
 ## 글꼴
 
@@ -63,7 +63,7 @@ description: 별사막(saju.yeodam.ai) 웹 화면을 만들거나 고칠 때 쓴
 
 ## 구성 요소
 
-1. **밤사막 배경** `skyBackdrop()`: `--bg-sky`(거의 검정 → 지평선만 푸르게) + 금색 5각 별·점선 별자리 2개(이름표 양옆 띠에만. 말풍선·헤드라인 뒤로 지나가지 않게) + 반짝 별 5개 + 언덕 실루엣 2겹. 페이지 전체에는 옅은 점 별 타일. 이미지 파일 없이 CSS/SVG.
+1. **밤사막 배경** `skyBackdrop()`: `--bg-sky`(거의 검정 → 지평선만 푸르게) + 금색 5각 별·점선 별자리 2개(이름표 양옆 띠에만. 말풍선·헤드라인 뒤로 지나가지 않게) + 반짝 별 5개(좌우 가장자리에만. 1280에서 가운데 컬럼 안에 떨어지지 않게) + 언덕 실루엣 2겹. 페이지 전체에는 옅은 점 별 타일. 이미지 파일 없이 CSS/SVG.
 2. **헤더** `mountChrome(line)`: 반투명 둥근 띠(52px) 안에 메뉴 버튼(주제 목록) + 로고 "별사막" + 오른쪽 선물 버튼(첫 풀이 무료권 시트). HTML에는 빈 `<header class="site-header">`만 둔다.
 3. **상단 중앙 여울이**: 아래 절.
 4. **히어로**(랜딩): 왼쪽 전신 `hero`(190px, 언덕 위) + 오른쪽 Jua 헤드라인 + 가격 알약 둘("미리보기 무료", "전체 🌰1 990원").

@@ -51,7 +51,10 @@ export function line(text: string): void {
 /** 화면의 전신 그림을 상태에 맞는 표정으로 바꾼다. 평소 그림은 data-yeoul-stage에 적혀 있다. */
 function swapStage(next: Mood): void {
   document.querySelectorAll<HTMLImageElement>('img[data-yeoul-stage]').forEach((img) => {
-    const name = STAGE[next] ?? (img.dataset.yeoulStage as Art)
+    const base = img.dataset.yeoulStage as Art
+    const name = STAGE[next] ?? base
+    // 표정 그림은 원본이 작아서, 큰 자리(히어로)에서는 CSS가 조금 줄여 보여 준다
+    img.toggleAttribute('data-swapped', name !== base)
     const src = artSrc(name)
     if (img.getAttribute('src') === src) return
     img.srcset = artSrcset(name)

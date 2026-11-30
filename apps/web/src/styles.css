@@ -117,6 +117,7 @@ main { position: relative; flex: 1; padding-top: 104px; padding-bottom: var(--s-
   box-shadow: var(--shadow-float);
   z-index: 3;
 }
+.site-header:has(.menu:not([hidden])) :is(.yeoul__name, .yeoul__say) { visibility: hidden; }
 .menu a {
   display: flex;
   align-items: center;
@@ -140,6 +141,7 @@ main { position: relative; flex: 1; padding-top: 104px; padding-bottom: var(--s-
   display: flex;
   flex-direction: column;
   align-items: center;
+  z-index: 4;
   pointer-events: none;
   transform-origin: 50% 0;
   transition: transform var(--d-mid) var(--ease-out);
@@ -359,6 +361,7 @@ main { position: relative; flex: 1; padding-top: 104px; padding-bottom: var(--s-
 .hero { display: grid; grid-template-columns: 156px 1fr; align-items: end; gap: var(--s-3); height: 196px; }
 .hero__fox { display: flex; justify-content: center; align-items: flex-end; height: 190px; }
 .hero__yeoul { width: 156px; height: 190px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .35)); }
+.hero__yeoul[data-swapped] { height: 150px; }
 .hero__copy { padding-bottom: var(--s-6); }
 .hero__title { font-family: var(--f-display); font-weight: 400; font-size: 1.625rem; line-height: 1.22; letter-spacing: 0; color: var(--c-text-on-night); }
 .hero__price { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: var(--s-3); font-size: var(--t-13); font-weight: 700; line-height: 1; }
