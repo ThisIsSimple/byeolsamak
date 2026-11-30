@@ -98,3 +98,13 @@ node .claude/skills/byeolsamak-design/scripts/screenshot.mjs http://localhost:51
 - **이미지를 직접 열어** 검사 목록과 대조한다. 기준선(전)은 `docs/design/baseline/`.
 - 마치기 전 `npm test`, `npm run typecheck`, `npm run build`.
 - `design-shots/`는 `.gitignore`.
+
+## 상단 중앙 여울이 (피클 AI '꼬득이' 방식)
+
+브리프 12장이 정본. 요약:
+- 모든 페이지 헤더 중앙, 헤더 아래 경계에 반쯤 걸침. 88px → 스크롤 시 56px. 로고 왼쪽, 칩 오른쪽.
+- 인라인 SVG(그룹 `#ears #eyes #tail #body #props`) + CSS + `web/src/yeoul.ts`(또는 모노레포 후 `apps/web/src/yeoul.ts`) 상태 머신. 상태: `idle | poke | listen | nod | thinking | happy | sad | date`. `data-mood`로 CSS 전환. 이벤트 `yeoul:mood`.
+- idle: 무작위 깜빡임, 숨쉬기, 꼬리 살랑. 탭: 튀기 + 말풍선. 입력 포커스: listen. 제출: thinking. 결과: happy. 오류: sad. 결제 시트: date.
+- 버튼 역할 + `aria-live` 말풍선. `prefers-reduced-motion`에서 루프 끔.
+- 라이브러리 금지, JS 2KB gzip 이하.
+- 검사: 390/1280 모든 화면에서 상단 중앙에 보이고, 카드·CTA를 가리지 않는다. Playwright로 탭 → 말풍선 스크린샷(`m390-yeoul-poke.png`)도 찍는다.
