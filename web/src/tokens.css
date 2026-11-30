@@ -1,0 +1,77 @@
+/* 별사막 v2 "귀여운 밤사막" 토큰. web/src/tokens.css로 복사하고 styles.css 첫 줄에서 import 한다. */
+:root {
+  /* 밤 */
+  --c-void: #0b0d1f;
+  --c-night-1: #141833;
+  --c-night: #1f2340;
+  --c-night-2: #2a315c;
+  --c-dune-1: #171a33;
+  --c-dune-2: #232848;
+  --bg-sky: linear-gradient(180deg, var(--c-void) 0%, var(--c-night-1) 45%, var(--c-night) 100%);
+  --bg-oasis-glow: radial-gradient(60% 40% at 50% 100%, rgba(141, 168, 136, 0.18), transparent 70%);
+
+  /* 브랜드 */
+  --c-sand: #e8d5ae;
+  --c-sand-2: #f6ebd3;
+  --c-gold: #f2c46b;
+  --c-date: #7b3f24;
+  --c-ember: #c8653a;   /* 면·아이콘 전용 */
+  --c-oasis: #8da888;   /* 면·아이콘 전용 */
+
+  /* 글자 */
+  --c-text-on-night: var(--c-sand);
+  --c-muted-on-night: #c9c3b4;
+  --c-text-on-card: var(--c-night);
+  --c-muted-on-card: #5b5670;
+  --c-line-on-night: rgba(232, 213, 174, 0.22);
+  --c-constellation: rgba(232, 213, 174, 0.25);
+
+  /* 주제 카드 (card / art) */
+  --card-newyear: #f7e2a8;  --art-newyear: #ebc46e;
+  --card-eve: #f4c9ae;      --art-eve: #e3a07c;
+  --card-natal: #d8d3f0;    --art-natal: #b4aee0;
+  --card-money: #eeddb9;    --art-money: #d9be8a;
+  --card-love: #efcfcb;     --art-love: #d9a3a0;
+  --card-compat: #cfe3d2;   --art-compat: #a6c7ae;
+  --card-soon: rgba(232, 213, 174, 0.08);
+
+  /* 글꼴 */
+  --f-display: "Jua", "Do Hyeon", "Pretendard Variable", sans-serif;
+  --f-body: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --t-12: 0.75rem; --t-14: 0.875rem; --t-16: 1rem; --t-18: 1.125rem;
+  --t-20: 1.25rem; --t-24: 1.5rem; --t-30: 1.875rem;
+  --lh-body: 1.65; --lh-title: 1.25;
+
+  /* 간격 */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px;
+
+  /* 모양: 말랑한 장난감 */
+  --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 32px; --r-pill: 999px;
+  --shadow-toy: 0 6px 0 rgba(0, 0, 0, 0.28);
+  --shadow-toy-pressed: 0 3px 0 rgba(0, 0, 0, 0.28);
+  --shadow-float: 0 18px 40px rgba(4, 5, 16, 0.55);
+  --tap: 44px;
+  --cta-h: 56px;
+  --badge-h: 28px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --col-max: 480px;     /* 모바일 컬럼 최대 폭 */
+
+  /* 모션 */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --d-fast: 150ms; --d-mid: 240ms; --d-slow: 600ms;
+}
+
+/* 오려 내기 모양 (그림 영역에 clip-path) */
+.shape-star   { clip-path: polygon(50% 2%, 62% 36%, 98% 38%, 69% 59%, 80% 95%, 50% 74%, 20% 95%, 31% 59%, 2% 38%, 38% 36%); }
+.shape-heart  { clip-path: path("M50 92 C20 70 2 52 2 30 C2 14 14 2 29 2 C39 2 46 8 50 16 C54 8 61 2 71 2 C86 2 98 14 98 30 C98 52 80 70 50 92 Z"); }
+.shape-moon   { border-radius: 50%; -webkit-mask: radial-gradient(circle at 72% 35%, transparent 32%, #000 33%); mask: radial-gradient(circle at 72% 35%, transparent 32%, #000 33%); }
+.shape-arch   { border-radius: 999px 999px 18px 18px; }
+.shape-cloud  { border-radius: 46% 54% 42% 58% / 58% 50% 50% 42%; }
+.shape-tent   { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+/* path()는 100×100 기준이다. 실제 크기에 맞추려면 SVG <clipPath clipPathUnits="objectBoundingBox">를 쓰는 편이 안전하다. */
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-fast: 0ms; --d-mid: 0ms; --d-slow: 0ms; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
