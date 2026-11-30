@@ -409,9 +409,8 @@ body[data-flow="loading"] .sky__moon { transform: none; }
 .loader__hint { font-size: var(--t-14); color: var(--c-muted-on-night); }
 .st { fill: var(--c-gold); animation: star-on .5s var(--ease-spring) backwards; animation-delay: calc(var(--i) * .85s); }
 .ln { stroke: var(--c-constellation); stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 1; animation: line-on .6s var(--ease-out) backwards; animation-delay: calc(var(--i) * .85s + .4s); }
-@keyframes star-on { from { opacity: .12; scale: .5; } }
+@keyframes star-on { from { opacity: .12; } }
 @keyframes line-on { from { stroke-dashoffset: 1; } }
-.st { transform-box: fill-box; transform-origin: center; }
 
 /* ── 결과 ─────────────────────────────────────────── */
 .result { display: grid; gap: var(--s-4); padding-bottom: var(--s-4); }
