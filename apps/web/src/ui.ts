@@ -1,4 +1,4 @@
-/** 공통 부품: 아이콘, 대추야자 배지, 밤사막 배경, 푸터. 전부 직접 그린 SVG다. */
+/** 공통 부품: 여울이 그림, 아이콘, 대추야자 배지, 밤사막 배경, 헤더, 푸터. */
 import { mountYeoul } from './yeoul.js'
 
 export function esc(value: string): string {
@@ -14,99 +14,207 @@ export function honorific(name: string): string {
   return name.endsWith('님') ? name : `${name}님`
 }
 
+/** 이름을 비운 손님의 풀이에 생기는 '손님님'을 화면에서만 고친다. API 응답은 그대로다. */
+export function tidy(text: string): string {
+  return text.replaceAll('손님님', '손님')
+}
+
+/* ── 여울이 그림 (public/yeoul/*.webp, 생성 아트) ───────────────── */
+
+/** 파일별 픽셀 크기: [1x 폭, 1x 높이, 2x 폭, (3x 폭)] */
+const ART = {
+  face: [97, 80, 195, 292],
+  hero: [214, 260, 428, 641],
+  'expr-idle': [112, 140, 222],
+  'expr-greeting': [104, 140, 208],
+  'expr-guide': [113, 140, 226],
+  'expr-thinking': [114, 140, 219],
+  'expr-result-good': [100, 140, 201],
+  'expr-result-soso': [106, 140, 213],
+  'expr-thanks-dates': [109, 140, 218],
+  'expr-surprised-poke': [93, 140, 186],
+  'sticker-newyear-star': [147, 118, 229],
+  'sticker-eve-moon': [115, 118, 220],
+  'sticker-natal-dune': [181, 118, 271],
+  'sticker-love-heart': [130, 118, 244],
+} as const satisfies Record<string, readonly number[]>
+
+export type Art = keyof typeof ART
+
+export const artSrc = (name: Art, scale: 1 | 2 | 3 = 1): string => `/yeoul/${name}@${scale}x.webp`
+
+/** 폭 서술자 srcset. 브라우저가 표시 폭과 화면 배율에 맞는 파일을 고른다. */
+export function artSrcset(name: Art): string {
+  const [w1, , w2, w3] = ART[name] as readonly number[]
+  return [`${artSrc(name, 1)} ${w1}w`, `${artSrc(name, 2)} ${w2}w`, w3 ? `${artSrc(name, 3)} ${w3}w` : ''].filter(Boolean).join(', ')
+}
+
+export interface ArtOptions {
+  /** 표시 높이(CSS px). 폭은 그림 비율로 정한다 */
+  height: number
+  alt?: string
+  cls?: string
+  /** 첫 화면의 히어로·헤더만 true */
+  priority?: boolean
+  /** 상태에 따라 표정을 바꾸는 전신 그림이면 평소 그림 이름 */
+  stage?: boolean
+}
+
+/** 여울이 그림 한 장. width/height를 늘 적고, 첫 화면 밖은 lazy. */
+export function art(name: Art, { height, alt = '', cls = '', priority = false, stage = false }: ArtOptions): string {
+  const [w1, h1] = ART[name]
+  const width = Math.round((w1 / h1) * height)
+  const load = priority ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"'
+  const hook = stage ? ` data-yeoul-stage="${name}"` : ''
+  return `<img class="${cls}" src="${artSrc(name)}" srcset="${artSrcset(name)}" sizes="${width}px" width="${width}" height="${height}" alt="${esc(alt)}" ${load}${hook} />`
+}
+
+/* ── 아이콘 ──────────────────────────────────────────── */
+
 const svg = (viewBox: string, body: string, cls = 'ico') =>
   `<svg class="${cls}" viewBox="${viewBox}" aria-hidden="true" focusable="false">${body}</svg>`
 
-const STAR4 = 'M12 1c.9 6 4.1 9.6 11 11-6.9 1.4-10.1 5-11 11-.9-6-4.1-9.6-11-11 6.9-1.4 10.1-5 11-11z'
-const STAR5 = 'M12 1.800l3 6.5 7.1.8-5.3 4.8 1.5 7-6.3-3.6-6.3 3.6 1.5-7L1.9 9.100l7.1-.8z'
+const STAR4 = 'M12 1c.9 6 4.1 9.600 11 11-6.900 1.400-10.100 5-11 11-.9-6-4.100-9.600-11-11 6.900-1.400 10.100-5 11-11z'
+const STAR5 = 'M12 2.200l2.900 6.300 6.900.8-5.100 4.700 1.400 6.800-6.100-3.500-6.100 3.500 1.400-6.800-5.100-4.700 6.900-.8z'
+const stroke = 'fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"'
 
 export const icon = {
+  /** 대추야자: 갈색 타원 + 하이라이트 + 꼭지 */
   date: svg(
     '0 0 20 24',
-    '<path d="M10 5.500C10 3.5 11 2.2 12.6 1.6" fill="none" stroke="var(--c-date)" stroke-width="1.8" stroke-linecap="round"/><ellipse cx="10" cy="14" rx="6.5" ry="8.5" fill="var(--c-date)"/><path d="M7 9.500c-1.2 1.8-1.5 4-1 6" fill="none" stroke="var(--c-sand)" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>',
+    '<path d="M10 6c0-2 1-3.400 2.800-4" fill="none" stroke="#8a5a34" stroke-width="1.800" stroke-linecap="round"/><ellipse cx="10" cy="14.500" rx="6.200" ry="8.300" fill="#7a3d22"/><ellipse cx="10" cy="14.500" rx="6.200" ry="8.300" fill="none" stroke="#4a2212" stroke-width="1"/><path d="M7.200 10c-1.100 1.800-1.300 4-.8 6" fill="none" stroke="#e9b98a" stroke-width="1.500" stroke-linecap="round" opacity=".85"/>',
     'ico ico--date',
   ),
   star4: svg('0 0 24 24', `<path d="${STAR4}" fill="currentColor"/>`),
-  star: svg('0 0 24 24', `<path d="${STAR5}" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`),
+  star: svg('0 0 24 24', `<path d="${STAR5}" fill="currentColor" stroke="currentColor" stroke-width="1.600" stroke-linejoin="round"/>`),
   lock: svg(
     '0 0 24 24',
-    '<path d="M7.5 11V8a4.5 4.5 0 019 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="4.5" y="10.5" width="15" height="11" rx="3.5" fill="currentColor"/><circle cx="12" cy="16" r="1.8" fill="var(--c-gold)"/>',
+    '<path d="M7.500 11V8a4.500 4.500 0 019 0v3" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round"/><rect x="4.500" y="10.500" width="15" height="11" rx="3.500" fill="currentColor"/>',
   ),
-  share: svg(
+  share: svg('0 0 24 24', `<path d="M12 15V4m0 0L8 8m4-4l4 4M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5" ${stroke}/>`),
+  chevron: svg('0 0 24 24', `<path d="M6 9l6 6 6-6" ${stroke}/>`, 'ico ico--chev'),
+  next: svg('0 0 24 24', `<path d="M9 6l6 6-6 6" ${stroke}/>`),
+  close: svg('0 0 24 24', `<path d="M6 6l12 12M18 6L6 18" ${stroke}/>`),
+  back: svg('0 0 24 24', `<path d="M14 6l-6 6 6 6" ${stroke}/>`),
+  menu: svg('0 0 24 24', `<path d="M5 7h14M5 12h14M5 17h14" ${stroke}/>`),
+  gift: svg(
     '0 0 24 24',
-    '<path d="M12 15V4m0 0L8 8m4-4l4 4M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    `<path d="M4 11h16v8a2 2 0 01-2 2H6a2 2 0 01-2-2zM3 7.500h18V11H3zM12 7.500V21M12 7.500C10.500 4 7 3.500 7 5.800c0 1.700 2.500 1.700 5 1.700zm0 0c1.500-3.500 5-4 5-1.700 0 1.700-2.500 1.700-5 1.700z" ${stroke}/>`,
   ),
-  chevron: svg('0 0 24 24', '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>', 'ico ico--chev'),
-  close: svg('0 0 24 24', '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'),
-  back: svg('0 0 24 24', '<path d="M14 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'),
-  moon: svg('0 0 24 24', '<path d="M20 14.500A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.500z" fill="currentColor"/>'),
-  dune: svg('0 0 24 24', '<path d="M1 19c4-7 7-9 10-5 2-4 5-5 12 5z" fill="currentColor"/><circle cx="18" cy="6" r="2.5" fill="currentColor"/>'),
+  moon: svg('0 0 24 24', '<path d="M20 14.500A8.500 8.500 0 019.500 4a8.500 8.500 0 1010.500 10.500z" fill="currentColor"/>'),
+  dune: svg('0 0 24 24', '<path d="M1 19c4-7 7-9 10-5 2-4 5-5 12 5z" fill="currentColor"/><circle cx="18" cy="6" r="2.500" fill="currentColor"/>'),
   lamp: svg(
     '0 0 24 24',
-    '<path d="M9 3h6M12 3v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.5 8.500C7.5 6.5 9.5 5 12 5s4.5 1.5 4.5 3.500V17a3 3 0 01-3 3h-3a3 3 0 01-3-3z" fill="currentColor"/><path d="M12 10c1.8 2 2 3.5 0 5-2-1.5-1.8-3 0-5z" fill="var(--c-gold)"/>',
+    '<path d="M9 3h6M12 3v2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M7.500 8.500C7.500 6.500 9.500 5 12 5s4.500 1.500 4.500 3.500V17a3 3 0 01-3 3h-3a3 3 0 01-3-3z" fill="currentColor"/>',
   ),
-  tent: svg('0 0 24 24', '<path d="M12 3l10 17H2z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 11l3.5 9h-7z" fill="var(--c-gold)"/>'),
-  compass: svg(
-    '0 0 24 24',
-    '<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M15.5 8.500l-2 5-5 2 2-5z" fill="var(--c-gold)"/>',
-  ),
-  drop: svg('0 0 24 24', '<path d="M12 2c4 5 7 8.5 7 12a7 7 0 01-14 0c0-3.5 3-7 7-12z" fill="currentColor"/><path d="M8.5 14a3.5 3.5 0 003 3.5" fill="none" stroke="var(--c-gold)" stroke-width="1.8" stroke-linecap="round"/>'),
-  ear: svg('0 0 24 24', '<path d="M4 21L9 3l8 14z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 17l2-8 3.5 7z" fill="var(--c-gold)"/>'),
+  compass: svg('0 0 24 24', '<circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M15.500 8.500l-2 5-5 2 2-5z" fill="var(--c-cream)"/>'),
+  drop: svg('0 0 24 24', '<path d="M12 2c4 5 7 8.500 7 12a7 7 0 01-14 0c0-3.500 3-7 7-12z" fill="currentColor"/>'),
 }
 
-/** 대추야자 배지. 글자는 숫자만, 읽기는 aria-label. */
+/** 대추야자 배지. 글자는 숫자만, 읽기는 aria-label. round는 카드 오른쪽 위 원형. */
 export function dateBadge(count: number | string = 1, cls = ''): string {
   return `<span class="date-badge ${cls}" role="img" aria-label="대추야자 ${count}알">${icon.date}<b aria-hidden="true">${count}</b></span>`
 }
 
-const TWINKLES: Array<[number, number, number]> = [
-  [36, 88, 12],
-  [222, 74, 9],
-  [448, 132, 11],
-  [196, 196, 8],
-  [24, 250, 9],
+/* ── 밤사막 배경 ─────────────────────────────────────── */
+
+const star5 = (x: number, y: number, size: number, cls = '') =>
+  `<path class="${cls}" transform="translate(${x} ${y}) scale(${size / 24}) translate(-12 -12)" d="${STAR5}"/>`
+
+/** 별자리 하나: 금색 선 + 마디마다 별. */
+function constellation(points: Array<[number, number]>, order: number[]): string {
+  const line = order.map((i) => points[i]!.join(',')).join(' ')
+  return `<polyline points="${line}" fill="none" stroke="var(--c-constellation)" stroke-width="1.200" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 4"/>${points
+    .map(([x, y], i) => star5(x, y, i % 3 === 0 ? 11 : 7))
+    .join('')}`
+}
+
+/** 거의 검정에 가까운 남색 하늘 + 금색 별·별자리 선 + 언덕 실루엣 2겹. 반짝이는 별은 5개. */
+export function skyBackdrop(): string {
+  // 말풍선과 히어로 글자를 피해 이름표 양옆 띠에만 둔다
+  const left = constellation([[24, 96], [58, 78], [96, 92], [132, 74]], [0, 1, 2, 3])
+  const right = constellation([[352, 80], [388, 96], [420, 72], [456, 100], [432, 122]], [0, 1, 2, 3, 4])
+  const twinkles = [[14, 150], [470, 52], [300, 62], [466, 190], [10, 262]]
+    .map(([x, y], i) => star5(x!, y!, i % 2 ? 9 : 12, `tw tw-${i}`))
+    .join('')
+  return `
+    <svg class="sky__art" viewBox="0 0 480 300" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false">
+      <g fill="var(--c-gold)">${left}${right}${twinkles}</g>
+    </svg>
+    <svg class="sky__dunes" viewBox="0 0 900 150" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M0 70C90 34 190 20 290 42c70 16 120 44 200 40 120-6 190-66 410-52v120H0z" fill="var(--c-dune-2)"/>
+      <path d="M0 112c130-34 250-34 380-8 90 18 170 20 260 2 100-20 180-22 260-6v50H0z" fill="var(--c-dune-1)"/>
+    </svg>`
+}
+
+/* ── 헤더와 푸터 ─────────────────────────────────────── */
+
+const MENU: Array<[string, string]> = [
+  ['/', '처음으로'],
+  ['/read.html?theme=new-year-2027', '2027 신년운세'],
+  ['/read.html?theme=christmas-love', '이브 연애 일기예보'],
+  ['/read.html?theme=natal', '타고난 사주'],
+  ['/read.html?theme=love-2027', '2027 연애운'],
+  ['/read.html?theme=money-work-2027', '2027 돈·일'],
+  ['/compatibility.html', '궁합'],
 ]
 
-/** 밤사막 배경: 점 별(CSS) + 반짝 별 5개 + 별자리 선 + 초승달 + 언덕 2겹. */
-export function skyBackdrop(): string {
-  const twinkles = TWINKLES.map(
-    ([x, y, s], i) =>
-      `<path class="tw tw-${i}" transform="translate(${x} ${y}) scale(${s / 24})" d="${STAR4}" fill="var(--c-gold)"/>`,
-  ).join('')
+function headerHtml(): string {
   return `
-    <svg class="sky__art" viewBox="0 0 480 340" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false">
-      <g class="sky__moon"><path d="M338 66a17 17 0 01-21-21 17 17 0 1021 21z" fill="var(--c-gold)"/></g>
-      <g class="sky__constellation">
-        <polyline points="150,44 186,26 222,40 262,18" fill="none" stroke="var(--c-constellation)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <g fill="var(--c-sand)"><circle cx="150" cy="44" r="2.5"/><circle cx="186" cy="26" r="3"/><circle cx="222" cy="40" r="2.5"/><circle cx="262" cy="18" r="3"/></g>
-      </g>
-      ${twinkles}
-    </svg>
-    <svg class="sky__dunes" viewBox="0 0 900 110" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <path d="M0 58C120 22 250 18 380 50c130 32 260-22 520-8v68H0z" fill="var(--c-dune-2)"/>
-      <path d="M0 88c150-18 300 8 450-14 110-16 210-22 310-4 60 10 110 14 140 10v30H0z" fill="var(--c-dune-1)"/>
-    </svg>`
+    <div class="bar">
+      <button class="icon-btn" type="button" data-menu aria-label="메뉴" aria-expanded="false" aria-controls="site-menu">${icon.menu}</button>
+      <a class="brand" href="/" aria-label="별사막 처음으로">별사막</a>
+      <button class="icon-btn icon-btn--gift" type="button" data-open-sheet="login" aria-label="첫 풀이 무료권 받기">${icon.gift}</button>
+    </div>
+    <nav class="menu" id="site-menu" aria-label="주제" hidden>
+      <ul>${MENU.map(([href, label], i) => `<li><a href="${href}">${label}${i ? dateBadge(1) : ''}</a></li>`).join('')}</ul>
+    </nav>`
+}
+
+function wireMenu(header: Element): void {
+  const button = header.querySelector<HTMLButtonElement>('[data-menu]')
+  const menu = header.querySelector<HTMLElement>('.menu')
+  if (!button || !menu) return
+  const set = (open: boolean) => {
+    menu.hidden = !open
+    button.setAttribute('aria-expanded', String(open))
+  }
+  button.addEventListener('click', () => set(menu.hidden))
+  document.addEventListener('click', (event) => {
+    if (!menu.hidden && event.target instanceof Node && !menu.contains(event.target) && !button.contains(event.target)) set(false)
+  })
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      set(false)
+      button.focus()
+    }
+  })
 }
 
 export function footerHtml(): string {
   return `
     <svg class="site-footer__dune" viewBox="0 0 900 70" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <path d="M0 44C140 8 300 6 450 34s310 6 450-14v50H0z" fill="var(--c-dune-2)"/>
+      <path d="M0 44C140 8 300 6 450 34s310 6 450-14v50H0z" fill="var(--c-void)"/>
     </svg>
     <div class="site-footer__body">
       <div class="col">
         <p class="site-footer__series">여담 시리즈</p>
         <p>사업자 정보 자리. yeodam.ai에 적힌 상호와 등록번호를 여기에 넣습니다.</p>
-        <p class="site-footer__fine">별사막 · 여울이가 읽어 주는 사주 · saju.yeodam.ai</p>
+        <p class="site-footer__fine">별사막, 여울이가 읽어 주는 사주. saju.yeodam.ai</p>
       </div>
     </div>`
 }
 
-/** 배경과 푸터를 꽂고, 헤더 가운데에 여울이를 앉힌다. HTML에는 빈 자리(.sky, .site-footer)만 둔다. */
-export function mountChrome(): void {
+/** 배경·헤더·푸터를 꽂고, 헤더 가운데에 여울이를 앉힌다. HTML에는 빈 자리만 둔다. line은 이 화면에서 여울이가 평소에 하는 말. */
+export function mountChrome(line: string): void {
   const sky = document.querySelector('.sky')
   if (sky && !sky.childElementCount) sky.innerHTML = skyBackdrop()
   const footer = document.querySelector('.site-footer')
   if (footer && !footer.childElementCount) footer.innerHTML = footerHtml()
-  mountYeoul()
+  const header = document.querySelector('.site-header')
+  if (header && !header.childElementCount) {
+    header.innerHTML = headerHtml()
+    wireMenu(header)
+  }
+  mountYeoul(header, line)
 }

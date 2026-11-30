@@ -3,7 +3,8 @@ import { postReading, readPerson } from './api.js'
 import { fill, savePerson, validatePerson, type StoredPerson } from './form.js'
 import { renderLoader, renderResult } from './render.js'
 import type { ThemeId } from './themes.js'
-import { mood } from './yeoul.js'
+import { art } from './ui.js'
+import { line, mood } from './yeoul.js'
 
 type Stage = 'form' | 'loading' | 'result'
 
@@ -38,6 +39,7 @@ export function startFlow(config: FlowConfig): void {
   if (!loading || !result) return
   let busy = false
   let preview = true
+  const formLine = document.querySelector<HTMLElement>('.yeoul__say')?.textContent ?? ''
 
   const run = async () => {
     if (busy) return
@@ -49,30 +51,31 @@ export function startFlow(config: FlowConfig): void {
     if (second && second.nickname === first.nickname) second.nickname = `${first.nickname === '손님' ? '' : first.nickname + '의 '}상대`
     const body = second ? { personA: first, personB: second, preview } : { person: first, preview }
     setStage('loading')
+    line('별을 잇고 있어요. 잠깐만요!')
     mood('thinking')
     const stop = renderLoader(loading)
     try {
       const [payload] = await Promise.all([postReading(`/readings/${theme}`, body), wait(MIN_WAIT_MS)])
       stop()
-      renderResult(result, payload, theme)
+      const bright = renderResult(result, payload, theme)
       history.pushState({ stage: 'result' }, '')
       setStage('result')
-      mood('idle', '')
-      mood('happy')
+      // 밝은 결과면 깡충, 평범하면 다독임. 연출이 끝나면 다음 할 일을 한 줄로 안내한다.
+      line(payload.preview ? '전체 풀이는 대추야자 한 알이에요.' : '다 읽었어요. 천천히 봐요.')
+      mood('idle')
+      mood(bright ? 'happy' : 'sad', bright ? undefined : '천천히 가도 되는 밤이에요.')
       result.querySelector<HTMLElement>('[data-summary]')?.focus({ preventScroll: true })
     } catch (caught) {
       stop()
       setStage('form')
-      mood('idle', '')
-      mood('sad')
+      line(formLine)
+      mood('idle')
+      mood('sad', '별이 잠깐 구름에 가렸어요.')
       if (errorBox) {
-        // 빈 상태·오류에는 잠든 여울이
-        const fox = new Image(56, 62)
-        fox.src = '/yeoul/sleep.svg'
-        fox.alt = ''
         const text = document.createElement('span')
         text.textContent = `${caught instanceof Error ? caught.message : '풀이를 받지 못했어요.'} 잠시 뒤에 다시 눌러 주세요.`
-        errorBox.replaceChildren(fox, text)
+        errorBox.innerHTML = art('expr-result-soso', { height: 56 })
+        errorBox.append(text)
         errorBox.hidden = false
         errorBox.scrollIntoView({ block: 'center' })
       }
@@ -97,7 +100,10 @@ export function startFlow(config: FlowConfig): void {
   })
 
   window.addEventListener('popstate', () => {
-    if (document.body.dataset.flow === 'result') setStage('form')
+    if (document.body.dataset.flow === 'result') {
+      setStage('form')
+      line(formLine)
+    }
   })
 
   // 개발 서버에서만: ?demo=full 이면 본편(preview:false)을 바로 그린다. 프로덕션 번들에는 이 분기가 없다.

@@ -3,7 +3,10 @@ import type { ChartView, ReadingResponse, ReadingView } from './api.js'
 import { drawShareCard, saveCanvas, shareLink } from './share.js'
 import { openPaySheet } from './sheet.js'
 import { THEMES, themeById, themeCard, type ThemeId, type ThemeMeta } from './themes.js'
-import { dateBadge, esc, honorific, icon } from './ui.js'
+import { art, dateBadge, esc as escRaw, honorific, icon, tidy } from './ui.js'
+
+/** 풀이 문장은 '손님님'을 고친 뒤 이스케이프한다. */
+const esc = (text: string) => escRaw(tidy(text))
 
 /* ── 기다림 ─────────────────────────────────────────── */
 
@@ -30,9 +33,11 @@ export function renderLoader(target: HTMLElement): () => void {
   ).join('')
   target.innerHTML = `
     <div class="loader" role="status">
-      <svg class="loader__sky" viewBox="0 0 282 136" aria-hidden="true" focusable="false">${lines}${stars}</svg>
-      <img class="loader__yeoul" src="/yeoul/connect.svg" alt="앞발로 별을 잇는 여울이" width="200" height="220" />
-      <p class="loader__msg display" data-loader-msg>${LOADER_STEPS[0]![1]}</p>
+      <div class="loader__scene">
+        <svg class="loader__sky" viewBox="0 0 282 136" aria-hidden="true" focusable="false">${lines}${stars}</svg>
+        ${art('expr-thinking', { height: 168, cls: 'loader__yeoul', alt: '턱을 괴고 별을 읽는 여울이' })}
+      </div>
+      <p class="loader__msg" data-loader-msg>${LOADER_STEPS[0]![1]}</p>
       <p class="loader__hint">보통 20초쯤 걸려요. 화면을 켜 둔 채로 기다려 주세요.</p>
     </div>`
   const msg = target.querySelector('[data-loader-msg]')
@@ -46,24 +51,20 @@ export function renderLoader(target: HTMLElement): () => void {
 
 /* ── 결과 부품 ─────────────────────────────────────── */
 
-function introBubble(text: string, pose: string): string {
-  return `
-    <div class="say">
-      <img class="say__yeoul" src="/yeoul/${pose}.svg" alt="여울이" width="200" height="220" />
-      <p class="bubble bubble--side">${esc(text)}</p>
-    </div>`
+/** 결과 머리: 밝은 결과면 깡충 뛰는 여울이, 평범하면 다독이는 여울이. 옆에 intro 말풍선. */
+function introBubble(text: string, bright: boolean): string {
+  const fox = bright
+    ? art('expr-result-good', { height: 132, cls: 'say__yeoul', alt: '기뻐서 뛰는 여울이', stage: true })
+    : art('expr-result-soso', { height: 132, cls: 'say__yeoul', alt: '가만히 다독이는 여울이', stage: true })
+  return `<div class="say">${fox}<p class="bubble bubble--left">${esc(text)}</p></div>`
 }
 
 function outroBubble(text: string): string {
-  return `
-    <div class="say say--outro">
-      <p class="bubble bubble--right">${esc(text)}</p>
-      <img class="say__yeoul" src="/yeoul/wave.svg" alt="꼬리를 흔드는 여울이" width="200" height="220" />
-    </div>`
+  return `<div class="say say--outro"><p class="bubble bubble--right">${esc(text)}</p>${art('expr-greeting', { height: 112, cls: 'say__yeoul', alt: '손을 흔드는 여울이' })}</div>`
 }
 
 function summaryHero(text: string): string {
-  return `<h1 class="summary display" tabindex="-1" data-summary>${esc(text)}</h1>`
+  return `<h1 class="summary" tabindex="-1" data-summary>${esc(text)}</h1>`
 }
 
 const ELEMENTS = ['목', '화', '토', '금', '수'] as const
@@ -109,7 +110,7 @@ function scoreCard(scores: ReadingView['scores']): string {
             <circle class="gauge__track" cx="42" cy="42" r="${R}"/>
             <circle class="gauge__value" cx="42" cy="42" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-offset="${(C * (1 - value / 100)).toFixed(1)}" transform="rotate(-90 42 42)"/>
           </svg>
-          <b class="gauge__num display" aria-hidden="true">${value}</b>
+          <b class="gauge__num" aria-hidden="true">${value}</b>
           <span class="gauge__label" aria-hidden="true">${icon.star}${esc(score.label)}</span>
         </li>`
     })
@@ -117,14 +118,14 @@ function scoreCard(scores: ReadingView['scores']): string {
   return `<section class="glass" aria-label="점수"><ul class="gauges">${gauges}</ul></section>`
 }
 
-const SECTION_ICONS = [icon.star, icon.moon, icon.dune, icon.lamp, icon.tent, icon.compass]
+const SECTION_ICONS = [icon.star, icon.moon, icon.dune, icon.lamp, icon.star4, icon.compass]
 
 function sectionCards(sections: ReadingView['sections']): string {
   return sections
     .map(
       (section, i) => `
-        <article class="paper on-card">
-          <h2 class="paper__title display"><span class="paper__icon">${SECTION_ICONS[i % SECTION_ICONS.length]}</span>${esc(section.title)}</h2>
+        <article class="paper">
+          <h2 class="paper__title"><span class="paper__icon">${SECTION_ICONS[i % SECTION_ICONS.length]}</span>${esc(section.title)}</h2>
           <p class="paper__body">${esc(section.body)}</p>
         </article>`,
     )
@@ -138,10 +139,10 @@ function lockedCards(theme: ThemeMeta | undefined, title: string): string {
   return items
     .map(
       ([name, desc]) => `
-        <button class="locked on-card" type="button" data-open-sheet="pay">
+        <button class="locked" type="button" data-open-sheet="pay">
           <span class="locked__blur" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span class="locked__top"><span class="locked__tag">${icon.lock}잠김</span>${dateBadge(1, 'date-badge--on-sand')}</span>
-          <strong class="locked__title display">${esc(name)}</strong>
+          <span class="locked__top"><span class="locked__tag">${icon.lock}잠김</span>${dateBadge(1)}</span>
+          <strong class="locked__title">${esc(name)}</strong>
           <span class="locked__desc">${desc}</span>
         </button>`,
     )
@@ -159,16 +160,16 @@ function monthStrip(months: NonNullable<ReadingView['months']>): string {
       const stars = Array.from({ length: 5 }, (_, i) => `<span class="${i < n ? 'on' : ''}">${icon.star}</span>`).join('')
       return `
         <li class="month">
-          <span class="month__no display">${month.month}월</span>
+          <span class="month__no">${month.month}월</span>
           <span class="month__stars" role="img" aria-label="별 ${n}개">${stars}</span>
-          <strong class="month__key display">${esc(month.keyword)}</strong>
+          <strong class="month__key">${esc(month.keyword)}</strong>
           <span class="month__body">${esc(month.body)}</span>
         </li>`
     })
     .join('')
   return `
     <section class="months" aria-labelledby="months-title">
-      <h2 class="section-title display" id="months-title">2027 열두 달</h2>
+      <h2 class="section-title" id="months-title">2027 열두 달</h2>
       <ul class="months__strip" tabindex="0" aria-label="열두 달 카드, 옆으로 넘겨 보세요">${cards}</ul>
     </section>`
 }
@@ -182,9 +183,9 @@ function luckyTiles(lucky: ReadingView['lucky']): string {
   ]
   return `
     <section aria-labelledby="lucky-title">
-      <h2 class="section-title display" id="lucky-title">행운 타일</h2>
+      <h2 class="section-title" id="lucky-title">행운 타일</h2>
       <ul class="lucky">
-        ${tiles.map(([label, value, ico, tone]) => `<li class="lucky__tile theme-card--${tone}"><span class="lucky__icon">${ico}</span><span class="lucky__label">${label}</span><b class="lucky__value display">${esc(value)}</b></li>`).join('')}
+        ${tiles.map(([label, value, ico, tone]) => `<li class="lucky__tile tone-${tone}"><span class="lucky__icon">${ico}</span><span class="lucky__label">${label}</span><b class="lucky__value">${esc(value)}</b></li>`).join('')}
       </ul>
     </section>`
 }
@@ -193,7 +194,7 @@ function shareBlock(full: boolean): string {
   return full
     ? `
       <section class="sharecard" aria-labelledby="share-title">
-        <h2 class="section-title display" id="share-title">공유 카드</h2>
+        <h2 class="section-title" id="share-title">공유 카드</h2>
         <canvas class="sharecard__canvas" width="1080" height="1350" role="img" aria-label="이름과 한 줄 요약이 담긴 공유 카드"></canvas>
         <div class="sharecard__actions">
           <button class="btn btn--sand" type="button" data-testid="share" data-save-card>${icon.share}이미지 저장</button>
@@ -205,22 +206,25 @@ function shareBlock(full: boolean): string {
 
 function otherThemes(current: ThemeId): string {
   const cards = THEMES.filter((theme) => theme.id !== current)
-    .slice(0, 3)
+    .slice(0, 2)
     .map((theme) => themeCard(theme))
     .join('')
   return `
     <section aria-labelledby="others-title">
-      <h2 class="section-title display" id="others-title">다른 별도 볼까요?</h2>
-      <div class="theme-grid theme-grid--three">${cards}</div>
+      <h2 class="section-title" id="others-title">다른 별도 볼까요?</h2>
+      <div class="theme-grid">${cards}</div>
     </section>`
 }
 
 /* ── 결과 화면 ─────────────────────────────────────── */
 
-export function renderResult(target: HTMLElement, payload: ReadingResponse, themeId: ThemeId): void {
+/** 결과를 그리고, 종합 톤이 밝은지(점수 평균 70 이상) 돌려준다. */
+export function renderResult(target: HTMLElement, payload: ReadingResponse, themeId: ThemeId): boolean {
   const theme = themeById(themeId)
   const { reading } = payload
   const preview = payload.preview
+  const scores = reading.scores.map((score) => score.score)
+  const bright = scores.length === 0 || scores.reduce((sum, n) => sum + n, 0) / scores.length >= 70
   const sample = payload.sample
     ? '<p class="notice">예시 풀이예요. 모델 키가 없어 고정된 문장으로 보여 드려요.</p>'
     : ''
@@ -230,7 +234,7 @@ export function renderResult(target: HTMLElement, payload: ReadingResponse, them
       <span class="result__tag">${esc(payload.title)} · ${preview ? '미리보기' : '전체 풀이'}</span>
     </div>
     ${sample}
-    ${introBubble(reading.intro, theme && theme.id !== 'compatibility' ? theme.pose : 'heart')}
+    ${introBubble(reading.intro, bright)}
     ${summaryHero(reading.summary)}
     ${scoreCard(reading.scores)}
     ${pillarsCard(payload.charts)}
@@ -253,7 +257,7 @@ export function renderResult(target: HTMLElement, payload: ReadingResponse, them
   const canvas = target.querySelector<HTMLCanvasElement>('.sharecard__canvas')
   if (canvas) {
     const name = payload.charts.map((chart) => honorific(chart.nickname)).join(' · ')
-    void drawShareCard(canvas, { name, title: payload.title, summary: reading.summary, pose: theme?.pose ?? 'star' })
+    void drawShareCard(canvas, { name, title: payload.title, summary: tidy(reading.summary) })
     target.querySelector('[data-save-card]')?.addEventListener('click', () => saveCanvas(canvas, `byeolsamak-${themeId}.png`))
   }
 
@@ -265,4 +269,5 @@ export function renderResult(target: HTMLElement, payload: ReadingResponse, them
       })
     }),
   )
+  return bright
 }

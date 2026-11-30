@@ -83,7 +83,6 @@ export interface ShareCardData {
   name: string
   title: string
   summary: string
-  pose: string
 }
 
 /** 밤 배경, 여울이, 이름, 한 줄 요약, 주소. */
@@ -160,8 +159,10 @@ export async function drawShareCard(canvas: HTMLCanvasElement, data: ShareCardDa
   ctx.fill()
 
   try {
-    const fox = await loadImage(`/yeoul/${data.pose}.svg`)
-    ctx.drawImage(fox, 700, 760, 320, 352)
+    const fox = await loadImage('/yeoul/hero@3x.webp')
+    const height = 400
+    const width = (fox.naturalWidth / fox.naturalHeight) * height
+    ctx.drawImage(fox, 1010 - width, 690, width, height)
   } catch {
     /* 그림이 없어도 글자는 남긴다 */
   }

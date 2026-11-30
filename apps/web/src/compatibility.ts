@@ -5,7 +5,7 @@ import { wireSheetButtons } from './sheet.js'
 import { themeArt, themeById } from './themes.js'
 import { dateBadge, mountChrome } from './ui.js'
 
-mountChrome()
+mountChrome('두 사람 생일을 차례로 알려 줘요.')
 
 const theme = themeById('compatibility')
 const form = document.querySelector('#pair')
@@ -14,12 +14,12 @@ const head = document.querySelector('#theme-head')
 
 if (theme && form instanceof HTMLFormElement && fields && head) {
   head.innerHTML = `
-    <div class="theme-head theme-card--${theme.tone} on-card" data-testid="theme-card">
-      ${themeArt(theme)}
+    <div class="theme-head tone-${theme.tone}" data-testid="theme-card">
+      ${themeArt(theme, 96)}
       <div class="theme-head__text">
-        <h1 class="theme-head__title display">${theme.title}</h1>
-        <p class="theme-head__sub">${theme.sub}. 두 사주를 섞지 않고 나란히 봐요.</p>
-        <p class="theme-head__price">미리보기 무료 · 전체 ${dateBadge(1)}</p>
+        <h1 class="theme-head__title">${theme.title}</h1>
+        <p class="theme-head__sub">두 사주를 섞지 않고 나란히 봐요</p>
+        <p class="theme-head__price"><span>미리보기 무료</span><span>전체 ${dateBadge(1)} 990원</span></p>
       </div>
     </div>`
   fields.innerHTML = `
@@ -27,7 +27,6 @@ if (theme && form instanceof HTMLFormElement && fields && head) {
       <button class="tab" type="button" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true">나</button>
       <button class="tab" type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false" tabindex="-1">상대</button>
     </div>
-    <div class="ticket__tear" aria-hidden="true"></div>
     <div role="tabpanel" id="panel-a" aria-labelledby="tab-a">${personFields('')}</div>
     <div role="tabpanel" id="panel-b" aria-labelledby="tab-b" hidden>${personFields('b_', '상대')}</div>
     ${placeList}

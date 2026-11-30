@@ -1,107 +1,144 @@
 /**
- * 상단 중앙 여울이. 헤더 가운데에 앉아 손님의 터치와 행동에 반응한다.
- * 상태는 data-mood 하나이고, 움직임은 전부 CSS(styles.css의 "상단 중앙 여울이")가 한다.
- * 어디서든 `window.dispatchEvent(new CustomEvent('yeoul:mood', { detail: { mood: 'happy' } }))`
- * 또는 아래 mood()로 부른다. 얼굴은 public/yeoul/*.svg(tools/make-yeoul.mjs)와 같은 좌표다.
+ * 상단 중앙 여울이. 헤더 가운데에 얼굴(face@*.webp)로 앉아 손님의 터치와 행동에 반응한다.
+ * 그림은 생성 아트 한 장이고, 움직임은 그 이미지에 거는 CSS transform이다(styles.css의 "상단 중앙 여울이").
+ * 상태가 바뀌면 화면에 있는 전신 그림(data-yeoul-stage)의 표정도 같이 바꾼다.
+ * 다른 모듈은 mood('thinking'), line('…')으로 부른다. 상태 머신의 정본은 docs/design/concept/ANIMATION_CONCEPT.md.
  */
-export type Mood = 'idle' | 'poke' | 'listen' | 'nod' | 'thinking' | 'happy' | 'sad' | 'date'
+import { art, artSrc, artSrcset, type Art } from './ui.js'
+
+export type Mood = 'idle' | 'tap' | 'listen' | 'thinking' | 'happy' | 'sad' | 'thanks'
 export interface MoodDetail {
-  mood: Mood
-  /** 말풍선 문장. 없으면 상태의 기본 문장, ''이면 말하지 않는다 */
+  mood?: Mood
+  /** 잠깐 하는 말. 없으면 상태의 기본 문장, ''이면 말하지 않는다 */
   say?: string
+  /** 이 화면에서 평소에 하는 말을 바꾼다 */
+  line?: string
 }
 
-/** 잠깐 하고 돌아오는 상태(ms). 여기 없는 상태는 다음 상태가 올 때까지 머문다. */
-const BRIEF: Partial<Record<Mood, number>> = { poke: 900, nod: 900, happy: 2400, sad: 2600 }
-const POKES = ['히히, 간지러워요', '별 보러 왔어요?', '귀는 살살요!', '꼬리는 비밀이에요', '오늘도 반가워요']
+/** 우선순위: thinking > thanks > happy/sad > listen > tap > idle. 낮은 쪽은 높은 연출을 끊지 못한다. */
+const RANK: Record<Mood, number> = { idle: 0, tap: 1, listen: 2, happy: 3, sad: 3, thanks: 4, thinking: 5 }
+/** 한 번 하고 돌아오는 상태(ms). 여기 없는 상태(idle, listen, thinking)는 머문다. */
+const BRIEF: Partial<Record<Mood, number>> = { tap: 800, happy: 2200, sad: 2200, thanks: 2000 }
+const TAPS = ['으앗, 간지러워요!', '귀는 살짝만 만져 주세요!', '찌르면 별이 흩어져요!', '히히, 또 왔어요?']
 const LINES: Partial<Record<Mood, string>> = {
-  listen: '듣고 있어요',
-  nod: '좋아요!',
-  thinking: '별을 잇는 중…',
-  happy: '다 이었어요!',
-  sad: '앗, 다시 해 볼까요?',
-  date: '1알이면 돼요',
+  listen: '귀 기울여 볼게요…',
+  thinking: '별을 잇고 있어요. 잠깐만요!',
+  happy: '와, 이 별자리는 빛이 커요!',
+  sad: '괜찮아요. 천천히 가도 돼요.',
+  thanks: '헤헤, 제일 좋아하는 간식이에요.',
 }
-const SAY_MS = 1800
-
-const F = 'var(--c-sand)'
-const C = 'var(--c-sand-2)'
-const D = 'var(--c-date)'
-const E = 'var(--c-night)'
-const G = 'var(--c-gold)'
-const S4 = 'M0-7q1.300 5.700 7 7-5.700 1.300-7 7-1.300-5.700-7-7 5.700-1.300 7-7z'
-const arc = (d: string, cls: string) => `<path class="${cls}" d="${d}" fill="none" stroke="${E}" stroke-width="2.800" stroke-linecap="round"/>`
-
-const SVG = `<svg class="yeoul__svg" viewBox="22 2 156 156" aria-hidden="true" focusable="false">
-<g id="tail"><path d="M126 150c30 6 52-7 49-33-1-13-19-14-22-3 3 13-8 20-27 19z" fill="${F}"/><path d="M175 117c-1-13-19-14-22-3 7-4 16-3 22 3z" fill="${D}"/></g>
-<g id="body"><ellipse cx="100" cy="128" rx="35" ry="27" fill="${F}"/><ellipse cx="100" cy="135" rx="18" ry="15" fill="${C}"/><ellipse cx="84" cy="152" rx="10" ry="5.500" fill="#dcc597"/><ellipse cx="116" cy="152" rx="10" ry="5.500" fill="#dcc597"/></g>
-<g class="y-head">
-<g id="ears" stroke-linejoin="round"><g class="y-ear y-ear--l"><path d="M46 64L60 10l26 50z" fill="${F}" stroke="${F}" stroke-width="6"/><path d="M55 56l7-30 14 28z" fill="${D}" stroke="${D}" stroke-width="3" opacity=".55"/></g><g class="y-ear y-ear--r"><path d="M154 64L140 10l-26 50z" fill="${F}" stroke="${F}" stroke-width="6"/><path d="M145 56l-7-30-14 28z" fill="${D}" stroke="${D}" stroke-width="3" opacity=".55"/><polygon class="y-star" points="151,20 153.700,26.300 160.500,26.900 155.400,31.400 156.900,38.100 151,34.600 145.100,38.100 146.600,31.400 141.500,26.900 148.300,26.300" fill="${G}" stroke="${G}" stroke-width="2.200"/></g></g>
-<ellipse cx="100" cy="80" rx="46" ry="40" fill="${F}"/><ellipse cx="100" cy="91" rx="22" ry="16" fill="${C}"/>
-<circle cx="69" cy="90" r="6" fill="var(--c-ember)" opacity=".26"/><circle cx="131" cy="90" r="6" fill="var(--c-ember)" opacity=".26"/>
-<g id="eyes"><g class="y-open"><circle cx="84" cy="76" r="5.400" fill="${E}"/><circle cx="116" cy="76" r="5.400" fill="${E}"/><circle cx="85.800" cy="74.200" r="1.700" fill="${G}"/><circle cx="117.800" cy="74.200" r="1.700" fill="${G}"/></g>${arc('M78 78q6-6 12 0M110 78q6-6 12 0', 'y-smile')}</g>
-<ellipse cx="100" cy="85.500" rx="3.400" ry="2.500" fill="${D}"/><path class="y-mouth" d="M94 91.500c4 4.500 8 4.500 12 0" fill="none" stroke="${D}" stroke-width="2.400" stroke-linecap="round"/>
-</g>
-<g id="props">
-<g class="y-orbit" fill="${G}"><path d="${S4}"/><path d="${S4}"/><path d="${S4}"/></g>
-<g class="y-spark" fill="${G}"><path d="${S4}" transform="translate(36 46)"/><path d="${S4}" transform="translate(166 78) scale(.8)"/><path d="${S4}" transform="translate(32 112) scale(.65)"/></g>
-<g class="y-date"><path d="M100 121c0-5 2-8 6-9" fill="none" stroke="${D}" stroke-width="2.600" stroke-linecap="round"/><ellipse cx="100" cy="135" rx="10" ry="14" fill="${D}"/><path d="M95.500 128c-2 4-2.500 8-1.500 12" fill="none" stroke="${F}" stroke-width="2.400" stroke-linecap="round" opacity=".7"/><circle cx="87" cy="139" r="6.500" fill="${C}"/><circle cx="113" cy="139" r="6.500" fill="${C}"/></g>
-</g>
-</svg>`
+/** 상태별 전신 표정. 없는 상태는 그 자리의 평소 그림으로 돌아간다. */
+const STAGE: Partial<Record<Mood, Art>> = {
+  tap: 'expr-surprised-poke',
+  listen: 'expr-guide',
+  thinking: 'expr-thinking',
+  happy: 'expr-result-good',
+  sad: 'expr-result-soso',
+  thanks: 'expr-thanks-dates',
+}
+const SAY_MS = 2600
 
 /** 다른 모듈이 여울이에게 상태를 알린다. 여울이가 없는 페이지에서도 안전하다. */
 export function mood(next: Mood, say?: string): void {
   window.dispatchEvent(new CustomEvent<MoodDetail>('yeoul:mood', { detail: { mood: next, say } }))
 }
 
+/** 평소에 하는 말(말풍선에 늘 떠 있는 한 줄)을 바꾼다. */
+export function line(text: string): void {
+  window.dispatchEvent(new CustomEvent<MoodDetail>('yeoul:mood', { detail: { line: text } }))
+}
+
+/** 화면의 전신 그림을 상태에 맞는 표정으로 바꾼다. 평소 그림은 data-yeoul-stage에 적혀 있다. */
+function swapStage(next: Mood): void {
+  document.querySelectorAll<HTMLImageElement>('img[data-yeoul-stage]').forEach((img) => {
+    const name = STAGE[next] ?? (img.dataset.yeoulStage as Art)
+    const src = artSrc(name)
+    if (img.getAttribute('src') === src) return
+    img.srcset = artSrcset(name)
+    img.src = src
+  })
+}
+
 /** 헤더 가운데에 여울이를 앉힌다. 페이지마다 한 번. */
-export function mountYeoul(header: Element | null = document.querySelector('.site-header')): void {
+export function mountYeoul(header: Element | null, defaultLine: string): void {
   if (!header || header.querySelector('.yeoul')) return
   const dock = document.createElement('div')
   dock.className = 'yeoul'
-  dock.innerHTML = `<button class="yeoul__btn" type="button" aria-label="여울이 쓰다듬기" data-testid="yeoul" data-mood="idle">${SVG}</button><p class="yeoul__say" role="status" aria-live="polite" data-testid="yeoul-say"></p>`
+  dock.innerHTML = `
+    <button class="yeoul__btn" type="button" aria-label="여울이 쓰다듬기" data-testid="yeoul" data-mood="idle">
+      ${art('face', { height: 73, cls: 'yeoul__face', priority: true })}
+      <span class="yeoul__orbit" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="yeoul__spark" aria-hidden="true"><i></i><i></i><i></i></span>
+    </button>
+    <span class="yeoul__name">여울이</span>
+    <p class="yeoul__say" role="status" aria-live="polite" data-testid="yeoul-say"></p>`
   header.append(dock)
   const button = dock.querySelector<HTMLButtonElement>('.yeoul__btn')!
   const bubble = dock.querySelector<HTMLElement>('.yeoul__say')!
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-  /** 머무는 상태. 잠깐 하는 상태가 끝나면 여기로 돌아온다. */
+  /** 머무는 상태. 한 번짜리 연출이 끝나면 여기로 돌아온다. */
   let rest: Mood = 'idle'
+  let shown: Mood = 'idle'
   let backTimer = 0
   let sayTimer = 0
+  let base = defaultLine
 
   const show = (next: Mood) => {
-    // 같은 상태를 다시 눌러도 애니메이션이 처음부터 돌게 한 번 비운다
-    if (button.dataset.mood === next && BRIEF[next]) {
+    // 같은 연출을 다시 불러도 처음부터 돌게 한 번 비운다
+    if (shown === next && BRIEF[next]) {
       button.dataset.mood = ''
       void button.offsetWidth
     }
+    shown = next
     button.dataset.mood = next
+    swapStage(next)
+  }
+  const write = (text: string, speaking: boolean) => {
+    bubble.textContent = text
+    bubble.hidden = text === ''
+    // 스크롤해서 말풍선이 접힌 동안에도, 말하는 순간에는 잠깐 보인다
+    bubble.classList.toggle('is-speaking', speaking && text !== '')
   }
   const speak = (text: string) => {
     window.clearTimeout(sayTimer)
-    bubble.textContent = text
-    bubble.classList.toggle('is-on', text !== '')
-    if (text) sayTimer = window.setTimeout(() => bubble.classList.remove('is-on'), SAY_MS)
+    write(text || base, text !== '')
+    if (text) sayTimer = window.setTimeout(() => write(base, false), SAY_MS)
   }
-  const set = ({ mood: next, say }: MoodDetail) => {
-    window.clearTimeout(backTimer)
+  const set = ({ mood: next, say, line: nextLine }: MoodDetail) => {
+    if (nextLine !== undefined) {
+      base = nextLine
+      if (!bubble.classList.contains('is-speaking')) write(base, false)
+    }
+    if (!next) return
     const brief = BRIEF[next]
-    if (brief) backTimer = window.setTimeout(() => show(rest), brief)
-    else rest = next
+    if (!brief) {
+      rest = next
+      // 더 높은 한 번짜리 연출이 도는 중이면 끝난 뒤에 이 상태로 돌아온다
+      if (BRIEF[shown] && RANK[shown] > RANK[next]) return
+      window.clearTimeout(backTimer)
+    } else {
+      if (RANK[shown] > RANK[next]) {
+        // 별을 읽는 중에 눌러도 귀만 살짝 움찔한다
+        if (next === 'tap') {
+          button.classList.remove('is-flick')
+          void button.offsetWidth
+          button.classList.add('is-flick')
+        }
+        return
+      }
+      window.clearTimeout(backTimer)
+      backTimer = window.setTimeout(() => show(rest), brief)
+    }
     show(next)
-    const line = say ?? (next === 'poke' ? POKES[Math.floor(Math.random() * POKES.length)] : LINES[next])
-    if (line !== undefined) speak(line)
-    else if (next === 'idle') speak('')
+    const text = say ?? (next === 'tap' ? TAPS[Math.floor(Math.random() * TAPS.length)] : LINES[next])
+    if (text !== undefined) speak(text)
   }
 
-  window.addEventListener('yeoul:mood', (event) => {
-    const detail = (event as CustomEvent<MoodDetail>).detail
-    if (detail?.mood) set(detail)
-  })
-  button.addEventListener('click', () => set({ mood: 'poke' }))
+  write(base, false)
+  window.addEventListener('yeoul:mood', (event) => set((event as CustomEvent<MoodDetail>).detail ?? {}))
+  button.addEventListener('click', () => set({ mood: 'tap' }))
 
-  // 입력칸에 들어오면 귀를 세우고, 칸을 다 떠나면 돌아온다. 기다림·결제 중에는 그 상태를 지킨다.
+  // 입력칸에 들어오면 귀를 기울이고, 칸을 다 떠나면 돌아온다. 기다림 중에는 그 상태를 지킨다.
   const isField = (target: EventTarget | null): target is HTMLInputElement =>
     target instanceof HTMLInputElement && /^(text|tel|number|search|)$/.test(target.type) && target.form !== null
   document.addEventListener('focusin', (event) => {
@@ -110,32 +147,29 @@ export function mountYeoul(header: Element | null = document.querySelector('.sit
   document.addEventListener('focusout', (event) => {
     if (isField(event.target) && !isField(event.relatedTarget) && rest === 'listen') set({ mood: 'idle' })
   })
-  // 생년월일 8자리가 채워지는 순간 끄덕
+  // 생년월일 8자리가 채워지는 순간 한마디
   const full = new WeakSet<HTMLInputElement>()
   document.addEventListener('input', (event) => {
     const input = event.target
     if (!isField(input) || !/date$/.test(input.name)) return
     const done = input.value.replace(/\D/g, '').length === 8
-    if (done && !full.has(input)) set({ mood: 'nod' })
+    if (done && !full.has(input)) speak('좋아요! 이제 시간만요.')
     if (done) full.add(input)
     else full.delete(input)
   })
 
-  // 스크롤하면 작아진다
+  // 스크롤하면 얼굴이 헤더 띠 안으로 작아지고 이름표와 말풍선이 접힌다
   const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 24)
   window.addEventListener('scroll', onScroll, { passive: true })
   onScroll()
 
-  // 3–6초마다 깜빡. 네 번에 한 번은 귀도 쫑긋. 움직임을 줄인 손님에게는 하지 않는다.
-  const blink = () => {
-    window.setTimeout(() => {
-      if (!still.matches && !document.hidden) {
-        button.classList.add('is-blink')
-        button.classList.toggle('is-perk', Math.random() < 0.25)
-        window.setTimeout(() => button.classList.remove('is-blink', 'is-perk'), 170)
-      }
-      blink()
-    }, 3000 + Math.random() * 3000)
-  }
-  blink()
+  // 표정 그림은 쓰기 전에 미리 받아 둔다(바꿀 때 깜빡이지 않게)
+  const warm = () =>
+    (Object.values(STAGE) as Art[]).forEach((name) => {
+      const img = new Image()
+      img.srcset = artSrcset(name)
+      img.sizes = '120px'
+      img.src = artSrc(name)
+    })
+  window.setTimeout(warm, 1500)
 }

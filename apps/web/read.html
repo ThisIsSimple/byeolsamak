@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>미리보기 · 별사막</title>
     <meta name="description" content="생년월일만 넣으면 여울이가 무료로 미리 읽어 줘요. 전체는 대추야자 1알 990원." />
-    <meta name="theme-color" content="#0B0D1F" />
+    <meta name="theme-color" content="#070916" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="별사막" />
     <meta property="og:title" content="미리보기 · 별사막" />
@@ -15,24 +15,21 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="/mascot.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
     <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Jua&display=swap" />
   </head>
   <body>
-    <div class="page has-sticky" data-page="read" data-sky="short">
+    <div class="page has-sticky" data-page="read">
       <div class="sky" aria-hidden="true"></div>
-      <header class="site-header col">
-        <a class="brand" href="/" aria-label="별사막 처음으로">별사막</a>
-        <a class="text-btn" href="/#themes">다른 주제</a>
-      </header>
+      <header class="site-header"></header>
       <main class="col">
         <div data-stage="form">
           <div id="theme-head"></div>
           <form id="birth" data-testid="birth-form" novalidate aria-label="생일 입력">
-            <div class="ticket ticket--plain on-card"><div class="ticket__body" id="fields"></div></div>
+            <div class="card form-card" id="fields"></div>
             <div class="sticky-cta"><button class="btn btn--cta" type="submit" data-testid="cta-preview">무료로 미리보기</button></div>
           </form>
         </div>

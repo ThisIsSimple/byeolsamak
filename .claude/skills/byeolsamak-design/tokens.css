@@ -1,75 +1,80 @@
-/* 별사막 v2 "귀여운 밤사막" 토큰. web/src/tokens.css로 복사하고 styles.css 첫 줄에서 import 한다. */
+/* 별사막 v3 "일러스트 밤사막" 토큰. apps/web/src/tokens.css와 같은 내용이다. styles.css 첫 줄에서 import 한다. */
 :root {
-  /* 밤 */
-  --c-void: #0b0d1f;
-  --c-night-1: #141833;
-  --c-night: #1f2340;
-  --c-night-2: #2a315c;
-  --c-dune-1: #171a33;
-  --c-dune-2: #232848;
-  --bg-sky: linear-gradient(180deg, var(--c-void) 0%, var(--c-night-1) 45%, var(--c-night) 100%);
-  --bg-oasis-glow: radial-gradient(60% 40% at 50% 100%, rgba(141, 168, 136, 0.18), transparent 70%);
+  /* 밤: 거의 검정에 가까운 남색. 지평선 쪽만 살짝 푸르다 */
+  --c-void: #070916;
+  --c-night-1: #0d1027;
+  --c-night: #1b1f3d;
+  --c-night-2: #2b3160;
+  --c-horizon: #1a2147;
+  --c-dune-1: #0f1229;   /* 앞 언덕 = 페이지 바닥색 */
+  --c-dune-2: #171b3a;   /* 뒤 언덕 */
+  --c-page: var(--c-dune-1);
+  --bg-sky: linear-gradient(180deg, var(--c-void) 0%, var(--c-night-1) 46%, var(--c-horizon) 100%);
 
-  /* 브랜드 */
-  --c-sand: #e8d5ae;
+  /* 브랜드: 여울이 그림에서 뽑은 색 */
+  --c-cream: #fdf5e4;    /* 카드 면, 말풍선 */
   --c-sand-2: #f6ebd3;
+  --c-sand: #ead8b3;
   --c-gold: #f2c46b;
-  --c-date: #7b3f24;
-  --c-ember: #c8653a;   /* 면·아이콘 전용 */
-  --c-oasis: #8da888;   /* 면·아이콘 전용 */
+  --c-gold-2: #e3a94a;
+  --c-date: #5e2d1a;     /* 대추야자 */
+  --c-ember: #cf7b56;    /* 귀 안쪽. 면·아이콘 전용 */
+  --c-sage: #9db59a;     /* 스카프. 면·아이콘 전용 */
 
   /* 글자 */
-  --c-text-on-night: var(--c-sand);
-  --c-muted-on-night: #c9c3b4;
-  --c-text-on-card: var(--c-night);
-  --c-muted-on-card: #5b5670;
-  --c-line-on-night: rgba(232, 213, 174, 0.22);
-  --c-constellation: rgba(232, 213, 174, 0.25);
+  --c-text-on-night: #f3e9d2;
+  --c-muted-on-night: #b9b5c6;
+  --c-text-on-card: #1c1f3d;
+  --c-muted-on-card: #645f78;
+  --c-error-on-card: #a5341f;
+  --c-line-on-night: rgba(243, 233, 210, 0.14);
+  --c-line-on-card: rgba(28, 31, 61, 0.12);
+  --c-constellation: rgba(242, 196, 107, 0.45);
+  --c-glass: rgba(255, 255, 255, 0.05);
 
-  /* 주제 카드 (card / art) */
-  --card-newyear: #f7e2a8;  --art-newyear: #ebc46e;
-  --card-eve: #f4c9ae;      --art-eve: #e3a07c;
-  --card-natal: #d8d3f0;    --art-natal: #b4aee0;
-  --card-money: #eeddb9;    --art-money: #d9be8a;
-  --card-love: #efcfcb;     --art-love: #d9a3a0;
-  --card-compat: #cfe3d2;   --art-compat: #a6c7ae;
-  --card-soon: rgba(232, 213, 174, 0.08);
+  /* 주제 카드 (card 면 / plate 모양판 / name 이름판) */
+  --card-newyear: #f8e6c9;  --plate-newyear: #e6c078;
+  --card-eve: #f7e8bd;      --plate-eve: #e2bd62;
+  --card-natal: #d3e3d6;    --plate-natal: #7ea392;
+  --card-love: #d9cee9;     --plate-love: #9c86bf;
+  --card-money: #f6d9c6;    --plate-money: #dd9d7c;
+  --card-compat: #cbdaeb;   --plate-compat: #7f9cc4;
 
-  /* 글꼴 */
-  --f-display: "Jua", "Do Hyeon", "Pretendard Variable", sans-serif;
+  /* 글꼴: 본문·UI / 로고·헤드라인 / 말풍선. 이 셋만 쓴다 */
   --f-body: "Pretendard Variable", Pretendard, -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-  --t-12: 0.75rem; --t-14: 0.875rem; --t-16: 1rem; --t-18: 1.125rem;
-  --t-20: 1.25rem; --t-24: 1.5rem; --t-30: 1.875rem;
-  --lh-body: 1.65; --lh-title: 1.25;
+  --f-display: "Jua", "Pretendard Variable", sans-serif;
+  --f-hand: "Gaegu", "Jua", "Pretendard Variable", sans-serif;
 
-  /* 간격 */
+  /* 글자 스케일: 크기 / 굵기는 쓰는 곳에서 600·700·800 */
+  --t-12: 0.75rem; --t-13: 0.8125rem; --t-14: 0.875rem; --t-15: 0.9375rem; --t-16: 1rem;
+  --t-18: 1.125rem; --t-20: 1.25rem; --t-24: 1.5rem; --t-28: 1.75rem;
+  --lh-tight: 1.25; --lh-ui: 1.4; --lh-body: 1.7;
+  --ls-tight: -0.02em; --ls-ui: -0.01em;
+
+  /* 간격: 4/8 그리드 */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px;
+  --gutter: 20px;        /* 좌우 여백 */
+  --gap-card: 12px;      /* 카드 사이 */
+  --gap-section: 36px;   /* 섹션 사이 */
 
-  /* 모양: 말랑한 장난감 */
-  --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 32px; --r-pill: 999px;
-  --shadow-toy: 0 6px 0 rgba(0, 0, 0, 0.28);
-  --shadow-toy-pressed: 0 3px 0 rgba(0, 0, 0, 0.28);
-  --shadow-float: 0 18px 40px rgba(4, 5, 16, 0.55);
+  /* 모양 */
+  --r-sm: 12px; --r-md: 16px; --r-lg: 22px; --r-xl: 28px; --r-pill: 999px;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --shadow-card-pressed: 0 3px 10px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  --shadow-float: 0 18px 48px rgba(2, 3, 12, 0.6);
+  --shadow-cta: 0 8px 20px rgba(242, 196, 107, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.5);
   --tap: 44px;
-  --cta-h: 56px;
-  --badge-h: 28px;
+  --cta-h: 54px;
+  --header-h: 60px;
+  --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
-  --col-max: 480px;     /* 모바일 컬럼 최대 폭 */
+  --col-max: 480px;
 
   /* 모션 */
   --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
-  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
   --d-fast: 150ms; --d-mid: 240ms; --d-slow: 600ms;
 }
-
-/* 오려 내기 모양 (그림 영역에 clip-path) */
-.shape-star   { clip-path: polygon(50% 2%, 62% 36%, 98% 38%, 69% 59%, 80% 95%, 50% 74%, 20% 95%, 31% 59%, 2% 38%, 38% 36%); }
-.shape-heart  { clip-path: path("M50 92 C20 70 2 52 2 30 C2 14 14 2 29 2 C39 2 46 8 50 16 C54 8 61 2 71 2 C86 2 98 14 98 30 C98 52 80 70 50 92 Z"); }
-.shape-moon   { border-radius: 50%; -webkit-mask: radial-gradient(circle at 72% 35%, transparent 32%, #000 33%); mask: radial-gradient(circle at 72% 35%, transparent 32%, #000 33%); }
-.shape-arch   { border-radius: 999px 999px 18px 18px; }
-.shape-cloud  { border-radius: 46% 54% 42% 58% / 58% 50% 50% 42%; }
-.shape-tent   { clip-path: polygon(50% 0, 100% 100%, 0 100%); }
-/* path()는 100×100 기준이다. 실제 크기에 맞추려면 SVG <clipPath clipPathUnits="objectBoundingBox">를 쓰는 편이 안전하다. */
 
 @media (prefers-reduced-motion: reduce) {
   :root { --d-fast: 0ms; --d-mid: 0ms; --d-slow: 0ms; }

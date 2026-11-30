@@ -21,20 +21,21 @@ export function personFields(prefix = '', namePlaceholder = '손님'): string {
   const tid = (name: string) => (prefix ? '' : ` data-testid="${name}"`)
   return `
     <div class="pf" data-person="${prefix}">
-      <div class="pf__row pf__row--name">
+      <div class="pf__row">
         <label class="field">
-          <span class="field__label">여울이가 부를 이름 <small>(선택)</small></span>
+          <span class="field__label">여울이가 부를 이름 <small>선택</small></span>
           <input class="input" name="${prefix}nickname"${tid('nickname')} maxlength="20" autocomplete="${prefix ? 'off' : 'nickname'}" placeholder="${namePlaceholder}" enterkeyhint="next" />
         </label>
         <div class="field">
           <span class="field__label" id="${id('gender')}">성별</span>
-          <div class="seg" role="radiogroup" aria-labelledby="${id('gender')}">
-            <label><input type="radio" name="${prefix}gender" value="female" checked /><span>여성</span></label>
-            <label><input type="radio" name="${prefix}gender" value="male" /><span>남성</span></label>
+          <div class="seg" role="radiogroup" aria-labelledby="${id('gender')}" aria-describedby="${id('gender-error')}">
+            <label${tid('gender-female')}><input type="radio" name="${prefix}gender" value="female" /><span>여성</span></label>
+            <label${tid('gender-male')}><input type="radio" name="${prefix}gender" value="male" /><span>남성</span></label>
           </div>
         </div>
+        <p class="field-error" id="${id('gender-error')}" data-error="gender" role="alert" hidden></p>
       </div>
-      <div class="pf__row pf__row--date">
+      <div class="pf__row">
         <label class="field">
           <span class="field__label">생년월일 <small>숫자 8자리</small></span>
           <input class="input input--num" name="${prefix}date"${tid('birth-date')} inputmode="numeric" autocomplete="off" placeholder="1996 · 05 · 14" maxlength="14" aria-describedby="${id('date-error')}" enterkeyhint="next" />
@@ -49,23 +50,26 @@ export function personFields(prefix = '', namePlaceholder = '손님'): string {
         <label class="leap" data-leap hidden><input type="checkbox" name="${prefix}leap" /><span>윤달에 태어났어요</span></label>
         <p class="field-error" id="${id('date-error')}" data-error="date" role="alert" hidden></p>
       </div>
-      <div class="pf__row pf__row--time">
+      <div class="pf__row">
         <label class="field">
           <span class="field__label">태어난 시간 <small>숫자 4자리</small></span>
           <input class="input input--num" name="${prefix}time"${tid('birth-time')} inputmode="numeric" autocomplete="off" placeholder="09 : 30" maxlength="7" aria-describedby="${id('time-error')}" enterkeyhint="done" />
         </label>
-        <label class="toggle"><input type="checkbox" name="${prefix}unknown" /><span>모름</span></label>
+        <div class="field">
+          <span class="field__label" aria-hidden="true">&nbsp;</span>
+          <label class="toggle"><input type="checkbox" name="${prefix}unknown" /><span>시간 모름</span></label>
+        </div>
         <p class="field-error" id="${id('time-error')}" data-error="time" role="alert" hidden></p>
       </div>
       <details class="more">
-        <summary><span>자세히</span><small>출생지 · 경도</small>${icon.chevron}</summary>
-        <div class="pf__row pf__row--place">
+        <summary><span>출생지 바꾸기</span><small>기본 서울</small>${icon.chevron}</summary>
+        <div class="pf__row">
           <label class="field">
             <span class="field__label">출생지</span>
             <input class="input" name="${prefix}place" list="places" value="서울" placeholder="서울" autocomplete="off" />
           </label>
           <label class="field">
-            <span class="field__label">경도 <small>(선택)</small></span>
+            <span class="field__label">경도 <small>선택</small></span>
             <input class="input input--num" name="${prefix}longitude" inputmode="decimal" placeholder="126.978" autocomplete="off" aria-describedby="${id('longitude-error')}" />
           </label>
           <p class="field-error" id="${id('longitude-error')}" data-error="longitude" role="alert" hidden></p>
@@ -165,7 +169,10 @@ export function wirePerson(form: HTMLFormElement, prefix = ''): void {
   input(form, prefix + 'longitude')?.addEventListener('input', (event) => {
     clearError(root, 'longitude', event.target as HTMLInputElement)
   })
-  root.addEventListener('change', sync)
+  root.addEventListener('change', (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.name === prefix + 'gender') clearError(root, 'gender', null)
+    sync()
+  })
   sync()
 }
 
@@ -192,6 +199,11 @@ export function validatePerson(form: HTMLFormElement, prefix = '', quiet = false
     if (!quiet) showError(root, key, field, message)
     first ??= field
   }
+
+  // 성별은 기본값이 없다. 대운 방향이 성별로 갈리므로 꼭 골라야 한다.
+  const genderBox = root.querySelector<HTMLInputElement>(`input[name="${prefix}gender"]`)
+  if (!radio(form, prefix + 'gender')) fail('gender', genderBox, '성별을 골라 주세요')
+  else if (!quiet) clearError(root, 'gender', null)
 
   const date = input(form, prefix + 'date')
   const d = digits(date?.value ?? '', 8)
@@ -227,7 +239,7 @@ export function validatePerson(form: HTMLFormElement, prefix = '', quiet = false
 }
 
 export function hasAnyInput(form: HTMLFormElement, prefix = ''): boolean {
-  return Boolean(input(form, prefix + 'date')?.value || input(form, prefix + 'time')?.value || input(form, prefix + 'nickname')?.value)
+  return Boolean(input(form, prefix + 'date')?.value || input(form, prefix + 'time')?.value || input(form, prefix + 'nickname')?.value || radio(form, prefix + 'gender'))
 }
 
 export function snapshot(form: HTMLFormElement, prefix = ''): StoredPerson {
@@ -254,7 +266,7 @@ export function fill(form: HTMLFormElement, person: StoredPerson, prefix = ''): 
     if (el) el.checked = value
   }
   set('nickname', person.nickname)
-  setRadio(form, prefix + 'gender', person.gender === 'male' ? 'male' : 'female')
+  setRadio(form, prefix + 'gender', person.gender)
   setRadio(form, prefix + 'calendar', person.calendar === 'lunar' ? 'lunar' : 'solar')
   check('leap', person.leap)
   set('date', formatDate(person.date))
@@ -278,7 +290,7 @@ export function loadPerson(): StoredPerson | null {
     const raw = localStorage.getItem(STORE_KEY)
     if (!raw) return null
     const person = JSON.parse(raw) as StoredPerson
-    return typeof person?.date === 'string' && person.date.length === 8 ? person : null
+    return typeof person?.date === 'string' && person.date.length === 8 && /^(female|male)$/.test(person.gender) ? person : null
   } catch {
     return null
   }

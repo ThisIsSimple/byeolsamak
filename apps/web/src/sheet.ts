@@ -1,5 +1,5 @@
 /** 결제 시트. UI 상태만 있다. 토스도 로그인도 부르지 않는다. */
-import { dateBadge, icon } from './ui.js'
+import { art, dateBadge, icon } from './ui.js'
 import { mood } from './yeoul.js'
 
 let closeCurrent: (() => void) | null = null
@@ -11,17 +11,17 @@ export function openPaySheet(mode: 'pay' | 'login' = 'pay', opener?: HTMLElement
   const title = mode === 'pay' ? '대추야자 1알로 전체 풀이 열기' : '로그인하면 첫 풀이는 무료예요'
   root.innerHTML = `
     <div class="sheet-backdrop" data-close></div>
-    <div class="sheet on-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title" data-testid="pay-sheet" tabindex="-1">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" data-testid="pay-sheet" tabindex="-1">
       <button class="sheet__close" type="button" data-close aria-label="닫기">${icon.close}</button>
-      <img class="sheet__yeoul" src="/yeoul/date.svg" alt="대추야자를 든 여울이" width="200" height="220" />
-      <h2 class="sheet__title display" id="sheet-title">${title}</h2>
+      ${art('expr-thanks-dates', { height: 128, cls: 'sheet__yeoul', alt: '대추야자를 받아 든 여울이' })}
+      <h2 class="sheet__title" id="sheet-title">${title}</h2>
       <dl class="sheet__rows">
-        <div><dt>내 대추야자</dt><dd>${dateBadge(0, 'date-badge--on-sand')}</dd></div>
+        <div><dt>내 대추야자</dt><dd>${dateBadge(0)}</dd></div>
         <div><dt>대추야자 1알</dt><dd><b>990원</b></dd></div>
-        <div><dt>전체 풀이 한 번</dt><dd>${dateBadge(1, 'date-badge--on-sand')}</dd></div>
+        <div><dt>전체 풀이 한 번</dt><dd>${dateBadge(1)}</dd></div>
       </dl>
       <div class="sheet__free">
-        <span class="sheet__free-text"><b class="display">로그인하면 첫 풀이 무료</b><small>대추야자 1알을 드려요. 30일 안에 쓰면 돼요.</small></span>
+        <span class="sheet__free-text"><b>로그인하면 첫 풀이 무료</b><small>대추야자 1알을 드려요. 30일 안에 쓰면 돼요.</small></span>
         ${icon.date}
       </div>
       <ul class="sheet__logins" aria-label="로그인 방법 (준비 중)">
@@ -34,7 +34,7 @@ export function openPaySheet(mode: 'pay' | 'login' = 'pay', opener?: HTMLElement
       <p class="sheet__note">로그인과 결제는 준비 중이에요. 지금은 미리보기까지 볼 수 있어요.</p>
     </div>`
   document.body.append(root)
-  mood('date')
+  mood('thanks', mode === 'pay' ? '대추야자 한 알이면 돼요.' : '첫 풀이는 제가 낼게요!')
 
   const sheet = root.querySelector<HTMLElement>('.sheet')
   const closeButton = root.querySelector<HTMLButtonElement>('.sheet__close')
@@ -66,7 +66,6 @@ export function openPaySheet(mode: 'pay' | 'login' = 'pay', opener?: HTMLElement
     html.style.paddingRight = ''
     root.remove()
     closeCurrent = null
-    mood('idle')
     opener?.focus()
   }
   closeCurrent = close

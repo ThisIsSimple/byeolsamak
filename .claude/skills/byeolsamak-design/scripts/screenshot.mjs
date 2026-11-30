@@ -49,7 +49,7 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
     report.push({ vp: vpName, page: name, ctaVisibleAboveFold: !!box && box.y + box.height <= h, scrollHeight: await page.evaluate(() => document.documentElement.scrollHeight) })
   }
 
-  // 상단 중앙 여울이: 탭 → poke + 말풍선
+  // 상단 중앙 여울이: 탭 → tap + 말풍선
   const yeoul = { vp: vpName, page: 'yeoul' }
   const moodOf = () => page.locator('[data-testid=yeoul]').getAttribute('data-mood').catch(() => null)
   await page.goto(base + '/', { waitUntil: 'networkidle' })
@@ -57,8 +57,8 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
     yeoul.idle = await moodOf()
     await page.locator('[data-testid=yeoul]').click()
     await page.waitForTimeout(250)
-    yeoul.poke = await moodOf()
-    yeoul.pokeSay = await page.locator('[data-testid=yeoul-say]').textContent()
+    yeoul.tap = await moodOf()
+    yeoul.tapSay = await page.locator('[data-testid=yeoul-say]').textContent()
     await page.screenshot({ path: `${out}/${vpName}-yeoul-poke.png` })
     await page.evaluate(() => window.scrollTo(0, 600))
     await page.waitForTimeout(2200)
@@ -73,6 +73,9 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
   if (date) (await date.getAttribute('type')) === 'date' ? await date.fill('1996-05-14') : await date.fill('19960514')
   const time = await pick(page, ['[data-testid=birth-time]', 'input[name=time]'])
   if (time && (await time.isVisible())) (await time.getAttribute('type')) === 'time' ? await time.fill('09:30') : await time.fill('0930')
+  // 성별은 기본값이 없는 필수 칸이다
+  const gender = await pick(page, ['[data-testid=gender-female]', 'input[name=gender][value=female]'])
+  if (gender) await gender.click()
   const place = await pick(page, ['input[name=place]'])
   if (place && (await place.isVisible()) && !(await place.inputValue())) await place.fill('서울')
   yeoul.listen = await moodOf()
@@ -95,9 +98,37 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
   if (unlock && (await unlock.isEnabled())) {
     await unlock.click()
     await page.waitForTimeout(600)
-    yeoul.date = await moodOf()
+    yeoul.thanks = await moodOf()
     await page.screenshot({ path: `${out}/${vpName}-flow-4-paysheet.png` })
+    await page.keyboard.press('Escape')
   }
+  // 성별을 안 고르면 칸 옆에 오류가 뜬다
+  await page.goto(`${base}/read.html?theme=natal`, { waitUntil: 'networkidle' })
+  await page.locator('[data-testid=birth-date]').fill('19960514')
+  await page.locator('[data-testid=birth-time]').fill('0930')
+  await page.locator('[data-testid=cta-preview]').click()
+  await page.waitForTimeout(300)
+  const genderError = await page.locator('[data-error=gender]').first().textContent().catch(() => null)
+  await page.screenshot({ path: `${out}/${vpName}-flow-0-gender-error.png` })
+
+  // 전체 결과(dev 전용 ?demo=full)와 궁합 미리보기
+  for (const [shot, path] of [['full-newyear', '/read.html?theme=new-year-2027&demo=full'], ['full-compat', '/compatibility.html?demo=full']]) {
+    await page.goto(base + path, { waitUntil: 'networkidle' })
+    await page.waitForSelector('[data-testid=result]:not([hidden])', { timeout: 60000 }).catch(() => null)
+    await page.waitForTimeout(3000)
+    await page.screenshot({ path: `${out}/${vpName}-${shot}.png` })
+    await page.screenshot({ path: `${out}/${vpName}-${shot}-full.png`, fullPage: true })
+  }
+
+  // 랜딩 첫 화면에 보이는 이미지의 전송 크기 합계(KB)
+  await page.goto(base + '/', { waitUntil: 'networkidle' })
+  const firstViewImagesKB = await page.evaluate(async () => {
+    const urls = [...document.images].filter((img) => { const r = img.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 && r.width > 0 }).map((img) => img.currentSrc)
+    let bytes = 0
+    for (const url of new Set(urls)) bytes += (await (await fetch(url)).blob()).size
+    return Math.round(bytes / 102.4) / 10
+  })
+  report.push({ vp: vpName, page: 'checks', genderError, firstViewImagesKB })
   report.push({ vp: vpName, page: 'flow', resultShown: ok, ms: Date.now() - t0, paySheet: !!unlock, errors })
   report.push(yeoul)
   await ctx.close()
