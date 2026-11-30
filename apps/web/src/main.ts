@@ -35,7 +35,7 @@ if (below) {
     </section>
 
     <button class="coupon" type="button" data-open-sheet="login">
-      ${art('expr-thanks-dates', { height: 84, cls: 'coupon__yeoul' })}
+      ${art('expr-thanks-dates', { height: 76, cls: 'coupon__yeoul' })}
       <span class="coupon__text"><b>첫 풀이 무료권</b><small>로그인하면 대추야자 1알을 드려요</small></span>
       <span class="coupon__go" aria-hidden="true">${icon.next}</span>
     </button>

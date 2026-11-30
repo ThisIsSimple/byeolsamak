@@ -35,7 +35,7 @@ export function renderLoader(target: HTMLElement): () => void {
     <div class="loader" role="status">
       <div class="loader__scene">
         <svg class="loader__sky" viewBox="0 0 282 136" aria-hidden="true" focusable="false">${lines}${stars}</svg>
-        ${art('expr-thinking', { height: 168, cls: 'loader__yeoul', alt: '턱을 괴고 별을 읽는 여울이' })}
+        ${art('expr-thinking', { height: 140, cls: 'loader__yeoul', alt: '턱을 괴고 별을 읽는 여울이' })}
       </div>
       <p class="loader__msg" data-loader-msg>${LOADER_STEPS[0]![1]}</p>
       <p class="loader__hint">보통 20초쯤 걸려요. 화면을 켜 둔 채로 기다려 주세요.</p>
@@ -54,13 +54,13 @@ export function renderLoader(target: HTMLElement): () => void {
 /** 결과 머리: 밝은 결과면 깡충 뛰는 여울이, 평범하면 다독이는 여울이. 옆에 intro 말풍선. */
 function introBubble(text: string, bright: boolean): string {
   const fox = bright
-    ? art('expr-result-good', { height: 132, cls: 'say__yeoul', alt: '기뻐서 뛰는 여울이', stage: true })
-    : art('expr-result-soso', { height: 132, cls: 'say__yeoul', alt: '가만히 다독이는 여울이', stage: true })
+    ? art('expr-result-good', { height: 120, cls: 'say__yeoul', alt: '기뻐서 뛰는 여울이', stage: true })
+    : art('expr-result-soso', { height: 120, cls: 'say__yeoul', alt: '가만히 다독이는 여울이', stage: true })
   return `<div class="say">${fox}<p class="bubble bubble--left">${esc(text)}</p></div>`
 }
 
 function outroBubble(text: string): string {
-  return `<div class="say say--outro"><p class="bubble bubble--right">${esc(text)}</p>${art('expr-greeting', { height: 112, cls: 'say__yeoul', alt: '손을 흔드는 여울이' })}</div>`
+  return `<div class="say say--outro"><p class="bubble bubble--right">${esc(text)}</p>${art('expr-greeting', { height: 104, cls: 'say__yeoul', alt: '손을 흔드는 여울이' })}</div>`
 }
 
 function summaryHero(text: string): string {
@@ -140,10 +140,10 @@ function lockedCards(theme: ThemeMeta | undefined, title: string): string {
     .map(
       ([name, desc]) => `
         <button class="locked" type="button" data-open-sheet="pay">
-          <span class="locked__blur" aria-hidden="true"><i></i><i></i><i></i></span>
           <span class="locked__top"><span class="locked__tag">${icon.lock}잠김</span>${dateBadge(1)}</span>
           <strong class="locked__title">${esc(name)}</strong>
           <span class="locked__desc">${desc}</span>
+          <span class="locked__blur" aria-hidden="true"><i></i><i></i></span>
         </button>`,
     )
     .join('')

@@ -170,7 +170,7 @@ export function wirePerson(form: HTMLFormElement, prefix = ''): void {
     clearError(root, 'longitude', event.target as HTMLInputElement)
   })
   root.addEventListener('change', (event) => {
-    if (event.target instanceof HTMLInputElement && event.target.name === prefix + 'gender') clearError(root, 'gender', null)
+    if (event.target instanceof HTMLInputElement && event.target.name === prefix + 'gender') clearError(root, 'gender', root.querySelector<HTMLInputElement>(`input[name="${prefix}gender"]`))
     sync()
   })
   sync()
@@ -203,7 +203,7 @@ export function validatePerson(form: HTMLFormElement, prefix = '', quiet = false
   // 성별은 기본값이 없다. 대운 방향이 성별로 갈리므로 꼭 골라야 한다.
   const genderBox = root.querySelector<HTMLInputElement>(`input[name="${prefix}gender"]`)
   if (!radio(form, prefix + 'gender')) fail('gender', genderBox, '성별을 골라 주세요')
-  else if (!quiet) clearError(root, 'gender', null)
+  else if (!quiet) clearError(root, 'gender', genderBox)
 
   const date = input(form, prefix + 'date')
   const d = digits(date?.value ?? '', 8)

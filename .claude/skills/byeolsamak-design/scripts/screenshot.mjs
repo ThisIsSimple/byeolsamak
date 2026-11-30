@@ -73,12 +73,12 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
   if (date) (await date.getAttribute('type')) === 'date' ? await date.fill('1996-05-14') : await date.fill('19960514')
   const time = await pick(page, ['[data-testid=birth-time]', 'input[name=time]'])
   if (time && (await time.isVisible())) (await time.getAttribute('type')) === 'time' ? await time.fill('09:30') : await time.fill('0930')
+  yeoul.listen = await moodOf()
   // 성별은 기본값이 없는 필수 칸이다
   const gender = await pick(page, ['[data-testid=gender-female]', 'input[name=gender][value=female]'])
   if (gender) await gender.click()
   const place = await pick(page, ['input[name=place]'])
   if (place && (await place.isVisible()) && !(await place.inputValue())) await place.fill('서울')
-  yeoul.listen = await moodOf()
   await page.screenshot({ path: `${out}/${vpName}-flow-1-filled.png` })
   const submit = await pick(page, ['[data-testid=cta-preview]', 'form button[type=submit]'])
   const t0 = Date.now()
@@ -89,8 +89,8 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
   await page.screenshot({ path: `${out}/${vpName}-yeoul-thinking.png` })
   const ok = await page.waitForSelector('[data-testid=result]:not([hidden]), #result:not([hidden])', { timeout: 60000 }).then(() => true, () => false)
   await page.waitForTimeout(300)
-  yeoul.happy = await moodOf()
-  await page.screenshot({ path: `${out}/${vpName}-yeoul-happy.png` })
+  yeoul.result = await moodOf() // 밝은 결과면 happy, 평범하면 sad
+  await page.screenshot({ path: `${out}/${vpName}-yeoul-result.png` })
   await page.waitForTimeout(2600) // happy와 말풍선이 끝난 뒤의 미리보기
   await page.screenshot({ path: `${out}/${vpName}-flow-3-preview.png` })
   await page.screenshot({ path: `${out}/${vpName}-flow-3-preview-full.png`, fullPage: true })
@@ -103,6 +103,7 @@ for (const [vpName, vp] of Object.entries(VIEWPORTS)) {
     await page.keyboard.press('Escape')
   }
   // 성별을 안 고르면 칸 옆에 오류가 뜬다
+  await page.evaluate(() => localStorage.clear()) // 지난 입력이 성별을 채우지 않게
   await page.goto(`${base}/read.html?theme=natal`, { waitUntil: 'networkidle' })
   await page.locator('[data-testid=birth-date]').fill('19960514')
   await page.locator('[data-testid=birth-time]').fill('0930')

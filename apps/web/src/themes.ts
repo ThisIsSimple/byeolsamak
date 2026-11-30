@@ -44,9 +44,9 @@ export function themeById(id: string | null | undefined): ThemeMeta | undefined 
 /** 스티커가 없는 주제의 모양판. 스티커처럼 크림색 테두리를 두른다. 색은 CSS의 --plate. */
 const PLATES: Partial<Record<Tone, string>> = {
   // 돈·일: 둥근 금화 모양 해
-  money: '<circle cx="60" cy="52" r="40"/><g class="plate__dots"><circle cx="24" cy="18" r="2.500"/><circle cx="100" cy="24" r="2"/><circle cx="96" cy="86" r="2.500"/></g>',
+  money: '<circle cx="60" cy="52" r="40"/><g class="plate__dots"><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(30 40) scale(1)"/><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(92 34) scale(.8)"/><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(88 74) scale(1.1)"/><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(34 70) scale(.7)"/></g>',
   // 궁합: 맞닿은 두 달
-  compat: '<circle cx="42" cy="54" r="32"/><circle cx="80" cy="50" r="30"/><g class="plate__dots"><circle cx="16" cy="18" r="2.500"/><circle cx="108" cy="12" r="2"/><circle cx="60" cy="8" r="2"/></g>',
+  compat: '<circle cx="42" cy="54" r="32"/><circle cx="80" cy="50" r="30"/><g class="plate__dots"><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(20 44) scale(1)"/><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(100 38) scale(.8)"/><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(98 68) scale(1.1)"/><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(24 70) scale(.7)"/></g>',
 }
 
 /** 카드 위쪽을 채우는 그림: 스티커 한 장, 또는 모양판 + 전신 표정. */

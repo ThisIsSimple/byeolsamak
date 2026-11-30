@@ -92,6 +92,7 @@ export function startFlow(config: FlowConfig): void {
       if (bad) {
         config.onInvalid?.(prefix)
         bad.focus()
+        if (!config.quiet?.(prefix)) mood('listen', '빠진 칸만 채워 줄래요?')
         return
       }
     }
