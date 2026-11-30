@@ -60,7 +60,13 @@ export function startFlow(config: FlowConfig): void {
       stop()
       setStage('form')
       if (errorBox) {
-        errorBox.textContent = `${caught instanceof Error ? caught.message : '풀이를 받지 못했어요.'} 잠시 뒤에 다시 눌러 주세요.`
+        // 빈 상태·오류에는 잠든 여울이
+        const fox = new Image(56, 62)
+        fox.src = '/yeoul/sleep.svg'
+        fox.alt = ''
+        const text = document.createElement('span')
+        text.textContent = `${caught instanceof Error ? caught.message : '풀이를 받지 못했어요.'} 잠시 뒤에 다시 눌러 주세요.`
+        errorBox.replaceChildren(fox, text)
         errorBox.hidden = false
         errorBox.scrollIntoView({ block: 'center' })
       }

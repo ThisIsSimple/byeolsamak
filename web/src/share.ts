@@ -79,6 +79,7 @@ function star4(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): 
 }
 
 export interface ShareCardData {
+  /** '님'까지 붙인 이름 */
   name: string
   title: string
   summary: string
@@ -171,7 +172,7 @@ export async function drawShareCard(canvas: HTMLCanvasElement, data: ShareCardDa
   ctx.fillText(data.title, 90, 420)
   ctx.fillStyle = token('--c-sand')
   ctx.font = `76px ${display}`
-  ctx.fillText(wrapLines(ctx, `${data.name}님의 별`, 900, 1)[0] ?? '', 90, 520)
+  ctx.fillText(wrapLines(ctx, `${data.name}의 별`, 900, 1)[0] ?? '', 90, 520)
 
   ctx.fillStyle = token('--c-sand-2')
   ctx.font = `52px ${display}`

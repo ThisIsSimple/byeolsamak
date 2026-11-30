@@ -3,7 +3,7 @@ import type { ChartView, ReadingResponse, ReadingView } from './api.js'
 import { drawShareCard, saveCanvas, shareLink } from './share.js'
 import { openPaySheet } from './sheet.js'
 import { THEMES, themeById, themeCard, type ThemeId, type ThemeMeta } from './themes.js'
-import { dateBadge, esc, icon } from './ui.js'
+import { dateBadge, esc, honorific, icon } from './ui.js'
 
 /* ── 기다림 ─────────────────────────────────────────── */
 
@@ -87,7 +87,7 @@ function pillarsCard(charts: ChartView[]): string {
       const elements = ELEMENTS.map((name) => `<li><span>${name}</span><b>${chart.elements[name] ?? 0}</b></li>`).join('')
       return `
         <div class="pillars">
-          <p class="pillars__name">${icon.star4}<span>${esc(chart.nickname)}님의 별 ${chart.pillars.hour ? '여덟' : '여섯'} 개</span></p>
+          <p class="pillars__name">${icon.star4}<span>${esc(honorific(chart.nickname))}의 별 ${chart.pillars.hour ? '여덟' : '여섯'} 개</span></p>
           <ul class="pillars__grid">${tiles}</ul>
           <ul class="elements" aria-label="오행 개수">${elements}</ul>
         </div>`
@@ -252,7 +252,7 @@ export function renderResult(target: HTMLElement, payload: ReadingResponse, them
 
   const canvas = target.querySelector<HTMLCanvasElement>('.sharecard__canvas')
   if (canvas) {
-    const name = payload.charts.map((chart) => chart.nickname).join(' · ')
+    const name = payload.charts.map((chart) => honorific(chart.nickname)).join(' · ')
     void drawShareCard(canvas, { name, title: payload.title, summary: reading.summary, pose: theme?.pose ?? 'star' })
     target.querySelector('[data-save-card]')?.addEventListener('click', () => saveCanvas(canvas, `byeolsamak-${themeId}.png`))
   }

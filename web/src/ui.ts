@@ -8,6 +8,11 @@ export function esc(value: string): string {
     .replaceAll('"', '&quot;')
 }
 
+/** 이름 뒤에 '님'을 붙인다. '손님'처럼 이미 님으로 끝나면 그대로 둔다. */
+export function honorific(name: string): string {
+  return name.endsWith('님') ? name : `${name}님`
+}
+
 const svg = (viewBox: string, body: string, cls = 'ico') =>
   `<svg class="${cls}" viewBox="${viewBox}" aria-hidden="true" focusable="false">${body}</svg>`
 
