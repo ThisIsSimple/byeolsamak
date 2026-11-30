@@ -104,9 +104,9 @@ export async function drawShareCard(canvas: HTMLCanvasElement, data: ShareCardDa
 
   // 점 별: 자리는 고정이다(저장할 때마다 같은 그림)
   ctx.fillStyle = token('--c-sand-2')
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < 46; i++) {
     const x = (i * 197 + 61) % W
-    const y = (i * 131 + 37) % 820
+    const y = (i * 131 + 37) % 350
     ctx.globalAlpha = 0.35 + ((i * 7) % 6) / 10
     ctx.beginPath()
     ctx.arc(x, y, 1.5 + (i % 3), 0, Math.PI * 2)
@@ -124,13 +124,21 @@ export async function drawShareCard(canvas: HTMLCanvasElement, data: ShareCardDa
   ctx.fillStyle = token('--c-gold')
   points.forEach(([x, y], i) => star4(ctx, x, y, i % 2 ? 22 : 16))
 
-  // 초승달
-  ctx.save()
-  ctx.beginPath()
-  ctx.arc(900, 190, 64, 0, Math.PI * 2)
-  ctx.arc(872, 164, 58, 0, Math.PI * 2, true)
-  ctx.fill('evenodd')
-  ctx.restore()
+  // 초승달: 작은 캔버스에서 원을 파낸 뒤 올린다
+  const moon = document.createElement('canvas')
+  moon.width = moon.height = 140
+  const mctx = moon.getContext('2d')
+  if (mctx) {
+    mctx.fillStyle = token('--c-gold')
+    mctx.beginPath()
+    mctx.arc(70, 70, 64, 0, Math.PI * 2)
+    mctx.fill()
+    mctx.globalCompositeOperation = 'destination-out'
+    mctx.beginPath()
+    mctx.arc(98, 44, 56, 0, Math.PI * 2)
+    mctx.fill()
+    ctx.drawImage(moon, 850, 110)
+  }
 
   // 언덕 2겹
   ctx.fillStyle = token('--c-dune-2')
