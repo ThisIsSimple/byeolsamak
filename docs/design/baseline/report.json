@@ -1,0 +1,66 @@
+[
+  {
+    "vp": "m390",
+    "page": "landing",
+    "ctaVisibleAboveFold": false,
+    "scrollHeight": 1222
+  },
+  {
+    "vp": "m390",
+    "page": "read-newyear",
+    "ctaVisibleAboveFold": false,
+    "scrollHeight": 1177
+  },
+  {
+    "vp": "m390",
+    "page": "read-christmas",
+    "ctaVisibleAboveFold": false,
+    "scrollHeight": 1177
+  },
+  {
+    "vp": "m390",
+    "page": "compatibility",
+    "ctaVisibleAboveFold": false,
+    "scrollHeight": 1822
+  },
+  {
+    "vp": "m390",
+    "page": "flow",
+    "resultShown": true,
+    "ms": 2488,
+    "paySheet": false,
+    "errors": []
+  },
+  {
+    "vp": "d1280",
+    "page": "landing",
+    "ctaVisibleAboveFold": false,
+    "scrollHeight": 872
+  },
+  {
+    "vp": "d1280",
+    "page": "read-newyear",
+    "ctaVisibleAboveFold": true,
+    "scrollHeight": 831
+  },
+  {
+    "vp": "d1280",
+    "page": "read-christmas",
+    "ctaVisibleAboveFold": true,
+    "scrollHeight": 831
+  },
+  {
+    "vp": "d1280",
+    "page": "compatibility",
+    "ctaVisibleAboveFold": false,
+    "scrollHeight": 1255
+  },
+  {
+    "vp": "d1280",
+    "page": "flow",
+    "resultShown": true,
+    "ms": 1553,
+    "paySheet": false,
+    "errors": []
+  }
+]

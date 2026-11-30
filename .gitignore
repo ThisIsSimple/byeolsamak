@@ -7,3 +7,4 @@ dist-worker/
 !.env.example
 *.log
 .DS_Store
+design-shots/
