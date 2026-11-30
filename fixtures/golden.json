@@ -1,0 +1,294 @@
+{
+  "schema": "byeolsamak/fixtures/golden@1",
+  "source": "Subset of saju-verify reports/latest-results.json for manseryeok@2.0.0. Not the full 59×7 matrix.",
+  "tst": {
+    "G01": {
+      "pillars": {
+        "year": "乙亥",
+        "month": "己卯",
+        "day": "乙巳",
+        "hour": "癸未"
+      },
+      "daeun": {
+        "direction": "forward",
+        "startAge": 7
+      },
+      "solarDate": "1995-03-15"
+    },
+    "G04": {
+      "pillars": {
+        "year": "庚午",
+        "month": "辛巳",
+        "day": "庚辰",
+        "hour": "癸未"
+      },
+      "daeun": {
+        "direction": "forward",
+        "startAge": 7
+      },
+      "solarDate": "1990-05-15"
+    },
+    "T01": {
+      "pillars": {
+        "year": "癸卯",
+        "month": "乙丑",
+        "day": "戊戌",
+        "hour": "庚申"
+      },
+      "daeun": {
+        "direction": "backward",
+        "startAge": 10
+      },
+      "solarDate": "2024-02-04"
+    },
+    "T02": {
+      "pillars": {
+        "year": "甲辰",
+        "month": "丙寅",
+        "day": "戊戌",
+        "hour": "庚申"
+      },
+      "daeun": {
+        "direction": "backward",
+        "startAge": 1
+      },
+      "solarDate": "2024-02-04"
+    },
+    "D07": {
+      "pillars": {
+        "year": "戊辰",
+        "month": "戊午",
+        "day": "丙辰",
+        "hour": "己亥"
+      },
+      "daeun": {
+        "direction": "backward",
+        "startAge": 8
+      },
+      "solarDate": "1988-07-01"
+    },
+    "S02": {
+      "pillars": {
+        "year": "己亥",
+        "month": "丁丑",
+        "day": "壬寅",
+        "hour": "丙午"
+      },
+      "daeun": {
+        "direction": "forward",
+        "startAge": 7
+      },
+      "solarDate": "1960-01-15"
+    },
+    "J01": {
+      "pillars": {
+        "year": "甲辰",
+        "month": "丁卯",
+        "day": "癸酉",
+        "hour": "癸亥"
+      },
+      "daeun": {
+        "direction": "backward",
+        "startAge": 2
+      },
+      "solarDate": "2024-03-10"
+    },
+    "J02": {
+      "pillars": {
+        "year": "庚辰",
+        "month": "辛巳",
+        "day": "癸酉",
+        "hour": "壬子"
+      },
+      "daeun": {
+        "direction": "forward",
+        "startAge": 7
+      },
+      "solarDate": "2000-05-15"
+    },
+    "J03": {
+      "pillars": {
+        "year": "辛未",
+        "month": "庚子",
+        "day": "乙亥",
+        "hour": "丙子"
+      },
+      "daeun": {
+        "direction": "forward",
+        "startAge": 2
+      },
+      "solarDate": "1992-01-01"
+    },
+    "L01": {
+      "pillars": {
+        "year": "丁酉",
+        "month": "丙午",
+        "day": "壬午",
+        "hour": "乙巳"
+      },
+      "daeun": {
+        "direction": "forward",
+        "startAge": 4
+      },
+      "solarDate": "2017-06-24"
+    },
+    "L06": {
+      "pillars": {
+        "year": "乙亥",
+        "month": "己卯",
+        "day": "乙巳",
+        "hour": "癸未"
+      },
+      "daeun": {
+        "direction": "forward",
+        "startAge": 7
+      },
+      "solarDate": "1995-03-15"
+    },
+    "U01": {
+      "pillars": {
+        "year": "癸酉",
+        "month": "癸亥",
+        "day": "甲辰",
+        "hour": null
+      },
+      "daeun": {
+        "direction": "forward",
+        "startAge": 6
+      },
+      "solarDate": "1993-11-19"
+    },
+    "Y01": {
+      "pillars": {
+        "year": "甲子",
+        "month": "庚午",
+        "day": "庚辰",
+        "hour": "辛巳"
+      },
+      "daeun": {
+        "direction": "forward",
+        "startAge": 7
+      },
+      "solarDate": "1984-06-15"
+    },
+    "R01": {
+      "pillars": {
+        "year": "庚午",
+        "month": "丙戌",
+        "day": "壬申",
+        "hour": "丁未"
+      },
+      "daeun": {
+        "direction": "forward",
+        "startAge": 2
+      },
+      "solarDate": "1990-11-03"
+    },
+    "R04": {
+      "pillars": {
+        "year": "乙酉",
+        "month": "庚辰",
+        "day": "甲戌",
+        "hour": "己巳"
+      },
+      "daeun": {
+        "direction": "forward",
+        "startAge": 5
+      },
+      "solarDate": "2005-04-20"
+    }
+  },
+  "variants": [
+    {
+      "id": "D07",
+      "trueSolarTime": false,
+      "dayBoundary": "midnight",
+      "expect": {
+        "pillars": {
+          "year": "戊辰",
+          "month": "戊午",
+          "day": "丙辰",
+          "hour": "戊子"
+        },
+        "daeun": {
+          "direction": "backward",
+          "startAge": 8
+        },
+        "solarDate": "1988-07-01"
+      },
+      "note": "법정시·서머타임만. 진태양시 끄기 = saju-verify legal 프로필"
+    },
+    {
+      "id": "J01",
+      "trueSolarTime": false,
+      "dayBoundary": "midnight",
+      "expect": {
+        "pillars": {
+          "year": "甲辰",
+          "month": "丁卯",
+          "day": "癸酉",
+          "hour": "壬子"
+        },
+        "daeun": {
+          "direction": "backward",
+          "startAge": 2
+        },
+        "solarDate": "2024-03-10"
+      }
+    },
+    {
+      "id": "J02",
+      "trueSolarTime": true,
+      "dayBoundary": "midnight",
+      "expect": {
+        "pillars": {
+          "year": "庚辰",
+          "month": "辛巳",
+          "day": "癸酉",
+          "hour": "壬子"
+        },
+        "daeun": {
+          "direction": "forward",
+          "startAge": 7
+        },
+        "solarDate": "2000-05-15"
+      }
+    },
+    {
+      "id": "J02",
+      "trueSolarTime": true,
+      "dayBoundary": "splitJasi",
+      "expect": {
+        "pillars": {
+          "year": "庚辰",
+          "month": "辛巳",
+          "day": "癸酉",
+          "hour": "甲子"
+        },
+        "daeun": {
+          "direction": "forward",
+          "startAge": 7
+        },
+        "solarDate": "2000-05-15"
+      }
+    },
+    {
+      "id": "J02",
+      "trueSolarTime": true,
+      "dayBoundary": "jasi",
+      "expect": {
+        "pillars": {
+          "year": "庚辰",
+          "month": "辛巳",
+          "day": "甲戌",
+          "hour": "甲子"
+        },
+        "daeun": {
+          "direction": "forward",
+          "startAge": 7
+        },
+        "solarDate": "2000-05-15"
+      }
+    }
+  ]
+}
