@@ -1,0 +1,23 @@
+{
+  "name": "@byeolsamak/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "별사막 Reading API (Hono). Node와 Cloudflare Workers에서 같은 앱. 결제·원장 로직 없음.",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/node.ts",
+    "start": "tsx src/node.ts",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "deploy:dry": "wrangler deploy --dry-run --outdir dist",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "eval": "tsx src/eval/run.ts"
+  },
+  "dependencies": {
+    "@byeolsamak/contracts": "*",
+    "@byeolsamak/saju-engine": "*",
+    "@hono/node-server": "^1.19.6",
+    "hono": "^4.10.7",
+    "zod": "^3.25.76"
+  }
+}

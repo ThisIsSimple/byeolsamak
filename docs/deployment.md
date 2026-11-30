@@ -1,88 +1,135 @@
 # 배포
 
-화면과 API는 Cloudflare Worker 하나다. 프로덕션 주소는 https://saju.yeodam.ai. 화면 앞쪽은 별사막과 여울이. 푸터에 yeodam.ai와 같은 사업자 정보와 ‘여담 시리즈’를 적는다.
+Cloudflare Worker 둘이다. 저장소는 npm workspaces 모노레포이고, 앱마다 `wrangler.jsonc`가 있다.
 
-byeolsamak.com은 프로덕션 주소가 아니다. 나중에 연결하면 https://saju.yeodam.ai 로만 보낸다.
+| | 화면 | Reading API |
+| --- | --- | --- |
+| 워크스페이스 | `apps/web` | `apps/api` |
+| Worker 이름 | `byeolsamak` | `byeolsamak-api` |
+| 주소 | https://saju.yeodam.ai | https://api.saju.yeodam.ai |
+| 내용 | 정적 자산만. `main` 없음. `assets.directory = ./dist` | `main = src/index.ts`. 자산 없음 |
+| 커스텀 도메인 | `routes = [{ pattern: "saju.yeodam.ai", custom_domain: true }]` | `routes = [{ pattern: "api.saju.yeodam.ai", custom_domain: true }]` |
+| vars | 없음 | `APP_BASE_URL`, `CORS_ALLOW_ORIGINS`, `GEMINI_MODEL`, `USD_KRW`, 단가 둘 |
+| secret | 없음 | `GEMINI_API_KEY`. 없으면 mock이고 응답 `sample`이 true |
+| compatibility date | `2026-11-30` | `2026-11-30` |
 
-## 왜 Worker 하나인가
+화면 앞쪽은 별사막과 여울이. 푸터에 yeodam.ai와 같은 사업자 정보와 ‘여담 시리즈’를 적는다. byeolsamak.com은 프로덕션 주소가 아니다. 나중에 연결하면 https://saju.yeodam.ai 로만 보낸다.
 
-2026-11-30에 확인한 Cloudflare 문서 기준이다.
+화면 Worker의 이름은 한 Worker 시절의 `byeolsamak` 그대로다. 그래서 saju.yeodam.ai 커스텀 도메인이 그대로 붙어 있다.
 
-- [Pages 시작 문서](https://developers.cloudflare.com/pages/get-started/)는 새 정적 사이트와 풀스택 앱을 Workers에서 시작하라고 적는다. Pages는 이미 있는 프로젝트를 위해 남아 있다.
-- [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)는 HTML·CSS·이미지를 Worker 버전에 같이 올리고, 맞는 파일은 Worker 코드를 실행하지 않고 서빙한다. `/api/*`만 `run_worker_first`로 코드를 먼저 탄다.
-- [Pages에서 Workers로](https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/)는 정적 요청 요금이 Pages와 같고, Durable Objects·Cron·로그·점진 배포·롤백은 Workers가 더 넓다고 비교한다.
+## 왜 나눴나
 
-Pages에 화면을 두고 API Worker를 따로 두면 배포가 두 번이고, 롤백도 따로다. 출처가 갈라지면 CORS가 필요하다. 한 Worker에 자산과 `/api/v1`을 두면 같은 버전이고 같은 출처라 프로덕션 CORS가 필요 없다.
+처음에는 화면과 `/api/v1`을 한 Worker에 두었다. 같은 출처라 CORS가 필요 없었다. 지금은 Reading API를 별사막 화면 말고 다른 서비스(여담 시리즈의 다른 앱, 토스 미니앱 껍질)에도 제공하려고 `api.saju.yeodam.ai`로 떼었다.
 
-커스텀 도메인의 조건은 이렇다. Workers 커스텀 도메인은 그 존의 네임서버가 Cloudflare에 있어야 한다. Pages는 Cloudflare DNS가 아닌 도메인도 붙일 수 있다. yeodam.ai가 Cloudflare 존이 아니면 `saju.yeodam.ai` 연결 전에 네임서버를 옮겨야 한다. 이 서비스는 그 조건을 전제로 한다.
+- API는 화면과 따로 배포하고 따로 롤백한다. 화면 수정이 API 버전을 바꾸지 않는다.
+- 출처가 갈라졌으므로 CORS가 필요하다. 아래 절.
+- **Reading API에는 결제·원장 로직이 없다.** 입력을 받아 차트와 풀이를 돌려주는 일만 한다. 결제가 붙을 자리는 나중의 `apps/web` 쪽 BFF나 별도 앱이다. `apps/api`가 아니다.
 
-설정은 `wrangler.jsonc`다. [Wrangler 설정](https://developers.cloudflare.com/workers/wrangler/configuration/)은 새 프로젝트에 JSONC를 권한다.
+커스텀 도메인의 조건은 그대로다. [Workers 커스텀 도메인](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/)은 그 존의 네임서버가 Cloudflare에 있어야 한다. `api.saju.yeodam.ai`는 `saju.yeodam.ai`와 같은 yeodam.ai 존이다. 첫 배포 때 wrangler가 DNS 레코드와 인증서를 만든다. 그 이름으로 이미 다른 DNS 레코드가 있으면 배포가 멈추니 먼저 지운다.
 
-| 항목 | 값 |
-| --- | --- |
-| Worker 이름 | `byeolsamak` |
-| 엔트리 | `src/index.ts` |
-| 화면 빌드 | `dist/client` (`assets.directory`) |
-| 자산 바인딩 | `ASSETS` |
-| API | `/api/v1/...`. `run_worker_first`는 `/api/*` |
-| 커스텀 도메인 | `routes = [{ pattern: "saju.yeodam.ai", custom_domain: true }]` |
-| `APP_BASE_URL` | `https://saju.yeodam.ai` (var) |
-| `GEMINI_API_KEY` | secret. 설정 파일에 없다. 없으면 mock이고 응답 `sample`이 true |
-| compatibility date | `2026-11-30` |
+정적 자산은 [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)다. 화면 Worker는 코드 없이 자산만 올린다. `not_found_handling`은 기본값(없는 경로는 404)이다. SPA가 아니고 `index.html`, `read.html`, `compatibility.html` 세 장이다.
 
-`/api`가 아닌 경로는 정적 파일이다. `index.html`, `read.html`, `compatibility.html`.
+## API 경로
+
+`https://api.saju.yeodam.ai/v1/...`
+
+- `GET /v1/health`, `GET /v1/themes`
+- `POST /v1/readings/:theme`, `POST /v1/readings/compatibility`
+
+`/api/v1/...`은 한 Worker 시절의 경로이고, 전환용 별칭으로 같이 받는다. **웹 전환 후 제거 예정**이다. 지우는 곳은 `apps/api/src/api/app.ts`의 `LEGACY_API_PREFIX` 한 줄과 `packages/contracts`의 상수, 그리고 `apps/web/vite.config.ts`의 `/api` 프록시다.
+
+요청·응답 모양은 `packages/contracts`에 zod 스키마로 있다. 다른 서비스가 이 저장소 밖에서 부를 때도 그 파일이 기준이다.
+
+## CORS
+
+API는 Hono `cors()`를 쓰고, 허용 출처는 env `CORS_ALLOW_ORIGINS`(쉼표 구분)다.
+
+- 기본값: `https://saju.yeodam.ai,http://localhost:5173,http://127.0.0.1:5173`
+- 목록에 있는 출처: `Access-Control-Allow-Origin`에 그 출처를 그대로 돌려준다. 프리플라이트(`OPTIONS`)는 204.
+- 그 밖의 출처: CORS 헤더가 하나도 붙지 않는다. 브라우저가 응답을 막는다.
+- `*`는 받지 않는다. 목록에 적어도 버린다.
+- 쿠키를 쓰지 않으므로 `Access-Control-Allow-Credentials`는 켜지 않는다.
+
+다른 서비스가 브라우저에서 부르면 그 출처를 `apps/api/wrangler.jsonc`의 `CORS_ALLOW_ORIGINS`에 더하고 API만 다시 배포한다. 서버에서 부르는 호출에는 Origin이 없어 CORS가 상관없다.
+
+CORS는 브라우저의 규칙이고 접근 제어가 아니다. curl이나 다른 서버는 지금도 이 API를 그냥 부를 수 있다. 다른 서비스에 열면서 호출자를 가리거나 호출량을 제한하려면 API 키나 레이트 리밋이 따로 필요하다. 아직 없다.
+
+## 화면이 API를 찾는 법
+
+화면은 빌드할 때 `VITE_API_BASE_URL`을 읽는다(`apps/web/src/api.ts`).
+
+- 프로덕션 빌드: `apps/web/.env.production`의 `VITE_API_BASE_URL=https://api.saju.yeodam.ai`. 비밀이 아니고 커밋되어 있다.
+- 비어 있으면 같은 출처로 부른다. 개발에서는 Vite가 `/v1`과 `/api`를 `http://localhost:3000`으로 넘긴다.
+- 프리뷰 API를 보게 하려면 빌드할 때 덮는다: `VITE_API_BASE_URL=https://... npm run build -w apps/web`.
 
 ## 로컬
 
 ```bash
 npm install
 npm test
-npm run dev       # API http://localhost:3000
-npm run dev:web   # 화면 http://localhost:5173, /api 는 3000으로 프록시
+npm run dev       # API http://localhost:3000 + 화면 http://localhost:5173
 ```
+
+`.env`는 저장소 루트나 `apps/api/`에 둔다. API가 둘 다 읽는다.
 
 ## 빌드와 배포
 
-`npm run build`는 Vite로 `dist/client`를 만든다. Wrangler가 `src/index.ts`를 묶고 그 폴더를 자산으로 올린다.
-
-로그인 없이 묶기만 할 때 (업로드하지 않음):
+올리지 않고 묶기만 할 때:
 
 ```bash
-npm run build
-npx wrangler deploy --dry-run --outdir dist-worker
+npm run deploy:api:dry   # apps/api: wrangler deploy --dry-run --outdir dist
+npm run deploy:web:dry   # apps/web: vite build 뒤 wrangler deploy --dry-run
 ```
 
-`npm run deploy:dry`는 위 두 줄을 이어서 실행한다. `dist-worker`에 워커 번들이 생긴다. 화면 파일은 `dist/client`에 남는다.
-
-실제로 올릴 때:
+실제로 올릴 때는 각 앱 폴더에서 한다. wrangler는 그 폴더의 `wrangler.jsonc`를 읽는다.
 
 ```bash
 npx wrangler login
+
+cd apps/api
+npx wrangler deploy
 npx wrangler secret put GEMINI_API_KEY
+
+cd ../web
+npm run build
 npx wrangler deploy
 ```
 
-키를 아직 안 넣으면 배포된 워커는 mock으로 동작하고, 화면은 예시 풀이라고 표시한다. `wrangler secret put`은 그 자체로 새 버전을 배포한다.
+키를 아직 안 넣으면 API는 mock으로 동작하고, 화면은 예시 풀이라고 표시한다. `wrangler secret put`은 그 자체로 새 버전을 배포한다. secret은 Worker마다 따로다. 예전 `byeolsamak` Worker에 넣은 `GEMINI_API_KEY`는 `byeolsamak-api`로 넘어오지 않는다.
 
-GitHub Actions는 `.github/workflows/deploy.yml`이고 `workflow_dispatch`로만 돈다. 푸시로는 배포하지 않는다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`가 필요하다. Gemini 키는 GitHub 시크릿이 아니라 워커 시크릿이다. 배포 명령은 이미 있는 시크릿을 지우지 않는다.
+GitHub Actions는 `.github/workflows/deploy.yml`이고 `workflow_dispatch`로만 돈다. 푸시로는 배포하지 않는다. 입력 `target`으로 `api`, `web`, `both`를 고른다. job마다 `npm ci` → `npm test` → 그 워크스페이스 build → 그 앱 폴더에서 `npx wrangler deploy`. `both`는 API를 먼저 올리고 화면을 올린다. 저장소 시크릿 `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`가 필요하다. Gemini 키는 GitHub 시크릿이 아니라 워커 시크릿이다. 배포 명령은 이미 있는 시크릿을 지우지 않는다.
+
+## 한 Worker에서 둘로 옮기는 순서
+
+지금 프로덕션의 `byeolsamak` Worker는 화면과 `/api/v1`을 같이 서빙한다. 손님이 끊기지 않게 API를 먼저 세운다.
+
+1. `apps/api`에서 `npx wrangler deploy`. `byeolsamak-api`가 생기고 `api.saju.yeodam.ai` 커스텀 도메인이 붙는다.
+2. `npx wrangler secret put GEMINI_API_KEY` (`apps/api`에서). 넣기 전에는 mock이다.
+3. 확인: `curl https://api.saju.yeodam.ai/v1/health`의 `provider`가 `gemini`이고 `sample`이 false. `curl -i -H 'Origin: https://saju.yeodam.ai' https://api.saju.yeodam.ai/v1/health`에 `access-control-allow-origin: https://saju.yeodam.ai`.
+4. `apps/web`에서 `npm run build` 뒤 `npx wrangler deploy`. 이때부터 `byeolsamak` Worker는 자산만 남고, 화면은 `api.saju.yeodam.ai`를 부른다. 이 배포로 `saju.yeodam.ai/api/v1/...`은 사라진다(404). 그 주소를 직접 부르던 곳이 있으면 먼저 옮긴다.
+5. 브라우저에서 https://saju.yeodam.ai 미리보기 한 번. 네트워크 탭의 요청이 `api.saju.yeodam.ai/v1/readings/...`이고 200인지 본다.
+6. 며칠 뒤 `byeolsamak-api` 로그에 `/api/v1` 요청이 없으면 별칭을 지우고 API를 다시 배포한다. 4번 뒤에 올라간 화면은 `/v1`만 부른다. 별칭에 남는 요청은 배포 전 캐시된 화면이나 외부 호출뿐이다.
+7. 예전 `byeolsamak` Worker에 남은 `GEMINI_API_KEY` secret은 이제 아무도 읽지 않는다. 대시보드의 `byeolsamak` → Settings → Variables and Secrets에서 지운다. vars는 4번 배포에서 설정 파일대로 비워진다.
+
+KV: 풀이 캐시 바인딩 `READING_CACHE`는 지금 어느 설정에도 없다. 그래서 프로덕션 캐시는 isolate 메모리다. 옮길 것이 없다. KV를 쓰려면 네임스페이스를 만들어 `apps/api/wrangler.jsonc`에 바인딩한다. 화면 Worker에는 붙이지 않는다. 대시보드에서 예전 `byeolsamak`에 손으로 붙인 바인딩이 있으면 그것만 `byeolsamak-api`로 옮긴다.
 
 ## 프리뷰
 
 프로덕션 설정은 커스텀 도메인이 있어 `workers.dev`가 기본으로 꺼진다. 시험 환경은 둘 중 하나로 둔다.
 
-- `workers.dev`: 별도 env에서 `workers_dev: true`로 `byeolsamak.<계정>.workers.dev`.
-- `saju-dev.yeodam.ai`: 같은 존의 커스텀 도메인. `APP_BASE_URL`도 그 주소로 바꾼다.
+- `workers.dev`: 별도 env에서 `workers_dev: true`.
+- `saju-dev.yeodam.ai`, `api.saju-dev.yeodam.ai`: 같은 존의 커스텀 도메인. API의 `CORS_ALLOW_ORIGINS`에 프리뷰 화면 출처를 더하고, 화면은 `VITE_API_BASE_URL`을 프리뷰 API로 빌드한다.
 
 프리뷰 URL은 접근 제한을 걸기 전에는 공개다. 프로덕션 커스텀 도메인과 프리뷰를 한 명령에 섞지 않는다.
 
 ## 롤백
 
-워커 버전에는 스크립트와 그 버전의 자산 매니페스트가 같이 있다. `npx wrangler deployments list`로 버전을 보고 `npx wrangler rollback`으로 이전 버전으로 되돌린다. 화면과 API가 한 버전이라 둘 중 하나만 남는 상태가 되지 않는다.
+Worker마다 따로 한다. 각 앱 폴더에서 `npx wrangler deployments list`로 버전을 보고 `npx wrangler rollback`으로 되돌린다. 화면 버전에는 그 버전의 자산 매니페스트가 같이 있다.
 
-배포가 퍼지는 동안 HTML과 해시된 자산이 잠시 다른 버전을 볼 수 있다. [Version skew and static assets](https://developers.cloudflare.com/workers/static-assets/routing/version-skew/)를 본다.
+화면과 API가 다른 버전일 수 있다. 그래서 API는 응답 필드를 지우거나 뜻을 바꾸지 않고 더하기만 한다. 깨지는 변경은 `/v2`로 낸다. 화면 배포가 퍼지는 동안 HTML과 해시된 자산이 잠시 다른 버전을 볼 수 있다. [Version skew and static assets](https://developers.cloudflare.com/workers/static-assets/routing/version-skew/).
 
 롤백은 KV 데이터나 워커 밖의 자원까지 되돌리지 않는다. [롤백 한계](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/).
 
 ## 결제 가맹
 
-결제는 yeodam.ai의 기존 토스페이먼츠 가맹 계약을 쓴다. 가맹을 새로 신청하지 않는다. saju.yeodam.ai는 같은 도메인 가족이라 사이트 심사를 따로 받지 않는다. 토스에는 상품 범위에 별사막을 넣는 변경만 확인한다. 성공·실패 URL은 `APP_BASE_URL`만 쓴다.
+결제는 yeodam.ai의 기존 토스페이먼츠 가맹 계약을 쓴다. 가맹을 새로 신청하지 않는다. saju.yeodam.ai는 같은 도메인 가족이라 사이트 심사를 따로 받지 않는다. 토스에는 상품 범위에 별사막을 넣는 변경만 확인한다. 성공·실패 URL은 `APP_BASE_URL`만 쓴다. 결제 코드는 Reading API에 넣지 않는다.

@@ -1,6 +1,6 @@
 # 풀이 JSON
 
-모델 출력은 zod로 검사한다. 스키마는 `src/reading/schema.ts`가 정본이다.
+모델 출력은 zod로 검사한다. 스키마는 `apps/api/src/reading/schema.ts`가 정본이다. 화면이 읽는 응답 모양은 `packages/contracts/src/response.ts`에 있다.
 
 ## 공통 필드
 
@@ -47,7 +47,7 @@
 
 ## 사실 검사
 
-`src/reading/claims.ts`가 본편과 미리보기를 같이 본다.
+`apps/api/src/reading/claims.ts`가 본편과 미리보기를 같이 본다.
 
 1. `factLine`이 서버 문자열과 같은가.
 2. 본문에 나온 한자 간지 두 글자가 차트 허용 목록 안인가. 허용 목록은 원국, 대운, 2027 세운, 2027 절월, 입춘 전 구간이다.

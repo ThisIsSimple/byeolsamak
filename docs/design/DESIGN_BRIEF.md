@@ -1,10 +1,10 @@
 # 별사막 웹 리디자인 브리프 v2 — "귀여운 밤사막"
 
-- 대상: https://saju.yeodam.ai (저장소 `ThisIsSimple/byeolsamak`, `web/`, Vite 멀티 페이지, Cloudflare Worker 정적 자산)
+- 대상: https://saju.yeodam.ai (저장소 `ThisIsSimple/byeolsamak`, `apps/web/`, Vite 멀티 페이지, Cloudflare Worker 정적 자산)
 - 작성: 2026-11-30. v1(밤사막 등불)은 박스 `/workspace/byeolsamak-design/archive/DESIGN_BRIEF_v1.md`.
 - 주인 결정(원문): "사주아이식의 귀여운 컨셉으로 가보고 싶어. 대신 테마의 색상이나 이런건 좀 달라지겠지? 근데 기본적으로는 짙은 남색? 거의 검정에 가까운... 배경에 별사막 컨셉에 맞는 느낌으로 깔고, UI 구성은 사주아이 느낌으로 한 번 가보고 싶어."
 - 근거 스크린샷: `docs/design/refs/sajukid-landing.png`, `docs/design/refs-contact-sheet.png`, 노트 `docs/design/REFS.md`.
-- 범위: `web/` 화면과 스타일, 그리고 폼 기본값(이름 비우면 "손님", 출생지 기본 "서울"). 계산·프롬프트·API 계약·결제 실연동은 건드리지 않는다. 결제와 로그인은 **UI 상태만**.
+- 범위: `apps/web/` 화면과 스타일, 그리고 폼 기본값(이름 비우면 "손님", 출생지 기본 "서울"). 계산·프롬프트·API 계약·결제 실연동은 건드리지 않는다. 결제와 로그인은 **UI 상태만**.
 
 ## 1. 한 줄 목표
 
@@ -67,7 +67,7 @@
 - 필수: 생년월일, 성별, 태어난 시간(또는 모름). 이름은 "여울이가 부를 이름"(비우면 "손님"). 출생지는 기본 "서울"로 "자세히" 안에.
 - 성별·양력/음력은 세그먼트 버튼. 윤달은 음력일 때만.
 - 생년월일 숫자 8자리 한 칸(`1996 · 05 · 14` 표시), 시간 숫자 4자리(`0930`) + "모름" 토글. 12지 시간대 선택은 진태양시 경계(서울 약 −32분) 때문에 쓰지 않는다.
-- `readPerson()`(web/src/api.ts)이 이름·출생지 빈 값에 기본값을 넣고, 날짜·시간을 `YYYY-MM-DD`, `HH:MM`으로 바꾼다.
+- `readPerson()`(apps/web/src/api.ts)이 이름·출생지 빈 값에 기본값을 넣고, 날짜·시간을 `YYYY-MM-DD`, `HH:MM`으로 바꾼다.
 - 마지막 입력을 `localStorage`(`byeolsamak:lastPerson`)에 저장, 다시 오면 "○○님 정보로 바로 보기".
 
 ## 5. 시각 언어
@@ -102,7 +102,7 @@
 
 ### 여울이 (주인공)
 - 생김새 고정: 모래색 `#E8D5AE` 털, 밤색 `#7B3F24` 귀 안쪽·꼬리 끝, 큰 삼각 귀, 동그란 남색 눈에 금색 반짝임, 머리 옆 작은 금별. **노란 털, 초록 옷 금지**(docs/product.md).
-- 포즈 SVG 세트를 `web/public/yeoul/`에 만든다(단순 평면 벡터, 기존 `mascot.svg`의 비율·색 유지): `sit`(히어로), `listen`(귀 쫑긋, 입력), `connect`(앞발로 별 잇기, 로딩), `wave`(꼬리 흔들며 인사, 결과 outro), `date`(대추야자 들기, 결제), `heart`(연애/궁합), `star`(신년운세, 별을 안음), `moon`(타고난 사주, 초승달에 기댐), `sleep`(빈 상태·오류). 한 파일 4KB 안팎.
+- 포즈 SVG 세트를 `apps/web/public/yeoul/`에 만든다(단순 평면 벡터, 기존 `mascot.svg`의 비율·색 유지): `sit`(히어로), `listen`(귀 쫑긋, 입력), `connect`(앞발로 별 잇기, 로딩), `wave`(꼬리 흔들며 인사, 결과 outro), `date`(대추야자 들기, 결제), `heart`(연애/궁합), `star`(신년운세, 별을 안음), `moon`(타고난 사주, 초승달에 기댐), `sleep`(빈 상태·오류). 한 파일 4KB 안팎.
 - 말풍선: 흰 sand 둥근 말풍선 + 꼬리. intro/outro와 히어로, 빈 상태에만. 본문 풀이는 말풍선에 넣지 않는다.
 - 작은 마이크로 인터랙션: 히어로 여울이 귀가 6초마다 한 번 쫑긋, 버튼 누르면 꼬리 살랑(150ms). `prefers-reduced-motion`이면 끔.
 

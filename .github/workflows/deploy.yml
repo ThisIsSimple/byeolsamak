@@ -1,11 +1,22 @@
-name: Deploy Worker
+name: Deploy Workers
 
 # Manual only. A push does not deploy.
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: 'api = byeolsamak-api (api.saju.yeodam.ai), web = byeolsamak (saju.yeodam.ai)'
+        type: choice
+        required: true
+        default: both
+        options:
+          - api
+          - web
+          - both
 
 jobs:
-  deploy:
+  api:
+    if: inputs.target == 'api' || inputs.target == 'both'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -15,8 +26,31 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build
+      # Bundles the Worker without uploading. Fails here if the bundle is broken.
+      - run: npm run build -w apps/api
       - run: npx wrangler deploy
+        working-directory: apps/api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  web:
+    # With both, the API goes first so the new web never calls an API that is not there.
+    needs: api
+    if: ${{ !cancelled() && (inputs.target == 'web' || (inputs.target == 'both' && needs.api.result == 'success')) }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # VITE_API_BASE_URL comes from apps/web/.env.production.
+      - run: npm run build -w apps/web
+      - run: npx wrangler deploy
+        working-directory: apps/web
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

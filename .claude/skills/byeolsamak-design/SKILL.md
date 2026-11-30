@@ -1,6 +1,6 @@
 ---
 name: byeolsamak-design
-description: 별사막(saju.yeodam.ai) 웹 화면을 만들거나 고칠 때 쓴다. v2 "귀여운 밤사막" — 사주아이식 귀여운 카드 UI를 짙은 남색 별사막 밤 위에 올린 디자인 시스템. web/ 아래 HTML·CSS·TS, 랜딩·입력·기다림·미리보기·결제 시트·전체 결과·공유 카드·궁합 화면, 색·글꼴·여울이 포즈 SVG·모션, 그리고 390/1280 스크린샷 검증법을 담는다.
+description: 별사막(saju.yeodam.ai) 웹 화면을 만들거나 고칠 때 쓴다. v2 "귀여운 밤사막" — 사주아이식 귀여운 카드 UI를 짙은 남색 별사막 밤 위에 올린 디자인 시스템. apps/web/ 아래 HTML·CSS·TS, 랜딩·입력·기다림·미리보기·결제 시트·전체 결과·공유 카드·궁합 화면, 색·글꼴·여울이 포즈 SVG·모션, 그리고 390/1280 스크린샷 검증법을 담는다.
 ---
 
 # 별사막 디자인 시스템 v2 — 귀여운 밤사막
@@ -11,8 +11,8 @@ description: 별사막(saju.yeodam.ai) 웹 화면을 만들거나 고칠 때 쓴
 
 ## 경계
 
-- 바꾸는 곳: `web/**`, 필요하면 `vite.config.ts` input. 폼 기본값을 위해 `web/src/api.ts`의 `readPerson()` 수정 허용.
-- 바꾸지 않는 곳: `src/**`, `fixtures/`, `test/`의 기대값, `docs/reading-schema.md` 계약, `.env*`, `wrangler.jsonc`.
+- 바꾸는 곳: `apps/web/**`, 필요하면 `apps/web/vite.config.ts` input. 폼 기본값을 위해 `apps/web/src/api.ts`의 `readPerson()` 수정 허용.
+- 바꾸지 않는 곳: `apps/api/**`, `packages/**`, `fixtures/`, 테스트의 기대값, `docs/reading-schema.md` 계약, `.env*`, 두 앱의 `wrangler.jsonc`.
 - 결제·로그인은 UI 상태만. 토스/Supabase 호출, 배포, push 금지.
 - 프레임워크 추가 금지(Vite + TS + 순수 DOM). 런타임 의존성 추가 금지. 글꼴은 아래 CDN만.
 - 입력칸 `name` 유지(nickname, gender, calendar, leap, date, time, unknown, place, longitude, 궁합 두 번째 사람은 `b_` 접두사).
@@ -30,7 +30,7 @@ Jua: 로고, 카드 제목, 결과 요약, 말풍선 강조. 나머지 Pretendar
 
 ## 토큰
 
-이 폴더의 `tokens.css`를 `web/src/tokens.css`로 복사해 `styles.css` 첫 줄에서 import. hex를 직접 쓰지 말고 토큰을 쓴다. 주제 카드 색은 `--card-*`/`--art-*`.
+이 폴더의 `tokens.css`를 `apps/web/src/tokens.css`로 복사해 `styles.css` 첫 줄에서 import. hex를 직접 쓰지 말고 토큰을 쓴다. 주제 카드 색은 `--card-*`/`--art-*`.
 
 ## 구성 요소 (사주아이 구조를 별사막 말로)
 
@@ -50,7 +50,7 @@ Jua: 로고, 카드 제목, 결과 요약, 말풍선 강조. 나머지 Pretendar
 
 ## 여울이 포즈 SVG
 
-`web/public/yeoul/{sit,listen,connect,wave,date,heart,star,moon,sleep}.svg`. 기존 `web/public/mascot.svg`의 얼굴 비율과 색을 기준으로 몸통·꼬리·앞발을 더한 단순 평면 벡터(그라데이션 최소, 외곽선 없이 면으로). 털 `#E8D5AE`, 배·주둥이 `#F6EBD3`, 귀 안·꼬리 끝 `#7B3F24`, 눈 `#1F2340` + 금 하이라이트, 소품은 gold/date/ember. **노란 털·초록 옷 금지.** 파일당 4KB 안팎. 모든 포즈는 같은 얼굴이어야 한다 — 먼저 `sit` 하나를 만들어 스크린샷으로 확인한 뒤 복제·변형한다.
+`apps/web/public/yeoul/{sit,listen,connect,wave,date,heart,star,moon,sleep}.svg`. 기존 `apps/web/public/mascot.svg`의 얼굴 비율과 색을 기준으로 몸통·꼬리·앞발을 더한 단순 평면 벡터(그라데이션 최소, 외곽선 없이 면으로). 털 `#E8D5AE`, 배·주둥이 `#F6EBD3`, 귀 안·꼬리 끝 `#7B3F24`, 눈 `#1F2340` + 금 하이라이트, 소품은 gold/date/ember. **노란 털·초록 옷 금지.** 파일당 4KB 안팎. 모든 포즈는 같은 얼굴이어야 한다 — 먼저 `sit` 하나를 만들어 스크린샷으로 확인한 뒤 복제·변형한다.
 
 ## Do
 
@@ -88,8 +88,7 @@ Jua: 로고, 카드 제목, 결과 요약, 말풍선 강조. 나머지 Pretendar
 
 ```bash
 npx playwright install chromium        # 처음 한 번 (playwright는 devDependency)
-LLM_PROVIDER=mock npm run dev &        # API :3000
-npm run dev:web &                      # Vite :5173, /api → :3000
+LLM_PROVIDER=mock npm run dev &        # API :3000 + Vite :5173 (/v1, /api → :3000). 저장소 루트에서
 node .claude/skills/byeolsamak-design/scripts/screenshot.mjs http://localhost:5173 step-N-name
 ```
 
@@ -103,7 +102,7 @@ node .claude/skills/byeolsamak-design/scripts/screenshot.mjs http://localhost:51
 
 브리프 12장이 정본. 요약:
 - 모든 페이지 헤더 중앙, 헤더 아래 경계에 반쯤 걸침. 88px → 스크롤 시 56px. 로고 왼쪽, 칩 오른쪽.
-- 인라인 SVG(그룹 `#ears #eyes #tail #body #props`) + CSS + `web/src/yeoul.ts`(또는 모노레포 후 `apps/web/src/yeoul.ts`) 상태 머신. 상태: `idle | poke | listen | nod | thinking | happy | sad | date`. `data-mood`로 CSS 전환. 이벤트 `yeoul:mood`.
+- 인라인 SVG(그룹 `#ears #eyes #tail #body #props`) + CSS + `apps/web/src/yeoul.ts` 상태 머신. 상태: `idle | poke | listen | nod | thinking | happy | sad | date`. `data-mood`로 CSS 전환. 이벤트 `yeoul:mood`.
 - idle: 무작위 깜빡임, 숨쉬기, 꼬리 살랑. 탭: 튀기 + 말풍선. 입력 포커스: listen. 제출: thinking. 결과: happy. 오류: sad. 결제 시트: date.
 - 버튼 역할 + `aria-live` 말풍선. `prefers-reduced-motion`에서 루프 끔.
 - 라이브러리 금지, JS 2KB gzip 이하.

@@ -50,4 +50,4 @@
 
 ## 라이브러리를 올릴 때
 
-`manseryeok` 버전을 바꾸면 `src/version.ts`의 `ENGINE`, `npm test`의 골든, 이 문서를 함께 고친다. 골든이 어긋나면 테스트를 기억으로 고치지 말고, 별도 검증 도구로 어느 쪽이 바뀌었는지 확인한다.
+`manseryeok` 버전을 바꾸면 `packages/saju-engine/src/version.ts`의 `ENGINE`, `npm test`의 골든, 이 문서를 함께 고친다. 골든이 어긋나면 테스트를 기억으로 고치지 말고, 별도 검증 도구로 어느 쪽이 바뀌었는지 확인한다.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // 별사막 화면 스크린샷. 390×844(모바일)과 1280×800(데스크톱).
 // 사용: node .claude/skills/byeolsamak-design/scripts/screenshot.mjs [baseUrl] [label]
-//   baseUrl 기본값 http://localhost:5173  (LLM_PROVIDER=mock npm run dev + npm run dev:web)
+//   baseUrl 기본값 http://localhost:5173  (저장소 루트에서 LLM_PROVIDER=mock npm run dev — API :3000 과 Vite :5173 을 같이 띄운다)
 //   label   기본값 현재 시각. 결과는 design-shots/<label>/ 에 저장
 // 준비: npm i -D playwright && npx playwright install chromium
 import { mkdirSync, writeFileSync } from 'node:fs'

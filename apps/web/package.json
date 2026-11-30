@@ -1,0 +1,17 @@
+{
+  "name": "@byeolsamak/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "별사막 화면 (Vite + TS + 순수 DOM). 정적 자산 전용 Worker.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy:dry": "npm run build && wrangler deploy --dry-run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@byeolsamak/contracts": "*"
+  }
+}
