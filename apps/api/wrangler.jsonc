@@ -21,6 +21,8 @@
     "GEMINI_MODEL": "gemini-3.8-flash",
     // low | medium | high | off. 이 모델은 기본이 생각 켬이고 생각 토큰은 출력 단가다.
     "GEMINI_THINKING_LEVEL": "low",
+    // 풀이 한 건의 전체 시한(ms). 넘으면 504 upstream_timeout.
+    "READING_DEADLINE_MS": "45000",
     "USD_KRW": "1400",
     "GEMINI_INPUT_USD_PER_MTOK": "0.75",
     "GEMINI_OUTPUT_USD_PER_MTOK": "3.75"

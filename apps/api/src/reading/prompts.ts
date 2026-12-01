@@ -1,14 +1,32 @@
 import type { Chart } from '@byeolsamak/saju-engine'
 import type { LlmMessage } from '../llm/types.js'
 import { readingIsMinor } from './age.js'
+import { chartFacts, guestFactLine, guestLabels, wantsMonths } from './facts.js'
 import { CHILD_INSTRUCTIONS, THEMES, type ThemeId } from './themes.js'
 
 export interface PromptInput {
   theme: ThemeId | 'compatibility'
   preview: boolean
   charts: Chart[]
-  factLine: string
   retry?: { reason: string; previous: string }
+}
+
+/** mock 제공자가 읽는 구조화 입력. 차트의 닉네임은 손님 라벨로 바뀌어 있다. */
+export interface PromptContext {
+  theme: ThemeId | 'compatibility'
+  preview: boolean
+  charts: Chart[]
+  factLine: string
+}
+
+export function promptContext(input: PromptInput): PromptContext {
+  const labels = guestLabels(input.charts.length)
+  return {
+    theme: input.theme,
+    preview: input.preview,
+    charts: input.charts.map((chart, index) => ({ ...chart, nickname: labels[index] })),
+    factLine: guestFactLine(input.charts),
+  }
 }
 
 export function buildMessages(input: PromptInput): LlmMessage[] {
@@ -20,105 +38,66 @@ export function buildMessages(input: PromptInput): LlmMessage[] {
     messages.push({
       role: 'user',
       content: [
-        '이전 출력은 검증에 실패했다. JSON만 다시 출력한다.',
+        '이전 출력은 검증에 실패했다. 아래 이유를 고쳐 JSON 전체를 다시 출력한다.',
         `실패 이유: ${input.retry.reason}`,
-        'factLine은 아래 문자열과 한 글자도 달라서는 안 된다.',
-        input.factLine,
         '이전 출력(참고):',
-        input.retry.previous.slice(0, 2000),
+        input.retry.previous.slice(0, 1200),
       ].join('\n'),
     })
   }
   return messages
 }
 
-const SYSTEM = `너는 별사막의 사주 풀이를 한국어로 쓴다. 기둥 계산은 이미 끝나 있다.
-규칙:
-- 연주·월주·일주·시주·오행 개수·십신·대운·2027 세운·월운은 입력 JSON에 있는 값만 쓴다. 다시 계산하지 않는다.
-- 한자 간지 두 글자를 새로 만들지 않는다. JSON에 없는 간지는 쓰지 않는다.
-- 원국의 연주·월주·일주·시주라는 라벨은 그 사람의 원국 기둥에만 붙인다. 2027년 월운 간지에는 그 라벨을 붙이지 않는다.
-- 오행 개수는 천간과 지지 본기만 센 표면 오행이다. 지장간을 더하지 않는다.
-- factLine은 제시된 문자열을 그대로 넣는다.
-- 여울이(사막여우)의 말투는 intro와 outro에만 각 1~2문장 쓴다. summary, sections[].body, months[].body는 모두 해요체다.
-- 여울이는 노란 털에 초록 옷을 입은 모습이 아니다. 모래색 사막여우이고, 귀가 크고, 밤사막의 별과 텐트 등불을 배경으로 한다. 등불은 텐트 등불이다. 테트라고 쓰지 않는다.
-- intro는 매번 새로 쓴다. 모든 풀이를 같은 문장으로 열지 않는다. '달콤한 대추야자 고마워요'로 시작하지 않는다. 결만 빌린다. 모래가 식은 밤, 등불을 낮춘 텐트, 귀가 먼저 반응하는 바람.
-- 유료 풀이의 intro에서만 대추야자를 받은 인사를 짧게 한다. preview면 대추야자 없이 짧게 본다고 말한다.
-- 키 이름은 예시 JSON과 같다. sections[].body를 쓰고 content를 쓰지 않는다. lucky.direction과 lucky.item을 빠뜨리지 않는다. months는 keyword, score, body만 쓰고 summary, fortune, advice 키를 쓰지 않는다.
-- JSON만 출력한다. 마크다운 코드 펜스를 쓰지 않는다.`
+const SYSTEM = `너는 별사막의 사주 풀이를 한국어로 쓴다. 기둥, 오행 개수, 십신, 대운, 세운, 월운은 이미 계산되어 [사실]에 있다.
+사실:
+- [사실]에 적힌 간지, 십신, 오행 개수, 나이만 쓴다. 다시 계산하거나 새로 만들지 않는다. 한자 간지 두 글자는 [사실]에 있는 것만 쓴다.
+- [사실]에 없는 신살, 격국, 용신, 합·충·형, 지장간을 있는 것처럼 단정하지 않는다.
+- 연주·월주·일주·시주라는 말은 원국 기둥에만 붙인다. 오행 개수는 표면 글자만 센 값이다.
+- factLine에는 [factLine]의 문자열을 한 글자도 바꾸지 않고 넣는다.
+말투:
+- 여울이(모래색 털, 큰 귀의 사막여우 점술사)의 말은 intro와 outro에만 각 1~2문장 쓴다. 밤사막, 별, 텐트 등불, 바람, 귀 같은 결을 빌리되 풀이마다 다르게 연다.
+- summary, sections, months는 여울이 대사가 아니라 풀이다. 해요체로 쓰고, 문장마다 근거(어느 기둥·십신·오행·대운·세운인지)가 보이게 쓴다.
+- 손님은 [사실]의 라벨(손님, 궁합이면 첫째 손님·둘째 손님)로만 부르고 '님'을 덧붙이지 않는다. 이름을 지어내지 않는다.
+- 같은 말을 되풀이하지 않는다. "~할 수 있어요"만 늘어놓지 말고 무엇을 언제 어떻게 하면 좋은지 한 가지씩 적는다.
+하지 않는 말:
+- 죽음, 큰 병, 사고, 수술, 파산, 이혼, 소송 같은 일을 예언하거나 단정하지 않는다. 병명을 적지 않는다. 겁주는 말 대신 조심할 때와 방법을 적는다.
+- "반드시", "무조건", "틀림없이" 같은 단정과, 특정 종목·상품·금액의 투자 권유를 쓰지 않는다.
+형식:
+- JSON 하나만 출력한다. 코드 펜스와 설명을 붙이지 않는다. scores[].score는 0~100 정수다.`
 
 function userPrompt(input: PromptInput): string {
   const minor = readingIsMinor(input.charts)
-  const previewNote = input.preview
-    ? 'preview=true. sections는 1~2개, months는 생략한다. 유료 본편을 요약만 보여 준다.'
-    : 'preview=false. 본편이다.'
-  const themeNote = themeText(input.theme, minor)
-  const withMonths = !input.preview && input.theme !== 'compatibility' && THEMES[input.theme].months
+  const labels = guestLabels(input.charts.length)
+  const months = wantsMonths(input)
   const shape = input.preview
-    ? '필드: intro, summary, sections(1~2), scores, lucky, outro, factLine. months는 넣지 않는다.'
-    : withMonths
-      ? '필드: intro, summary, sections(2~6), scores, lucky, months(1월부터 12월까지 각 하나), outro, factLine.'
-      : '필드: intro, summary, sections(2~6), scores, lucky, outro, factLine. months는 넣지 않는다.'
+    ? '미리보기다(preview). intro 1문장(대추야자 없이 짧게 본다는 말), summary 1~2문장, sections 1~2개(각 2~3문장), scores 1~2개, lucky, outro 1문장(나머지는 본편에 있다는 말). months는 넣지 않는다.'
+    : months
+      ? '본편이다. intro 1~2문장(대추야자를 받은 인사를 짧게), summary 2~3문장, sections 3~4개(각 3~5문장), scores 2~4개, lucky, months 12개(1월~12월, 각 keyword 한 낱말과 body 한 문장, 절기 이름과 간지를 적지 않는다), outro 1~2문장.'
+      : '본편이다. intro 1~2문장(대추야자를 받은 인사를 짧게), summary 2~3문장, sections 3~4개(각 3~5문장), scores 2~4개, lucky, outro 1~2문장. months는 넣지 않는다.'
   return [
-    themeNote,
-    minor ? '손님 중 2027년 세는나이가 15세 미만이다. 연애와 투자, 계약을 다루지 않는다.' : '',
-    previewNote,
+    themeText(input.theme, minor, input.preview),
+    minor ? '손님 중 2027년 세는나이가 15세 미만인 사람이 있다. 연애, 투자, 계약, 취업을 다루지 않고 친구, 가족, 공부, 용돈으로 쓴다.' : '',
     shape,
-    'scores[].score는 0부터 100까지의 정수다. lucky.number, lucky.direction, lucky.item, lucky.color가 모두 있어야 한다.',
-    '아래 JSON은 키와 중첩의 예시다. intro와 본문 문장은 이 손님에 맞게 새로 쓴다. 예시 문장을 그대로 베끼지 않는다.',
-    exampleJson(input.factLine, withMonths),
-    'factLine 값:',
-    input.factLine,
-    '<theme>',
-    input.theme,
-    '</theme>',
-    '<preview>',
-    String(input.preview),
-    '</preview>',
-    '<fact-line>',
-    input.factLine,
-    '</fact-line>',
-    '<chart-json>',
-    JSON.stringify(input.charts),
-    '</chart-json>',
+    '[사실]',
+    ...input.charts.map((chart, index) => chartFacts(chart, labels[index], input)),
+    '[factLine]',
+    guestFactLine(input.charts),
   ]
     .filter(Boolean)
     .join('\n')
 }
 
-function themeText(theme: ThemeId | 'compatibility', minor: boolean): string {
+function themeText(theme: ThemeId | 'compatibility', minor: boolean, preview: boolean): string {
   if (theme === 'compatibility') {
     return minor
-      ? '주제: 궁합. 친구와 가족의 사이다. 기둥을 평균내거나 합치지 않는다. 연애, 썸, 데이트, 결혼은 쓰지 않는다. months는 생략한다.'
-      : '주제: 궁합. 두 사람의 일간과 오행을 비교한다. 기둥을 평균내거나 합치지 않는다. 누구의 기둥인지 nickname으로 가리킨다. months는 생략한다.'
+      ? '주제: 궁합. 친구나 가족으로서의 사이다. 두 사람의 일간과 오행을 각각 말하고 비교한다. 기둥을 평균내거나 합치지 않는다. 연애, 썸, 데이트, 결혼은 쓰지 않는다.'
+      : '주제: 궁합. 두 사람의 일간과 오행을 각각 말하고 비교한다. 기둥을 평균내거나 합치지 않는다. 누구의 기둥인지 첫째 손님, 둘째 손님으로 가리킨다. 헤어진다, 이혼한다 같은 결말을 단정하지 않는다.'
   }
   const child = minor ? CHILD_INSTRUCTIONS[theme] : undefined
+  if (preview) {
+    // 미리보기의 [사실]에는 대운과 월운이 없다. 본편 지시문 대신 짧게 준다.
+    const subject = child ? child.split('. ')[0] : THEMES[theme].title
+    return `주제: ${subject}${child ? '.' : '의 미리보기.'} 일간과 표면 오행, 2027 세운의 십신만으로 가장 눈에 띄는 것 한두 가지를 말한다.`
+  }
   return `주제: ${THEMES[theme].title}. ${child ?? THEMES[theme].instruction}`
-}
-
-function exampleJson(factLine: string, withMonths: boolean): string {
-  const example: Record<string, unknown> = {
-    intro: '모래가 식은 밤, 등불을 조금 낮추고 귀를 기울여요.',
-    summary: '올해는 속도를 늦추면 일이 더 또렷해져요.',
-    sections: [
-      { id: 'core', title: '원국', body: '일간의 결을 차트에 있는 값으로만 풀어요.' },
-      { id: 'flow', title: '흐름', body: '세운과 대운은 입력에 적힌 간지만 말해요.' },
-    ],
-    scores: [{ key: 'overall', label: '한 해', score: 62 }],
-    lucky: { color: '남색', direction: '북쪽', number: 4, item: '밤하늘' },
-    outro: '내일 밤에도 같은 자리에서 들을게요.',
-    factLine,
-  }
-  if (withMonths) {
-    example.months = Array.from({ length: 12 }, (_, index) => ({
-      month: index + 1,
-      keyword: '숨 고르기',
-      body: '서두르지 말고 하루를 한 가지로 정리해요.',
-      score: 50 + index,
-    }))
-  }
-  return exampleJsonBlock(example)
-}
-
-function exampleJsonBlock(value: Record<string, unknown>): string {
-  return JSON.stringify(value)
 }

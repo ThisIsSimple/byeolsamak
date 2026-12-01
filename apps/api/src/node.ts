@@ -4,6 +4,7 @@ import { corsOriginsFromEnv } from './api/cors.js'
 import { MemoryCache } from './cache/memory.js'
 import { loadDotEnv } from './env.js'
 import { cacheTtlSeconds, createProviderFromEnv } from './llm/index.js'
+import { deadlineFromEnv } from './reading/service.js'
 import { priceRatesFromEnv } from './llm/pricing.js'
 
 loadDotEnv()
@@ -15,6 +16,7 @@ const app = createApp({
   ttlSeconds: cacheTtlSeconds(env),
   rates: priceRatesFromEnv(env),
   corsOrigins: corsOriginsFromEnv(env),
+  deadlineMs: deadlineFromEnv(env.READING_DEADLINE_MS),
 })
 
 const port = Number(env.PORT ?? 3000)

@@ -1,19 +1,19 @@
-import { allowedHanja, factLine, type Chart } from '@byeolsamak/saju-engine'
+import { allowedHanja, type Chart } from '@byeolsamak/saju-engine'
+import { guestFactLine } from './facts.js'
 import type { Reading } from './schema.js'
 
 const HANJA_GANJI = /[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]/g
 const LABELED = /(연주|월주|일주|시주)\s+([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])/g
 const ELEMENTS = /(오행)\s+목\s+(\d+)\s+화\s+(\d+)\s+토\s+(\d+)\s+금\s+(\d+)\s+수\s+(\d+)/g
 
-export function expectedFactLine(charts: Chart[]): string {
-  if (charts.length === 1) return factLine(charts[0], true)
-  return `${factLine(charts[0], false)} || ${factLine(charts[1], true)}`
-}
-
+/**
+ * 모델 출력(손님 라벨이 든 상태)을 차트와 대조한다.
+ * factLine은 guestFactLine(charts)와 같아야 한다. 닉네임으로 바꾸는 것은 이 검사 뒤다.
+ */
 export function checkClaims(reading: Reading, charts: Chart[]): { ok: true } | { ok: false; reason: string } {
-  const expected = expectedFactLine(charts)
+  const expected = guestFactLine(charts)
   if (reading.factLine !== expected) {
-    return { ok: false, reason: 'factLine이 계산 결과와 다릅니다.' }
+    return { ok: false, reason: `factLine이 [factLine]과 다릅니다. 이 문자열을 그대로 넣는다: ${expected}` }
   }
   const text = collectText(reading)
   const allowed = allowedHanja(charts)
@@ -24,7 +24,7 @@ export function checkClaims(reading: Reading, charts: Chart[]): { ok: true } | {
   for (const match of text.matchAll(LABELED)) {
     const label = match[1]
     const ganji = match[2]
-    const owners = charts.filter((chart) => pillarHanja(chart, label) === ganji)
+    const owners = charts.filter((chart) => pillarOptions(chart, label).includes(ganji))
     if (label === '시주' && ganji && charts.every((chart) => chart.pillars.hour === null)) {
       return { ok: false, reason: '시간을 모르는 차트에 시주를 썼습니다.' }
     }
@@ -53,15 +53,36 @@ export function checkClaims(reading: Reading, charts: Chart[]): { ok: true } | {
   return { ok: true }
 }
 
-function pillarHanja(chart: Chart, label: string): string | null {
-  if (label === '연주') return chart.pillars.year.hanja
-  if (label === '월주') return chart.pillars.month.hanja
-  if (label === '일주') return chart.pillars.day.hanja
-  if (label === '시주') return chart.pillars.hour?.hanja ?? null
-  return null
+/** 그 라벨로 불러도 되는 간지. 절입 경계로 불확실한 연주·월주는 전후 값 둘 다 된다. */
+function pillarOptions(chart: Chart, label: string): string[] {
+  const boundary = chart.boundary
+  if (label === '연주') {
+    return [chart.pillars.year.hanja, ...(boundary ? [boundary.before.year.hanja, boundary.after.year.hanja] : [])]
+  }
+  if (label === '월주') {
+    return [chart.pillars.month.hanja, ...(boundary ? [boundary.before.month.hanja, boundary.after.month.hanja] : [])]
+  }
+  if (label === '일주') return [chart.pillars.day.hanja]
+  if (label === '시주') return chart.pillars.hour ? [chart.pillars.hour.hanja] : []
+  return []
 }
 
-function collectText(reading: Reading): string {
+/** 절입 경계 차트는 그 절 이름을 한 번은 말해야 한다(연주·월주가 달라질 수 있다는 안내). */
+export function checkUncertain(reading: Reading, charts: Chart[]): { ok: true } | { ok: false; reason: string } {
+  const text = collectText(reading)
+  for (const chart of charts) {
+    if (chart.uncertain.length === 0 || !chart.boundary) continue
+    if (!text.includes(chart.boundary.term)) {
+      return {
+        ok: false,
+        reason: `${chart.boundary.term} 절입 경계라 연주·월주가 달라질 수 있다는 말이 없다. summary나 첫 section에 한 번 밝힌다.`,
+      }
+    }
+  }
+  return { ok: true }
+}
+
+export function collectText(reading: Reading): string {
   const parts = [
     reading.intro,
     reading.summary,

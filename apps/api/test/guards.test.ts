@@ -4,10 +4,9 @@ import { calculateChart } from '@byeolsamak/saju-engine'
 import { MemoryCache } from '../src/cache/memory.js'
 import { MockProvider, renderMockReading } from '../src/llm/mock.js'
 import { checkMinorReading } from '../src/reading/age.js'
-import { expectedFactLine } from '../src/reading/claims.js'
 import { toGeminiSchema } from '../src/reading/gemini-schema.js'
 import { normalizeReading } from '../src/reading/normalize.js'
-import { buildMessages } from '../src/reading/prompts.js'
+import { buildMessages, promptContext } from '../src/reading/prompts.js'
 import { generateReading } from '../src/reading/service.js'
 import { readingSchema } from '../src/reading/schema.js'
 
@@ -39,12 +38,7 @@ describe('gemini schema and aliases', () => {
   })
 
   it('maps content and advice onto body before validation', () => {
-    const reading = renderMockReading({
-      theme: 'new-year-2027',
-      preview: false,
-      charts: [child],
-      factLine: expectedFactLine([child]),
-    })
+    const reading = renderMockReading(promptContext({ theme: 'new-year-2027', preview: false, charts: [child] }))
     const aliased = {
       ...reading,
       sections: reading.sections.map((section) => ({ id: section.id, title: section.title, content: section.body })),
@@ -63,12 +57,11 @@ describe('gemini schema and aliases', () => {
 
 describe('minor readings', () => {
   it('rewrites adult themes for a 2024 birth', async () => {
-    expect(child.daeun.activeIn2027.koreanAge).toBeLessThan(15)
+    expect(child.daeun.activeIn2027.koreanAge).toBe(4)
     const prompt = buildMessages({
       theme: 'love-2027',
       preview: false,
       charts: [child],
-      factLine: expectedFactLine([child]),
     })
       .map((message) => message.content)
       .join('\n')

@@ -11,7 +11,7 @@ import { cors } from 'hono/cors'
 import type { ReadingCache } from '../cache/memory.js'
 import { priceRatesFromEnv, type PriceRates } from '../llm/pricing.js'
 import type { LlmProvider } from '../llm/types.js'
-import { ReadingError, generateReading, type ReadingOutcome } from '../reading/service.js'
+import { ReadingError, generateReading, type GenerateArgs, type InflightMap, type ReadingOutcome } from '../reading/service.js'
 import { THEMES, isThemeId } from '../reading/themes.js'
 import { DEFAULT_CORS_ORIGINS } from './cors.js'
 import { inputError } from './input.js'
@@ -23,6 +23,10 @@ export interface AppDeps {
   rates?: PriceRates
   /** 브라우저에서 이 API를 부를 수 있는 출처. 기본값은 DEFAULT_CORS_ORIGINS. `*`는 받지 않는다. */
   corsOrigins?: readonly string[]
+  /** 풀이 한 건의 전체 시한(ms). 기본 45000. 넘으면 504 upstream_timeout. */
+  deadlineMs?: number
+  /** 응답에 싣지 않는 진단 로그. 기본은 console.error. */
+  log?: (entry: Record<string, unknown>) => void
 }
 
 export function createApp(deps: AppDeps) {
@@ -31,6 +35,29 @@ export function createApp(deps: AppDeps) {
   const ttlSeconds = deps.ttlSeconds ?? 7 * 24 * 60 * 60
   const rates = deps.rates ?? priceRatesFromEnv({})
   const sample = deps.provider.id === 'mock'
+  const log = deps.log ?? ((entry: Record<string, unknown>) => console.error(JSON.stringify(entry)))
+  // 같은 키로 동시에 들어온 요청은 이 isolate 안에서 한 번만 생성한다.
+  const inflight: InflightMap = new Map()
+  const shared: Pick<GenerateArgs, 'provider' | 'cache' | 'ttlSeconds' | 'rates' | 'deadlineMs' | 'inflight' | 'log'> = {
+    provider: deps.provider,
+    cache: deps.cache,
+    ttlSeconds,
+    rates,
+    deadlineMs: deps.deadlineMs,
+    inflight,
+    log,
+  }
+  const fail = (c: { json: (body: unknown, status: number) => Response }, error: unknown): Response => {
+    if (error instanceof ChartError) {
+      return c.json({ error: { code: error.code, message: error.message } }, 400)
+    }
+    if (error instanceof ReadingError) {
+      return c.json({ error: { code: error.code, message: error.message } }, error.status)
+    }
+    // 내부 오류 문장은 응답에 싣지 않는다.
+    log({ event: 'internal_error', message: error instanceof Error ? error.message : String(error) })
+    return c.json({ error: { code: 'internal', message: '풀이를 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.' } }, 500)
+  }
 
   // 허용 목록에 있는 출처에만 CORS 헤더를 붙인다. 그 밖의 출처와 Origin 없는 호출(서버 간, curl)은
   // 미들웨어를 건너뛰므로 헤더가 하나도 붙지 않는다. 쿠키를 쓰지 않으므로 credentials는 켜지 않는다.
@@ -82,13 +109,10 @@ export function createApp(deps: AppDeps) {
         chartFrom(parsed.data.personB, options),
       ]
       const outcome = await generateReading({
+        ...shared,
         theme: 'compatibility',
         preview: parsed.data.preview === true,
         charts,
-        provider: deps.provider,
-        cache: deps.cache,
-        ttlSeconds,
-        rates,
       })
       return c.json(toResponse(outcome))
     } catch (error) {
@@ -108,13 +132,10 @@ export function createApp(deps: AppDeps) {
     try {
       const charts = [chartFrom(parsed.data.person, parsed.data.options)]
       const outcome = await generateReading({
+        ...shared,
         theme,
         preview: parsed.data.preview === true,
         charts,
-        provider: deps.provider,
-        cache: deps.cache,
-        ttlSeconds,
-        rates,
       })
       return c.json(toResponse(outcome))
     } catch (error) {
@@ -157,15 +178,4 @@ async function readJson(c: { req: { json: () => Promise<unknown> } }): Promise<
   } catch {
     return { ok: false, body: { error: { code: 'invalid_json', message: 'JSON 본문이 아닙니다.' } } }
   }
-}
-
-function fail(c: { json: (body: unknown, status: number) => Response }, error: unknown): Response {
-  if (error instanceof ChartError) {
-    return c.json({ error: { code: error.code, message: error.message } }, 400)
-  }
-  if (error instanceof ReadingError) {
-    return c.json({ error: { code: error.code, message: error.message } }, 502)
-  }
-  const message = error instanceof Error ? error.message : '알 수 없는 오류'
-  return c.json({ error: { code: 'internal', message } }, 500)
 }

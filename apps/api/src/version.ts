@@ -5,4 +5,4 @@
 export { CALC_VERSION, ENGINE, FORTUNE_YEAR } from '@byeolsamak/saju-engine'
 
 /** Bump when prompt text changes so cached readings are not reused. */
-export const PROMPT_VERSION = '2'
+export const PROMPT_VERSION = '3'
