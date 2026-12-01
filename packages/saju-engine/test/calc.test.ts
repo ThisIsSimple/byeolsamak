@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ChartError, SUPPORTED_RANGE, calculateChart, elementTotal } from '../src/index.js'
+import { ChartError, SUPPORTED_RANGE, allowedHanja, calculateChart, elementTotal } from '../src/index.js'
 import { loadGolden, loadPersonas, toRequest } from '../../../fixtures/load.js'
 
 const personas = loadPersonas()
@@ -59,6 +59,75 @@ describe('calculateChart', () => {
     const base = toRequest(personas[0])
     expect(() => calculateChart({ ...base, isLeapMonth: true })).toThrow(ChartError)
     expect(() => calculateChart({ ...base, date: '1995-02-31' })).toThrow(ChartError)
+  })
+
+  it('moves year and month pillars at the minute of 절입', () => {
+    const base = { ...toRequest(personas[0]), gender: 'male' as const }
+    const ym = (date: string, time: string) => {
+      const chart = calculateChart({ ...base, date, time })
+      return `${chart.pillars.year.hanja} ${chart.pillars.month.hanja}`
+    }
+    // 2024 입춘 17:27 KST (KASI 2024-02-04 17:27).
+    expect(ym('2024-02-04', '17:26')).toBe('癸卯 乙丑')
+    expect(ym('2024-02-04', '17:27')).toBe('甲辰 丙寅')
+    // 2026 경칩 22:59, 2021 소한 12:23: 월주만 바뀐다.
+    expect(ym('2026-03-05', '22:58')).toBe('丙午 庚寅')
+    expect(ym('2026-03-05', '22:59')).toBe('丙午 辛卯')
+    expect(ym('2021-01-05', '12:22')).toBe('庚子 戊子')
+    expect(ym('2021-01-05', '12:23')).toBe('庚子 己丑')
+    // 1988 망종은 서머타임 벽시계로 21:15(UTC+10), 1957 입춘은 UTC+8:30 벽시계로 10:25다.
+    expect(ym('1988-06-05', '21:14')).toBe('戊辰 丁巳')
+    expect(ym('1988-06-05', '21:15')).toBe('戊辰 戊午')
+    expect(ym('1957-02-04', '10:24')).toBe('丙申 辛丑')
+    expect(ym('1957-02-04', '10:25')).toBe('丁酉 壬寅')
+  })
+
+  it('flags year, month and daeun as uncertain when the time is unknown on a 절입 day', () => {
+    const base = { ...toRequest(personas[0]), gender: 'male' as const, time: null }
+    const lichun = calculateChart({ ...base, date: '2024-02-04' })
+    expect(lichun.uncertain).toEqual(['year', 'month', 'daeun'])
+    expect(lichun.boundary).toMatchObject({
+      reason: 'unknown-time',
+      term: '입춘',
+      at: '2024-02-04 17:27',
+      used: 'before',
+      before: { year: { hanja: '癸卯' }, month: { hanja: '乙丑' } },
+      after: { year: { hanja: '甲辰' }, month: { hanja: '丙寅' } },
+    })
+    expect(lichun.pillars.year.hanja).toBe('癸卯')
+    expect(lichun.assumptions.at(-1)).toContain('입춘 후라면 연주 甲辰(갑진)·월주 丙寅(병인)')
+    expect(allowedHanja([lichun]).has('甲辰')).toBe(true)
+
+    // 절입이 정오 전이면 12:00 가정은 절입 후 값을 쓴다.
+    const morning = calculateChart({ ...base, date: '1957-02-04' })
+    expect(morning.boundary).toMatchObject({ term: '입춘', at: '1957-02-04 10:25', used: 'after' })
+    expect(morning.pillars.year.hanja).toBe('丁酉')
+
+    // 입춘이 아닌 절은 월주와 대운만 갈린다.
+    const gyeongchip = calculateChart({ ...base, date: '2026-03-05' })
+    expect(gyeongchip.uncertain).toEqual(['month', 'daeun'])
+    expect(gyeongchip.boundary?.before.month.hanja).toBe('庚寅')
+    expect(gyeongchip.boundary?.after.month.hanja).toBe('辛卯')
+
+    // 절입일이 아니면 깃발이 없다. 중기(우수, 춘분…)는 월주를 바꾸지 않는다.
+    for (const date of ['2024-02-03', '2024-02-05', '2024-02-19', '1995-03-15']) {
+      const chart = calculateChart({ ...base, date })
+      expect(chart.uncertain, date).toEqual([])
+      expect(chart.boundary, date).toBeNull()
+    }
+  })
+
+  it('flags a known birth time within two minutes of a 절입, and not beyond', () => {
+    const base = { ...toRequest(personas[0]), gender: 'male' as const, date: '2024-02-04' }
+    expect(calculateChart({ ...base, time: '17:24' }).uncertain).toEqual([])
+    const before = calculateChart({ ...base, time: '17:26' })
+    expect(before.uncertain).toEqual(['year', 'month', 'daeun'])
+    expect(before.boundary).toMatchObject({ reason: 'near-term', used: 'before' })
+    const after = calculateChart({ ...base, time: '17:28' })
+    expect(after.boundary).toMatchObject({ reason: 'near-term', used: 'after' })
+    expect(calculateChart({ ...base, time: '17:29' }).uncertain).toEqual([])
+    // saju-verify의 절입 경계 페르소나(절입 ±3분 이상)는 걸리지 않는다.
+    for (const persona of personas) expect(calculateChart(toRequest(persona)).uncertain, persona.id).toEqual([])
   })
 
   it('rejects birthdays outside 1908-04-01 … 2027-12-31, by the solar date', () => {

@@ -23,7 +23,16 @@ import {
 } from 'manseryeok'
 import { ENGINE, FORTUNE_YEAR } from './version.js'
 import { resolveLongitude, type LongitudeSource } from './places.js'
-import { STANDARD_TIME_START, fieldsOf, formatWall, instantOfWallClock, resolveWallClock } from './clock.js'
+import {
+  STANDARD_TIME_START,
+  addMinutes,
+  fieldsOf,
+  formatWall,
+  instantOfWallClock,
+  koreaOffsetMinutes,
+  resolveWallClock,
+  type WallClock,
+} from './clock.js'
 
 const ELEMENTS = ['목', '화', '토', '금', '수'] as const
 
@@ -103,6 +112,22 @@ export interface MonthSegment {
   untilIso: string
 }
 
+/** 절입표와 천문 계산의 차이는 1분 남짓이다. 그보다 가까운 출생은 어느 쪽인지 단정하지 않는다. */
+export const TERM_TOLERANCE_MINUTES = 2
+
+/** 절(節)이 출생일 안에 있거나(시간 모름) 출생 시각과 2분 안일 때, 절입 전과 후의 기둥. */
+export interface BoundaryNote {
+  reason: 'unknown-time' | 'near-term'
+  /** 절 이름. 입춘이면 연주도 갈린다. */
+  term: string
+  /** 절입 시각. 출생 당시 한국 벽시계. */
+  at: string
+  /** 차트의 연·월주가 절입 전 값인지 후 값인지. */
+  used: 'before' | 'after'
+  before: { year: { ko: string; hanja: string }; month: { ko: string; hanja: string } }
+  after: { year: { ko: string; hanja: string }; month: { ko: string; hanja: string } }
+}
+
 export interface Chart {
   engine: typeof ENGINE
   nickname: string
@@ -124,6 +149,9 @@ export interface Chart {
     monthBoundary: '절'
   }
   assumptions: string[]
+  /** 단정할 수 없는 값. 비어 있으면 없다. 풀이는 여기 든 기둥을 '~일 수 있다'로만 말한다. */
+  uncertain: Array<'year' | 'month' | 'daeun'>
+  boundary: BoundaryNote | null
   solarDate: string
   lunarDate: string
   /** 입력 벽시계를 어떤 순간과 어떤 지방시로 읽었는지. 연·월주는 instant, 일·시주는 solarTime으로 정한다. */
@@ -285,6 +313,26 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
     assumptions.push('출생지 경도가 없어 서울(126.978)로 잡았다.')
   }
 
+  const boundary = findBoundary(wall, timeKnown, birth, instantMs)
+  const uncertain: Chart['uncertain'] = []
+  if (boundary) {
+    const yearToo = boundary.before.year.hanja !== boundary.after.year.hanja
+    if (yearToo) uncertain.push('year')
+    uncertain.push('month', 'daeun')
+    const side = (value: BoundaryNote['before']) =>
+      `${yearToo ? `연주 ${value.year.hanja}(${value.year.ko})·` : ''}월주 ${value.month.hanja}(${value.month.ko})`
+    const usedSide = boundary.used === 'before' ? boundary.before : boundary.after
+    const otherSide = boundary.used === 'before' ? boundary.after : boundary.before
+    const usedWord = boundary.used === 'before' ? '전' : '후'
+    const otherWord = boundary.used === 'before' ? '후' : '전'
+    const values = `차트는 ${boundary.term} ${usedWord} 값(${side(usedSide)})이다. ${boundary.term} ${otherWord}라면 ${side(otherSide)}이고 대운도 달라진다.`
+    assumptions.push(
+      boundary.reason === 'unknown-time'
+        ? `태어난 날(${solarDate}) ${boundary.at.slice(11)}에 ${boundary.term} 절입이 있다. 시간을 몰라 12:00으로 잡았다. ${values}`
+        : `출생 시각이 ${boundary.term} 절입(${boundary.at})과 ${TERM_TOLERANCE_MINUTES}분 안이라 절입표의 오차 범위다. ${values}`,
+    )
+  }
+
   const dayStem = raw.day.heavenlyStem
   const daeunPillars = raw.luckPillars.pillars.map((item) => {
     const ko = `${item.pillar.heavenlyStem}${item.pillar.earthlyBranch}`
@@ -320,6 +368,8 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
       monthBoundary: '절',
     },
     assumptions,
+    uncertain,
+    boundary,
     solarDate,
     lunarDate,
     clock: {
@@ -379,6 +429,12 @@ export function allowedHanja(charts: Chart[]): Set<string> {
     for (const item of chart.daeun.pillars) allowed.add(item.hanja)
     if (chart.daeun.activeIn2027.pillar) allowed.add(chart.daeun.activeIn2027.pillar.hanja)
     allowed.add(chart.fortune2027.pillarHanja)
+    if (chart.boundary) {
+      for (const side of [chart.boundary.before, chart.boundary.after]) {
+        allowed.add(side.year.hanja)
+        allowed.add(side.month.hanja)
+      }
+    }
     for (const segment of [chart.fortune2027.previousJeol, chart.fortune2027.beforeLichun]) {
       allowed.add(segment.yearHanja)
       allowed.add(segment.pillarHanja)
@@ -389,6 +445,48 @@ export function allowedHanja(charts: Chart[]): Set<string> {
     }
   }
   return allowed
+}
+
+/**
+ * 출생일(시간 모름) 또는 출생 시각 ±2분 안에 절(節)이 있으면 그 절과 전후 기둥을 돌려준다.
+ * 기둥은 같은 옵션으로 manseryeok을 두 번 더 불러 얻는다. 여기서 간지를 만들지 않는다.
+ */
+function findBoundary(wall: WallClock, timeKnown: boolean, birth: BirthInfo, instantMs: number): BoundaryNote | null {
+  const [first, last] = timeKnown
+    ? [addMinutes(wall, -TERM_TOLERANCE_MINUTES), addMinutes(wall, TERM_TOLERANCE_MINUTES)]
+    : [
+        { ...wall, hour: 0, minute: 0 },
+        { ...wall, hour: 23, minute: 59 },
+      ]
+  const probe = (at: WallClock) =>
+    calculateFourPillars({ ...birth, year: at.year, month: at.month, day: at.day, hour: at.hour, minute: at.minute })
+  const before = probe(first)
+  const after = probe(last)
+  if (before.yearHanja === after.yearHanja && before.monthHanja === after.monthHanja) return null
+
+  const fromMs = instantOfWallClock(first)
+  const untilMs = instantOfWallClock(last)
+  let term: { name: string; ms: number } | null = null
+  for (const year of [wall.year - 1, wall.year, wall.year + 1]) {
+    for (let index = 0; index < 24; index += 2) {
+      const found = getSolarTerm(year, index)
+      const ms = found.date.getTime()
+      if (ms > fromMs && ms <= untilMs) term = { name: found.name, ms }
+    }
+  }
+  if (!term) return null
+  const side = (value: typeof before) => ({
+    year: { ko: value.yearString, hanja: value.yearHanja },
+    month: { ko: value.monthString, hanja: value.monthHanja },
+  })
+  return {
+    reason: timeKnown ? 'near-term' : 'unknown-time',
+    term: term.name,
+    at: formatWall(fieldsOf(term.ms + koreaOffsetMinutes(wall) * 60_000)),
+    used: instantMs < term.ms ? 'before' : 'after',
+    before: side(before),
+    after: side(after),
+  }
 }
 
 let fortuneCache: Chart['fortune2027'] | null = null
