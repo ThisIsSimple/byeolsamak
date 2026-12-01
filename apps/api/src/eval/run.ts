@@ -7,7 +7,7 @@ import { loadDotEnv } from '../env.js'
 import { createProviderFromEnv } from '../llm/index.js'
 import { priceRatesFromEnv, type PriceRates } from '../llm/pricing.js'
 import type { LlmProvider } from '../llm/types.js'
-import { generateReading } from '../reading/service.js'
+import { deadlineFromEnv, generateReading } from '../reading/service.js'
 import { caseLatencies, percentile } from './stats.js'
 import { THEME_IDS, type ThemeId } from '../reading/themes.js'
 
@@ -35,9 +35,15 @@ interface CaseResult {
   latencyMs: number
   inputTokens: number
   outputTokens: number
+  /** 생각 토큰. 출력 단가로 과금되지만 outputTokens에는 들어 있지 않다. */
+  thoughtsTokens: number
   estimatedKrw: number
   attempts: number
   error?: string
+  /** 검증 실패나 제공자 오류로 다시 받은 이유. */
+  retryReasons: string[]
+  /** --repeat-cache: 닉네임만 바꿔 다시 불렀을 때의 결과. */
+  repeat?: { cache: 'hit' | 'miss' | 'error'; latencyMs: number }
 }
 
 loadDotEnv()
@@ -46,6 +52,8 @@ const args = process.argv.slice(2)
 const limit = numberFlag(args, '--limit')
 const themes = themeFlag(args)
 const outPath = resolve(flag(args, '--out') ?? 'reports/eval-latest.md')
+const dumpPath = flag(args, '--dump')
+const repeatCache = args.includes('--repeat-cache')
 const providerFlag = flag(args, '--provider')
 if (providerFlag) process.env.LLM_PROVIDER = providerFlag
 
@@ -62,19 +70,33 @@ const results: CaseResult[] = []
 const cache = new MemoryCache()
 const started = Date.now()
 
+const dump: Array<{ id: string; theme: string; preview: boolean; outcome?: unknown; error?: string }> = []
+const deadlineMs = deadlineFromEnv(process.env.READING_DEADLINE_MS)
+
 for (const item of cases) {
   const caseStarted = Date.now()
-  try {
-    const outcome = await generateReading({
+  const retryReasons: string[] = []
+  const log = (entry: Record<string, unknown>) => {
+    if (entry.event === 'reading_invalid') retryReasons.push(String(entry.reason))
+    if (entry.event === 'llm_error') retryReasons.push(`${entry.kind}${entry.status ? ` ${entry.status}` : ''}`)
+    if (entry.event === 'reading_retry_skipped') retryReasons.push('남은 시간이 모자라 재시도하지 않음')
+  }
+  const call = (charts: Chart[]) =>
+    generateReading({
       theme: item.theme,
       preview: item.preview,
-      charts: item.charts,
+      charts,
       provider,
       cache,
-      ttlSeconds: 60,
+      ttlSeconds: 3600,
       rates,
+      deadlineMs,
+      log,
     })
-    results.push({
+  let result: CaseResult
+  try {
+    const outcome = await call(item.charts)
+    result = {
       id: item.id,
       title: item.title,
       theme: item.theme,
@@ -83,11 +105,15 @@ for (const item of cases) {
       latencyMs: Date.now() - caseStarted,
       inputTokens: outcome.usage.inputTokens,
       outputTokens: outcome.usage.outputTokens,
+      thoughtsTokens: outcome.usage.thoughtsTokens,
       estimatedKrw: outcome.usage.estimatedKrw,
       attempts: outcome.attempts,
-    })
+      retryReasons,
+    }
+    dump.push({ id: item.id, theme: item.theme, preview: item.preview, outcome })
   } catch (error) {
-    results.push({
+    const message = error instanceof Error ? error.message : String(error)
+    result = {
       id: item.id,
       title: item.title,
       theme: item.theme,
@@ -96,12 +122,26 @@ for (const item of cases) {
       latencyMs: Date.now() - caseStarted,
       inputTokens: 0,
       outputTokens: 0,
+      thoughtsTokens: 0,
       estimatedKrw: 0,
       attempts: 2,
-      error: error instanceof Error ? error.message : String(error),
-    })
+      error: message,
+      retryReasons,
+    }
+    dump.push({ id: item.id, theme: item.theme, preview: item.preview, error: message })
   }
-  process.stdout.write(results[results.length - 1].ok ? '.' : 'x')
+  if (repeatCache && result.ok) {
+    // 같은 명식을 닉네임만 바꿔 다시 부른다. 캐시 키에 닉네임이 없으면 hit이다.
+    const again = Date.now()
+    try {
+      const outcome = await call(item.charts.map((chart) => ({ ...chart, nickname: `${chart.nickname}-다시` })))
+      result.repeat = { cache: outcome.cache, latencyMs: Date.now() - again }
+    } catch {
+      result.repeat = { cache: 'error', latencyMs: Date.now() - again }
+    }
+  }
+  results.push(result)
+  process.stdout.write(result.ok ? '.' : 'x')
 }
 process.stdout.write('\n')
 
@@ -116,9 +156,18 @@ const report = renderReport({
 mkdirSync(dirname(outPath), { recursive: true })
 writeFileSync(outPath, report, 'utf8')
 writeFileSync(outPath.replace(/\.md$/, '.json'), JSON.stringify({ provider: provider.id, model: provider.model, results }, null, 2), 'utf8')
+if (dumpPath) {
+  // 실제 출력 전문. 닉네임은 픽스처 id(G01 등)이고 개인 정보가 아니다.
+  const target = resolve(dumpPath)
+  mkdirSync(dirname(target), { recursive: true })
+  writeFileSync(target, JSON.stringify(dump, null, 2), 'utf8')
+}
 const failed = results.filter((item) => !item.ok).length
-console.log(`${outPath} (${results.length - failed}/${results.length} passed, provider=${provider.id})`)
-process.exit(failed === 0 ? 0 : 1)
+const repeatMisses = results.filter((item) => item.repeat && item.repeat.cache !== 'hit').length
+console.log(
+  `${outPath} (${results.length - failed}/${results.length} passed, provider=${provider.id}${repeatCache ? `, 캐시 재호출 hit ${results.filter((item) => item.repeat?.cache === 'hit').length}/${results.filter((item) => item.repeat).length}` : ''})`,
+)
+process.exit(failed === 0 && repeatMisses === 0 ? 0 : 1)
 
 function createProvider(): LlmProvider {
   const forced = process.env.LLM_PROVIDER?.trim()
@@ -202,6 +251,11 @@ function renderReport(input: {
   const latencies = caseLatencies(input.results)
   const inputTokens = sum(input.results.map((item) => item.inputTokens))
   const outputTokens = sum(input.results.map((item) => item.outputTokens))
+  const thoughtsTokens = sum(input.results.map((item) => item.thoughtsTokens))
+  const main = caseLatencies(input.results.filter((item) => !item.preview))
+  const previews = caseLatencies(input.results.filter((item) => item.preview))
+  const retried = input.results.filter((item) => item.retryReasons.length > 0)
+  const repeats = input.results.flatMap((item) => (item.repeat ? [item.repeat] : []))
   const krw = Math.round(sum(input.results.map((item) => item.estimatedKrw)) * 100) / 100
   const live = input.provider.id === 'gemini'
   const banner = live
@@ -221,11 +275,19 @@ function renderReport(input: {
     `- 통과: ${passed.length} / ${input.results.length}`,
     `- 총 시간: ${input.elapsedMs} ms`,
     `- 지연 p50 / p95 / max: ${percentile(latencies, 0.5)} / ${percentile(latencies, 0.95)} / ${latencies.at(-1) ?? 0} ms (통과와 실패를 모두 포함)`,
-    `- 토큰 입력 / 출력: ${inputTokens} / ${outputTokens}`,
+    `- 본편 지연 p50 / p95: ${percentile(main, 0.5)} / ${percentile(main, 0.95)} ms (${main.length}건)`,
+    `- 미리보기 지연 p50 / p95: ${percentile(previews, 0.5)} / ${percentile(previews, 0.95)} ms (${previews.length}건)`,
+    `- 토큰 입력 / 출력 / 생각: ${inputTokens} / ${outputTokens} / ${thoughtsTokens} (생각 토큰은 출력 단가로 과금, 출력 토큰에는 들어 있지 않음)`,
+    `- 재시도한 케이스: ${retried.length} / ${input.results.length}`,
+    ...(repeats.length > 0
+      ? [
+          `- 캐시 재호출(닉네임만 바꿈): hit ${repeats.filter((item) => item.cache === 'hit').length} / ${repeats.length}, 지연 p50 ${percentile(repeats.map((item) => item.latencyMs).sort((a, b) => a - b), 0.5)} ms`,
+        ]
+      : []),
     `- 추정 원화: ${krw} KRW`,
     `- 단가: 입력 $${input.rates.inputUsdPerMtok}/1M, 출력 $${input.rates.outputUsdPerMtok}/1M, 1 USD = ${input.rates.usdKrw} KRW`,
     '',
-    '검사: 출력 JSON 스키마, factLine이 계산값과 일치, 본문의 한자 간지가 차트 허용 목록 안, `오행 목 N 화 N 토 N 금 N 수 N` 개수 일치. 기둥은 모델이 계산하지 않고 만세력 결과만 전달합니다.',
+    '검사: 출력 JSON 스키마, factLine이 계산값과 일치, 본문의 한자 간지가 차트 허용 목록 안, `오행 목 N 화 N 토 N 금 N 수 N` 개수 일치, 미성년 표현, 절입 경계 안내, 겁주는 예언·단정과 해요체. 기둥은 모델이 계산하지 않고 만세력 결과만 전달합니다.',
     '',
     '## 실패',
     '',
@@ -238,10 +300,24 @@ function renderReport(input: {
     }
     lines.push('')
   }
-  lines.push('## 케이스', '', '| 케이스 | 주제 | preview | 결과 | 시도 | ms | 입력 토큰 | 출력 토큰 | KRW |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |')
+  lines.push('## 재시도', '')
+  if (retried.length === 0) lines.push('없음.', '')
+  else {
+    lines.push('| 케이스 | 주제 | preview | 이유 |', '| --- | --- | --- | --- |')
+    for (const item of retried) {
+      lines.push(`| ${item.id} | ${item.theme} | ${item.preview} | ${item.retryReasons.join(' / ').replaceAll('|', '¦')} |`)
+    }
+    lines.push('')
+  }
+  lines.push(
+    '## 케이스',
+    '',
+    '| 케이스 | 주제 | preview | 결과 | 시도 | ms | 입력 토큰 | 출력 토큰 | 생각 토큰 | KRW | 캐시 재호출 |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+  )
   for (const item of input.results) {
     lines.push(
-      `| ${item.id} ${item.title} | ${item.theme} | ${item.preview} | ${item.ok ? '통과' : '실패'} | ${item.attempts} | ${item.latencyMs} | ${item.inputTokens} | ${item.outputTokens} | ${item.estimatedKrw} |`,
+      `| ${item.id} ${item.title} | ${item.theme} | ${item.preview} | ${item.ok ? '통과' : '실패'} | ${item.attempts} | ${item.latencyMs} | ${item.inputTokens} | ${item.outputTokens} | ${item.thoughtsTokens} | ${item.estimatedKrw} | ${item.repeat ? `${item.repeat.cache} ${item.repeat.latencyMs}ms` : '-'} |`,
     )
   }
   lines.push('')
