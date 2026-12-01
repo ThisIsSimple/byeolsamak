@@ -182,6 +182,29 @@ describe('calculateChart', () => {
     expect(old.activeIn2027.pillar).toBeNull()
   })
 
+  it('gives the ten gods of the 2027 year and month pillars from the day stem', () => {
+    // G01 일간 乙(음목). 丁(음화)은 식신, 未(己 음토)는 편재. 丙(양화)은 상관, 午(丁)는 식신.
+    const chart = calculateChart(toRequest(personas[0]))
+    expect(chart.pillars.day.stem.hanja).toBe('乙')
+    expect(chart.tenGods2027.seun).toEqual({ stem: '식신', branch: '편재' })
+    expect(chart.tenGods2027.beforeLichun).toEqual({ stem: '상관', branch: '식신' })
+    expect(chart.tenGods2027.months).toHaveLength(12)
+    // 壬寅: 壬(양수)은 정인, 寅(甲 양목)은 겁재. 癸卯: 癸는 편인, 卯(乙)는 비견.
+    expect(chart.tenGods2027.months[0]).toEqual({ term: '입춘', hanja: '壬寅', stem: '정인', branch: '겁재' })
+    expect(chart.tenGods2027.months[1]).toEqual({ term: '경칩', hanja: '癸卯', stem: '편인', branch: '비견' })
+    expect(chart.tenGods2027.months.map((month) => month.hanja)).toEqual(chart.fortune2027.months.map((month) => month.pillarHanja))
+    expect(chart.daeun.pillars[0]).toMatchObject({ hanja: '庚辰', tenGodStem: '정관', tenGodBranch: '정재' })
+  })
+
+  it('keeps person-specific notes in caveats, a subset of assumptions', () => {
+    const base = toRequest(personas[0])
+    expect(calculateChart(base).caveats).toEqual([])
+    const unknown = calculateChart({ ...base, time: null, birthplace: { name: '없는동네' } })
+    expect(unknown.caveats).toHaveLength(2)
+    expect(unknown.assumptions.slice(-2)).toEqual(unknown.caveats)
+    expect(unknown.assumptions).toHaveLength(6)
+  })
+
   it('rejects birthdays outside 1908-04-01 … 2027-12-31, by the solar date', () => {
     const base = toRequest(personas[0])
     expect(SUPPORTED_RANGE).toEqual({ from: '1908-04-01', to: '2027-12-31' })

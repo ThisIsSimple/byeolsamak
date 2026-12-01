@@ -10,6 +10,7 @@ import {
   HEAVENLY_STEMS_HANJA,
   calculateFourPillars,
   equationOfTimeMinutes,
+  getBranchTenGod,
   getSolarTerm,
   getTenGod,
   lunarToSolar,
@@ -149,6 +150,8 @@ export interface Chart {
     monthBoundary: '절'
   }
   assumptions: string[]
+  /** assumptions 가운데 이 사람에게만 해당하는 줄(시간 모름, 날짜 이동, 건너뛴 시각, 절입 경계, 경도 대체). */
+  caveats: string[]
   /** 단정할 수 없는 값. 비어 있으면 없다. 풀이는 여기 든 기둥을 '~일 수 있다'로만 말한다. */
   uncertain: Array<'year' | 'month' | 'daeun'>
   boundary: BoundaryNote | null
@@ -187,7 +190,7 @@ export interface Chart {
      * age는 만 나이다. 대운수는 출생에서 절입까지의 날수 ÷ 3(년)이라, 출생 뒤 그만큼 지난 해에 대운이 든다.
      * 세는나이로 읽으면 한 해 이르다.
      */
-    pillars: Array<{ age: number; ko: string; hanja: string; tenGodStem: string }>
+    pillars: Array<{ age: number; ko: string; hanja: string; tenGodStem: string; tenGodBranch: string }>
     activeIn2027: {
       year: number
       /** 2027 세는나이 = 2027 − 양력 출생연도 + 1. 미성년 판정에만 쓴다. */
@@ -216,6 +219,15 @@ export interface Chart {
     months: MonthSegment[]
     /** Calendar months 1–12 of 2027, split where a 절 falls inside the month. */
     calendarMonths: Array<{ month: number; segments: MonthSegment[] }>
+  }
+  /** 이 사람의 일간에서 본 2027 세운·월운의 십신(천간, 지지 본기). 모델이 십신을 셈하지 않게 한다. */
+  tenGods2027: {
+    /** 丁未(입춘 이후). */
+    seun: { stem: string; branch: string }
+    /** 丙午(입춘 전). */
+    beforeLichun: { stem: string; branch: string }
+    /** fortune2027.months와 같은 순서의 12절월. */
+    months: Array<{ term: string; hanja: string; stem: string; branch: string }>
   }
 }
 
@@ -295,6 +307,7 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
   const elements = emptyElements()
   for (const pillar of [year, month, day, hour]) addElements(elements, pillar)
 
+  const caveats: string[] = []
   const assumptions = [
     '연주는 입춘, 월주는 절(節) 경계로 나눈다.',
     '한국 과거 표준시와 서머타임을 항상 반영한다.',
@@ -308,20 +321,20 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
         : '23시는 일주를 당일로 두고 시주 천간만 다음 날 일간으로 본다.',
   ]
   if (!timeKnown) {
-    assumptions.push('태어난 시간을 몰라 12:00으로 연·월·일주를 잡고 시주는 비웠다.')
+    caveats.push('태어난 시간을 몰라 12:00으로 연·월·일주를 잡고 시주는 비웠다.')
   }
   if (resolved.skipped) {
-    assumptions.push(
+    caveats.push(
       `입력한 ${formatWall(entered)}은 표준시·서머타임 전환으로 시계가 건너뛴 시각이다. 전환 전 시계로 적힌 것으로 보고 ${formatWall(wall)}로 읽었다.`,
     )
   }
   if (timeKnown && dayShift !== 0) {
-    assumptions.push(
+    caveats.push(
       `${trueSolarTime ? '진태양시' : '표준시'} 보정으로 ${formatWall(entered)} 출생이 ${formatWall(solarTime)}가 되어, 일주는 ${dayShift < 0 ? '전날' : '다음 날'}(${ymd(solarTime.year, solarTime.month, solarTime.day)}) 기준이다.`,
     )
   }
   if (place.source === 'default-seoul') {
-    assumptions.push('출생지 경도가 없어 서울(126.978)로 잡았다.')
+    caveats.push('출생지 경도가 없어 서울(126.978)로 잡았다.')
   }
 
   const boundary = findBoundary(wall, timeKnown, birth, instantMs)
@@ -337,12 +350,14 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
     const usedWord = boundary.used === 'before' ? '전' : '후'
     const otherWord = boundary.used === 'before' ? '후' : '전'
     const values = `차트는 ${boundary.term} ${usedWord} 값(${side(usedSide)})이다. ${boundary.term} ${otherWord}라면 ${side(otherSide)}이고 대운도 달라진다.`
-    assumptions.push(
+    caveats.push(
       boundary.reason === 'unknown-time'
         ? `태어난 날(${solarDate}) ${boundary.at.slice(11)}에 ${boundary.term} 절입이 있다. 시간을 몰라 12:00으로 잡았다. ${values}`
         : `출생 시각이 ${boundary.term} 절입(${boundary.at})과 ${TERM_TOLERANCE_MINUTES}분 안이라 절입표의 오차 범위다. ${values}`,
     )
   }
+
+  assumptions.push(...caveats)
 
   const dayStem = raw.day.heavenlyStem
   const daeunPillars = raw.luckPillars.pillars.map((item) => {
@@ -352,7 +367,13 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
       ko,
       hanja: hanjaOfPillar(item.pillar),
       tenGodStem: getTenGod(dayStem, item.pillar.heavenlyStem),
+      tenGodBranch: getBranchTenGod(dayStem, item.pillar.earthlyBranch),
     }
+  })
+  const fortune2027 = getFortune2027()
+  const tenGodOf = (ko: string) => ({
+    stem: getTenGod(dayStem, ko[0] as HeavenlyStem),
+    branch: getBranchTenGod(dayStem, ko[1] as EarthlyBranch),
   })
   const koreanAge = FORTUNE_YEAR - solar.year + 1
   // 대운 나이는 만 나이다. 2027년 생일에 되는 나이로 고른다.
@@ -388,6 +409,7 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
       monthBoundary: '절',
     },
     assumptions,
+    caveats,
     uncertain,
     boundary,
     solarDate,
@@ -421,7 +443,12 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
         previous,
       },
     },
-    fortune2027: getFortune2027(),
+    fortune2027,
+    tenGods2027: {
+      seun: tenGodOf(fortune2027.pillarKo),
+      beforeLichun: tenGodOf(fortune2027.beforeLichun.yearKo),
+      months: fortune2027.months.map((month) => ({ term: month.term, hanja: month.pillarHanja, ...tenGodOf(month.pillarKo) })),
+    },
   }
 }
 
