@@ -16,15 +16,23 @@ export function priceRatesFromEnv(env: EnvLike): PriceRates {
 }
 
 /** KRW estimate. Rounded to 0.01. This is not an invoice. */
-export function estimateKrw(usage: TokenUsage, rates: PriceRates): number {
-  const usd =
-    (usage.inputTokens * rates.inputUsdPerMtok + usage.outputTokens * rates.outputUsdPerMtok) / 1_000_000
+export function estimateKrw(
+  usage: Pick<TokenUsage, 'inputTokens' | 'outputTokens'> & { thoughtsTokens?: number },
+  rates: PriceRates,
+): number {
+  // 생각 토큰은 출력 단가로 과금된다.
+  const output = usage.outputTokens + (usage.thoughtsTokens ?? 0)
+  const usd = (usage.inputTokens * rates.inputUsdPerMtok + output * rates.outputUsdPerMtok) / 1_000_000
   return Math.round(usd * rates.usdKrw * 100) / 100
 }
 
 export interface EnvLike {
   GEMINI_API_KEY?: string
   GEMINI_MODEL?: string
+  /** low(기본) | medium | high | off. off나 빈 값이면 thinkingConfig를 보내지 않는다. */
+  GEMINI_THINKING_LEVEL?: string
+  /** 풀이 한 건의 전체 시한(ms). 기본 45000. */
+  READING_DEADLINE_MS?: string
   GEMINI_INPUT_USD_PER_MTOK?: string
   GEMINI_OUTPUT_USD_PER_MTOK?: string
   USD_KRW?: string

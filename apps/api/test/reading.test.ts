@@ -193,7 +193,7 @@ class ScriptedProvider implements LlmProvider {
     return {
       text: this.texts.shift() ?? '',
       estimatedTokens: true,
-      usage: { inputTokens: 10, outputTokens: 10 },
+      usage: { inputTokens: 10, outputTokens: 10, thoughtsTokens: 0 },
     }
   }
 }

@@ -39,6 +39,7 @@ export class MockProvider implements LlmProvider {
       usage: {
         inputTokens: estimateTokens(inputText),
         outputTokens: estimateTokens(text),
+        thoughtsTokens: 0,
       },
     }
   }

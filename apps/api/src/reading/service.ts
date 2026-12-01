@@ -65,14 +65,14 @@ export async function generateReading(args: {
       model: args.provider.model,
       charts: args.charts,
       reading: JSON.parse(cached) as Reading,
-      usage: { inputTokens: 0, outputTokens: 0, estimatedTokens: false, estimatedKrw: 0, latencyMs: 0 },
+      usage: { inputTokens: 0, outputTokens: 0, thoughtsTokens: 0, estimatedTokens: false, estimatedKrw: 0, latencyMs: 0 },
     }
   }
 
   const fact = expectedFactLine(args.charts)
   let retry: { reason: string; previous: string } | undefined
   let lastReason = '출력이 비어 있습니다.'
-  const total: TokenUsage = { inputTokens: 0, outputTokens: 0 }
+  const total: TokenUsage = { inputTokens: 0, outputTokens: 0, thoughtsTokens: 0 }
   let estimatedTokens = false
   const started = Date.now()
 
@@ -91,6 +91,7 @@ export async function generateReading(args: {
     })
     total.inputTokens += response.usage.inputTokens
     total.outputTokens += response.usage.outputTokens
+    total.thoughtsTokens += response.usage.thoughtsTokens
     estimatedTokens = estimatedTokens || response.estimatedTokens
     const parsed = parseModelJson(response.text)
     if (!parsed.ok) {

@@ -19,6 +19,8 @@
     // 브라우저에서 이 API를 부를 수 있는 출처. 쉼표로 나눈다. `*`는 쓰지 않는다.
     "CORS_ALLOW_ORIGINS": "https://saju.yeodam.ai,http://localhost:5173,http://127.0.0.1:5173",
     "GEMINI_MODEL": "gemini-3.8-flash",
+    // low | medium | high | off. 이 모델은 기본이 생각 켬이고 생각 토큰은 출력 단가다.
+    "GEMINI_THINKING_LEVEL": "low",
     "USD_KRW": "1400",
     "GEMINI_INPUT_USD_PER_MTOK": "0.75",
     "GEMINI_OUTPUT_USD_PER_MTOK": "3.75"

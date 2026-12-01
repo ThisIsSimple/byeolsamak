@@ -36,7 +36,9 @@ export const readingViewSchema = z.object({
 
 export const usageSchema = z.object({
   inputTokens: z.number(),
+  /** 응답 본문 토큰. 생각 토큰은 thoughtsTokens에 따로 있다. */
   outputTokens: z.number(),
+  thoughtsTokens: z.number().optional(),
   estimatedTokens: z.boolean(),
   estimatedKrw: z.number(),
   latencyMs: z.number(),
