@@ -154,7 +154,7 @@ function coreBody(input: Envelope): string {
 function flowBody(input: Envelope): string {
   const primary = input.charts[0]
   const active = primary.daeun.activeIn2027.pillar
-  const daeun = active ? `${active.hanja} 대운(세는나이 ${primary.daeun.activeIn2027.koreanAge})` : '대운 전'
+  const daeun = active ? `${active.hanja} 대운(만 ${primary.daeun.activeIn2027.age}세)` : '대운 전'
   if (input.theme === 'compatibility') {
     const other = input.charts[1]
     return `${primary.nickname}의 일간은 ${primary.pillars.day.stem.ko}이고, ${other.nickname}의 일간은 ${other.pillars.day.stem.ko}예요. 2027 세운은 ${primary.fortune2027.pillarHanja}예요.`

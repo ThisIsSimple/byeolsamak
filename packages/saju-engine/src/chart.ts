@@ -183,12 +183,23 @@ export interface Chart {
     startYears: number
     startMonths: number
     startDays: number
+    /**
+     * age는 만 나이다. 대운수는 출생에서 절입까지의 날수 ÷ 3(년)이라, 출생 뒤 그만큼 지난 해에 대운이 든다.
+     * 세는나이로 읽으면 한 해 이르다.
+     */
     pillars: Array<{ age: number; ko: string; hanja: string; tenGodStem: string }>
     activeIn2027: {
       year: number
+      /** 2027 세는나이 = 2027 − 양력 출생연도 + 1. 미성년 판정에만 쓴다. */
       koreanAge: number
-      ageBasis: 'solar-birth-year'
+      /** 2027년 생일에 되는 만 나이 = 2027 − 양력 출생연도. 대운은 이 값으로 고른다. */
+      age: number
+      ageBasis: 'full-years-since-birth'
+      /** 2027년 생일 뒤에 걸려 있는 대운. 첫 대운 전이면 null. */
       pillar: { age: number; ko: string; hanja: string } | null
+      /** 2027년 생일 무렵 대운이 바뀐다. 그 전까지는 previous다. */
+      changesIn2027: boolean
+      previous: { age: number; ko: string; hanja: string } | null
     }
   }
   fortune2027: {
@@ -343,9 +354,18 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
       tenGodStem: getTenGod(dayStem, item.pillar.heavenlyStem),
     }
   })
-  const solarBirthYear = solar.year
-  const koreanAge = FORTUNE_YEAR - solarBirthYear + 1
-  const active = daeunPillars.find((item) => koreanAge >= item.age && koreanAge < item.age + 10) ?? null
+  const koreanAge = FORTUNE_YEAR - solar.year + 1
+  // 대운 나이는 만 나이다. 2027년 생일에 되는 나이로 고른다.
+  const age2027 = FORTUNE_YEAR - solar.year
+  let activeIndex = -1
+  daeunPillars.forEach((item, index) => {
+    if (age2027 >= item.age && age2027 < item.age + 10) activeIndex = index
+  })
+  const brief = (item: (typeof daeunPillars)[number] | undefined) =>
+    item ? { age: item.age, ko: item.ko, hanja: item.hanja } : null
+  const active = brief(daeunPillars[activeIndex])
+  const changesIn2027 = active !== null && active.age === age2027
+  const previous = changesIn2027 ? brief(daeunPillars[activeIndex - 1]) : null
 
   return {
     engine: ENGINE,
@@ -394,8 +414,11 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
       activeIn2027: {
         year: FORTUNE_YEAR,
         koreanAge,
-        ageBasis: 'solar-birth-year',
-        pillar: active ? { age: active.age, ko: active.ko, hanja: active.hanja } : null,
+        age: age2027,
+        ageBasis: 'full-years-since-birth',
+        pillar: active,
+        changesIn2027,
+        previous,
       },
     },
     fortune2027: getFortune2027(),
@@ -427,7 +450,6 @@ export function allowedHanja(charts: Chart[]): Set<string> {
       if (pillar) allowed.add(pillar.hanja)
     }
     for (const item of chart.daeun.pillars) allowed.add(item.hanja)
-    if (chart.daeun.activeIn2027.pillar) allowed.add(chart.daeun.activeIn2027.pillar.hanja)
     allowed.add(chart.fortune2027.pillarHanja)
     if (chart.boundary) {
       for (const side of [chart.boundary.before, chart.boundary.after]) {

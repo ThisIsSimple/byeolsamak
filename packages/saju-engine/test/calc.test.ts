@@ -130,6 +130,58 @@ describe('calculateChart', () => {
     for (const persona of personas) expect(calculateChart(toRequest(persona)).uncertain, persona.id).toEqual([])
   })
 
+  it('runs daeun forward for yang-year men and yin-year women, backward otherwise', () => {
+    const base = toRequest(personas[0])
+    const forward = (date: string, gender: 'male' | 'female') => calculateChart({ ...base, date, gender, time: '12:00' }).daeun
+    // 1984 甲子년(양), 1985 乙丑년(음).
+    expect(forward('1984-06-15', 'male')).toMatchObject({ forward: true, label: '순행', startAge: 7 })
+    expect(forward('1984-06-15', 'female')).toMatchObject({ forward: false, label: '역행', startAge: 3 })
+    expect(forward('1985-06-15', 'male')).toMatchObject({ forward: false, startAge: 3 })
+    expect(forward('1985-06-15', 'female')).toMatchObject({ forward: true, startAge: 7 })
+    // 순행은 월주 다음 간지부터, 역행은 이전 간지부터 열 개.
+    const male = forward('1984-06-15', 'male')
+    expect(male.pillars.map((item) => item.hanja).slice(0, 3)).toEqual(['辛未', '壬申', '癸酉'])
+    expect(male.pillars.map((item) => item.age)).toEqual([7, 17, 27, 37, 47, 57, 67, 77, 87, 97])
+    expect(forward('1984-06-15', 'female').pillars.map((item) => item.hanja).slice(0, 3)).toEqual(['己巳', '戊辰', '丁卯'])
+    // 입춘 전 출생은 전해 연간으로 방향을 정한다: 1984-01-20은 癸亥년(음).
+    expect(forward('1984-01-20', 'male').forward).toBe(false)
+    // 대운수 = 절입까지 일수 ÷ 3 반올림: 1984-06-15 12:00 → 다음 절 소서(07-07)까지 21.9일 → 7.
+    expect(male).toMatchObject({ startYears: 7, startMonths: 3 })
+  })
+
+  it('picks the 2027 daeun by full years since birth, not by Korean age', () => {
+    const base = toRequest(personas[0])
+    const daeun = (date: string, gender: 'male' | 'female') => calculateChart({ ...base, date, gender, time: '12:00' }).daeun
+    // 1985-06-15 남: 역행, 대운수 3(3년 1개월). 대운은 3, 13, 23, 33, 43세(만)에 든다.
+    // 43세 대운은 1985 + 43 = 2028년에 시작한다. 2027년은 아직 33세 대운 戊寅이다.
+    // 세는나이(43)로 고르던 때는 한 해 이른 丁丑이 나왔다.
+    const man = daeun('1985-06-15', 'male')
+    expect(man.activeIn2027).toMatchObject({
+      koreanAge: 43,
+      age: 42,
+      ageBasis: 'full-years-since-birth',
+      pillar: { age: 33, hanja: '戊寅' },
+      changesIn2027: false,
+      previous: null,
+    })
+    // 1984-06-15 여: 대운수 3. 43세 대운이 1984 + 43 = 2027년 생일 무렵에 든다.
+    const woman = daeun('1984-06-15', 'female')
+    expect(woman.activeIn2027).toMatchObject({
+      age: 43,
+      pillar: { age: 43, hanja: '乙丑' },
+      changesIn2027: true,
+      previous: { age: 33, hanja: '丙寅' },
+    })
+    // 첫 대운 전: 2026년생은 2027년에 만 1세, 대운수 9.
+    expect(daeun('2026-03-10', 'male').activeIn2027).toMatchObject({ age: 1, pillar: null, changesIn2027: false })
+    // 2027년생은 만 0세다. 대운수가 1이어도 2027년에는 대운 전이다.
+    expect(daeun('2027-06-10', 'male').activeIn2027).toMatchObject({ koreanAge: 1, age: 0, pillar: null })
+    // 열 번째 대운이 끝난 뒤에는 null이다.
+    const old = daeun('1912-03-10', 'male')
+    expect(old.activeIn2027.age).toBe(115)
+    expect(old.activeIn2027.pillar).toBeNull()
+  })
+
   it('rejects birthdays outside 1908-04-01 … 2027-12-31, by the solar date', () => {
     const base = toRequest(personas[0])
     expect(SUPPORTED_RANGE).toEqual({ from: '1908-04-01', to: '2027-12-31' })
