@@ -245,25 +245,26 @@ describe('deadline, upstream errors, in-flight sharing', () => {
   const chart = calculateChart(request)
   const good = JSON.stringify(mockReading('natal', false, [chart]))
 
-  it('gives the first attempt 60% of the deadline and the theme its output cap', async () => {
+  it('gives the first attempt the whole deadline and the theme its output cap', async () => {
     const provider = new ScriptedProvider([good, JSON.stringify(mockReading('new-year-2027', false, [chart])), JSON.stringify(mockReading('natal', true, [chart]))])
     await run({ provider, charts: [chart], deadlineMs: 10_000 })
     await run({ provider, charts: [chart], theme: 'new-year-2027' })
     await run({ provider, charts: [chart], preview: true })
-    expect(provider.requests[0].timeoutMs).toBeGreaterThan(5900)
-    expect(provider.requests[0].timeoutMs).toBeLessThanOrEqual(6000)
-    expect(provider.requests[1].timeoutMs).toBeLessThanOrEqual(27_000)
+    expect(provider.requests[0].timeoutMs).toBeGreaterThan(9900)
+    expect(provider.requests[0].timeoutMs).toBeLessThanOrEqual(10_000)
+    expect(provider.requests[1].timeoutMs).toBeGreaterThan(44_000)
+    expect(provider.requests[1].timeoutMs).toBeLessThanOrEqual(45_000)
     expect(provider.requests.map((item) => item.maxOutputTokens)).toEqual([4096, 6144, 2048])
   })
 
-  it('answers 504 upstream_timeout and does not retry when little time is left', async () => {
+  it('answers 504 upstream_timeout and does not retry after a timeout or when little time is left', async () => {
     const logs: Array<Record<string, unknown>> = []
-    // 시한 200ms: 첫 시도 120ms에서 끊기고, 남은 80ms(40%)로 한 번 더 시도한 뒤 504.
+    // 시한 200ms: 첫 시도가 200ms를 다 쓰고 끊기면 다시 부르지 않고 504.
     const slow = new ScriptedProvider(['timeout', 'timeout', good])
     const error = await run({ provider: slow, charts: [chart], deadlineMs: 200, log: (entry) => logs.push(entry) }).catch((caught) => caught)
     expect(error).toMatchObject({ status: 504, code: 'upstream_timeout' })
-    expect(slow.calls).toBe(2)
-    expect(slow.requests[1].timeoutMs).toBeLessThanOrEqual(80)
+    expect(slow.calls).toBe(1)
+    expect(slow.requests[0].timeoutMs).toBeGreaterThan(190)
 
     // 검증 실패 뒤 남은 시간이 시한의 25%보다 적으면 다시 받지 않는다.
     const late = new ScriptedProvider([{ text: 'nope', delayMs: 90 }, good])

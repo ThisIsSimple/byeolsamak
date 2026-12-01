@@ -52,8 +52,6 @@ interface Generated {
 export type InflightMap = Map<string, Promise<Generated>>
 
 export const DEFAULT_DEADLINE_MS = 45_000
-/** 첫 시도가 쓸 수 있는 몫. 나머지는 재시도 몫으로 남긴다. */
-const FIRST_ATTEMPT_SHARE = 0.6
 /** 남은 시간이 시한의 이만큼보다 적으면 재시도하지 않는다. */
 const MIN_RETRY_SHARE = 0.25
 const MAX_ATTEMPTS = 2
@@ -147,7 +145,9 @@ async function produce(args: GenerateArgs, key: string, started: number): Promis
       log({ event: 'reading_retry_skipped', theme: args.theme, preview: args.preview, remainingMs: remaining, reason: last.reason })
       break
     }
-    const timeoutMs = Math.max(1, Math.floor(attempt === 1 ? Math.min(remaining, deadlineMs * FIRST_ATTEMPT_SHARE) : remaining))
+    // 첫 시도가 시한 전부를 쓴다. 시간 초과 뒤에는 다시 부르지 않는다:
+    // 같은 프롬프트를 더 짧은 시간에 다시 보내면 거의 성공하지 못하고, 끊긴 호출도 과금될 수 있다.
+    const timeoutMs = Math.max(1, Math.floor(remaining))
     let response
     try {
       response = await args.provider.complete({
@@ -173,6 +173,7 @@ async function produce(args: GenerateArgs, key: string, started: number): Promis
         detail: error.detail,
       })
       retry = undefined
+      if (error.kind === 'timeout') break
       continue
     }
     total.inputTokens += response.usage.inputTokens
