@@ -23,7 +23,7 @@ import {
 } from 'manseryeok'
 import { ENGINE, FORTUNE_YEAR } from './version.js'
 import { resolveLongitude, type LongitudeSource } from './places.js'
-import { fieldsOf, formatWall, instantOfWallClock, resolveWallClock } from './clock.js'
+import { STANDARD_TIME_START, fieldsOf, formatWall, instantOfWallClock, resolveWallClock } from './clock.js'
 
 const ELEMENTS = ['목', '화', '토', '금', '수'] as const
 
@@ -202,6 +202,8 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
   } catch (error) {
     throw new ChartError(error instanceof Error ? error.message : '날짜를 읽지 못했습니다.')
   }
+
+  assertSupportedDate(solar)
 
   // 표준시·서머타임 전환으로 건너뛴 벽시계 시각은 전환 전 오프셋으로 적힌 것으로 보고 같은 순간의 실제 시각으로 옮긴다.
   const entered = { ...solar, hour: clock.hour, minute: clock.minute }
@@ -533,6 +535,21 @@ function hanjaBranch(ko: EarthlyBranch): string {
 
 function hanjaOfPillar(pillar: Pillar): string {
   return hanjaStem(pillar.heavenlyStem) + hanjaBranch(pillar.earthlyBranch)
+}
+
+/** 양력 1908-04-01(표준시 시행)부터 FORTUNE_YEAR 12월 31일까지. 음력 입력은 양력으로 바꾼 날짜로 본다. */
+export const SUPPORTED_RANGE = {
+  from: ymd(STANDARD_TIME_START.year, STANDARD_TIME_START.month, STANDARD_TIME_START.day),
+  to: ymd(FORTUNE_YEAR, 12, 31),
+} as const
+
+function assertSupportedDate(solar: { year: number; month: number; day: number }): void {
+  const value = ymd(solar.year, solar.month, solar.day)
+  if (value < SUPPORTED_RANGE.from || value > SUPPORTED_RANGE.to) {
+    throw new ChartError(
+      `양력 ${SUPPORTED_RANGE.from}부터 ${SUPPORTED_RANGE.to}까지의 생일만 계산합니다: ${value}`,
+    )
+  }
 }
 
 function parseDate(value: string): { year: number; month: number; day: number } {

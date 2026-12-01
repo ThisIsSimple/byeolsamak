@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ChartError, calculateChart, elementTotal } from '../src/index.js'
+import { ChartError, SUPPORTED_RANGE, calculateChart, elementTotal } from '../src/index.js'
 import { loadGolden, loadPersonas, toRequest } from '../../../fixtures/load.js'
 
 const personas = loadPersonas()
@@ -59,6 +59,22 @@ describe('calculateChart', () => {
     const base = toRequest(personas[0])
     expect(() => calculateChart({ ...base, isLeapMonth: true })).toThrow(ChartError)
     expect(() => calculateChart({ ...base, date: '1995-02-31' })).toThrow(ChartError)
+  })
+
+  it('rejects birthdays outside 1908-04-01 … 2027-12-31, by the solar date', () => {
+    const base = toRequest(personas[0])
+    expect(SUPPORTED_RANGE).toEqual({ from: '1908-04-01', to: '2027-12-31' })
+    for (const date of ['1800-01-01', '1899-12-31', '1908-03-31', '2028-01-01', '2100-01-01', '2300-12-31', '2301-01-01', '0000-01-01']) {
+      expect(() => calculateChart({ ...base, date }), date).toThrow(ChartError)
+    }
+    for (const date of ['1908-04-01', '1912-01-01', '2027-12-31']) {
+      expect(() => calculateChart({ ...base, date }), date).not.toThrow()
+    }
+    // 음력 2027-12-01은 양력 2027-12-28이라 범위 안, 음력 2027-12-10은 양력 2028-01-06이라 범위 밖이다.
+    expect(calculateChart({ ...base, calendar: 'lunar', date: '2027-12-01' }).solarDate).toBe('2027-12-28')
+    expect(() => calculateChart({ ...base, calendar: 'lunar', date: '2027-12-10' })).toThrow(/2028-01-06/)
+    // 음력 1908-02-29는 양력 1908-03-31이다.
+    expect(() => calculateChart({ ...base, calendar: 'lunar', date: '1908-02-29' })).toThrow(ChartError)
   })
 
   it('falls back to Seoul when the place has no longitude', () => {

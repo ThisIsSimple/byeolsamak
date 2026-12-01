@@ -59,6 +59,29 @@ describe('paths', () => {
   })
 })
 
+describe('input range', () => {
+  it('answers 400 invalid_chart for birthdays the engine does not support', async () => {
+    const app = makeApp()
+    const person = JSON.parse(body).person
+    for (const patch of [
+      { date: '1800-01-01' },
+      { date: '2300-12-31' },
+      { date: '2028-01-01' },
+      { calendar: 'lunar', isLeapMonth: true, date: '2021-04-15' },
+      { calendar: 'lunar', date: '2024-01-30' },
+    ]) {
+      const response = await app.request('/v1/readings/natal', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ person: { ...person, ...patch }, preview: true }),
+      })
+      expect(response.status, JSON.stringify(patch)).toBe(400)
+      const json = (await response.json()) as { error: { code: string } }
+      expect(json.error.code).toBe('invalid_chart')
+    }
+  })
+})
+
 describe('CORS', () => {
   it('allows the web origin on a simple request and on preflight', async () => {
     const app = makeApp()
