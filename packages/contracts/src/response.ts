@@ -16,6 +16,10 @@ export const chartViewSchema = z.object({
     day: pillarSchema,
     hour: pillarSchema.nullable(),
   }),
+  /** 이 사람에게만 해당하는 계산 전제(시간 모름, 진태양시로 날짜가 넘어감, 절입 경계 등). 화면에 그대로 보여 줄 수 있다. */
+  caveats: z.array(z.string()).optional(),
+  /** 절입 경계라 단정할 수 없는 값. 비어 있으면 없다. */
+  uncertain: z.array(z.enum(['year', 'month', 'daeun'])).optional(),
 })
   
 

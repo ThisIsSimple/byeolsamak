@@ -82,6 +82,72 @@ describe('input range', () => {
   })
 })
 
+describe('compatibility', () => {
+  const app = makeApp()
+  const person = JSON.parse(body).person
+  const post = (payload: unknown) =>
+    app.request('/v1/readings/compatibility', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+
+  it('keeps the two charts apart and equal to each single chart', async () => {
+    const other = { ...person, nickname: '별', gender: 'male', date: '1990-05-15' }
+    const pair = readingResponseSchema.parse(await (await post({ personA: person, personB: other })).json())
+    const single = async (who: unknown) =>
+      readingResponseSchema.parse(
+        await (
+          await app.request('/v1/readings/natal', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ person: who, preview: true }),
+          })
+        ).json(),
+      ).charts[0]
+    // 궁합의 차트는 각자 따로 계산한 차트와 같다. 평균내거나 섞지 않는다.
+    expect(pair.charts).toHaveLength(2)
+    expect(pair.charts[0]).toEqual(await single(person))
+    expect(pair.charts[1]).toEqual(await single(other))
+    expect(pair.charts[0].elements).toEqual({ 목: 3, 화: 1, 토: 2, 금: 0, 수: 2 })
+    expect(pair.charts[1].elements).toEqual({ 목: 0, 화: 2, 토: 2, 금: 3, 수: 1 })
+    for (const chart of pair.charts) {
+      expect(Object.values(chart.elements).reduce((sum, count) => sum + count, 0)).toBe(8)
+    }
+    expect(pair.reading.months).toBeUndefined()
+    expect(pair.reading.factLine).toBe(
+      '모래 사주 연주 乙亥(을해) 월주 己卯(기묘) 일주 乙巳(을사) 시주 癸未(계미) | 오행 목 3 화 1 토 2 금 0 수 2 || 별 사주 연주 庚午(경오) 월주 辛巳(신사) 일주 庚辰(경진) 시주 癸未(계미) | 오행 목 0 화 2 토 2 금 3 수 1 | 2027세운 丁未(정미)',
+    )
+    // 순서를 바꾸면 다른 풀이다(첫째 손님이 바뀐다).
+    const swapped = readingResponseSchema.parse(await (await post({ personA: other, personB: person })).json())
+    expect(swapped.cache).toBe('miss')
+    expect(swapped.charts[0]).toEqual(pair.charts[1])
+  })
+
+  it('accepts the same person twice and a partner with no birth time', async () => {
+    const twin = readingResponseSchema.parse(await (await post({ personA: person, personB: { ...person, nickname: '모래2' } })).json())
+    expect(twin.charts[0].pillars).toEqual(twin.charts[1].pillars)
+    expect(twin.reading.factLine).toContain('모래 사주')
+    expect(twin.reading.factLine).toContain('|| 모래2 사주')
+
+    const unknown = readingResponseSchema.parse(
+      await (await post({ personA: person, personB: { ...person, nickname: '별', time: null, date: '2024-02-04' } })).json(),
+    )
+    expect(unknown.charts[0].pillars.hour?.hanja).toBe('癸未')
+    expect(unknown.charts[1].pillars.hour).toBeNull()
+    expect(Object.values(unknown.charts[1].elements).reduce((sum, count) => sum + count, 0)).toBe(6)
+    expect(unknown.reading.factLine).toContain('별 사주 연주 癸卯(계묘) 월주 乙丑(을축) 일주 戊戌(무술) 시주 없음')
+    // 한쪽이 절입일 시간 모름이면 그 사람 차트에만 깃발이 선다.
+    expect(unknown.charts[0].uncertain).toEqual([])
+    expect(unknown.charts[1].uncertain).toEqual(['year', 'month', 'daeun'])
+    expect(unknown.charts[1].caveats?.some((line) => line.includes('입춘'))).toBe(true)
+
+    // 한쪽 입력이 틀리면 전체가 400이다.
+    const bad = await post({ personA: person, personB: { ...person, date: '1800-01-01' } })
+    expect(bad.status).toBe(400)
+  })
+})
+
 describe('CORS', () => {
   it('allows the web origin on a simple request and on preflight', async () => {
     const app = makeApp()
