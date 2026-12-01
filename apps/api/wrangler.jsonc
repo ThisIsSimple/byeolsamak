@@ -30,6 +30,10 @@
   // GEMINI_API_KEY is a secret, not a var (apps/api 에서 실행):
   //   npx wrangler secret put GEMINI_API_KEY
   //
-  // 풀이 캐시를 KV에 두려면 네임스페이스를 만들고 바인딩한다. 없으면 isolate 메모리 캐시다.
+  // 풀이 캐시: isolate 메모리 → KV(READING_CACHE) → KV가 없으면 Workers Cache API(caches.default).
+  // KV 네임스페이스는 아직 만들지 않았다. 배포 전에 만들 것 (apps/api 에서 실행):
+  //   npx wrangler kv namespace create READING_CACHE
+  // 그리고 출력된 id를 아래처럼 넣는다. 넣지 않아도 Cache API로 동작하지만 데이터센터마다 따로 찬다.
   //   "kv_namespaces": [{ "binding": "READING_CACHE", "id": "<namespace id>" }]
+  // 캐시 값은 닉네임·생년월일이 없는 풀이 JSON이고, TTL은 CACHE_TTL_SECONDS(기본 7일)다.
 }

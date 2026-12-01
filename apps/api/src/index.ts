@@ -1,7 +1,7 @@
 import { createApp } from './api/app.js'
 import { corsOriginsFromEnv } from './api/cors.js'
-import { KvCache, type KvLike } from './cache/kv.js'
-import { MemoryCache } from './cache/memory.js'
+import type { KvLike } from './cache/kv.js'
+import { readingCache } from './cache/select.js'
 import { cacheTtlSeconds, createProviderFromEnv } from './llm/index.js'
 import { deadlineFromEnv } from './reading/service.js'
 import { priceRatesFromEnv, type EnvLike } from './llm/pricing.js'
@@ -17,7 +17,7 @@ function apiApp(env: WorkerEnv) {
   if (!app) {
     app = createApp({
       provider: createProviderFromEnv(env),
-      cache: env.READING_CACHE ? new KvCache(env.READING_CACHE) : new MemoryCache(),
+      cache: readingCache(env),
       ttlSeconds: cacheTtlSeconds(env),
       rates: priceRatesFromEnv(env),
       corsOrigins: corsOriginsFromEnv(env),
