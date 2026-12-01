@@ -1,0 +1,214 @@
+import { describe, expect, it } from 'vitest'
+import { caseLatencies, percentile } from '../src/eval/stats.js'
+import { calculateChart } from '@byeolsamak/saju-engine'
+import { MemoryCache } from '../src/cache/memory.js'
+import { MockProvider, renderMockReading } from '../src/llm/mock.js'
+import { checkMinorReading } from '../src/reading/age.js'
+import { toGeminiSchema } from '../src/reading/gemini-schema.js'
+import { normalizeReading } from '../src/reading/normalize.js'
+import { weakestElement } from '../src/reading/facts.js'
+import { buildMessages, promptContext } from '../src/reading/prompts.js'
+import { checkTone } from '../src/reading/tone.js'
+import { generateReading } from '../src/reading/service.js'
+import { readingSchema } from '../src/reading/schema.js'
+
+const child = calculateChart({
+  nickname: '별',
+  gender: 'female',
+  calendar: 'solar',
+  date: '2024-06-15',
+  time: '10:00',
+  birthplace: { name: '서울', longitude: 126.978 },
+})
+
+describe('gemini schema and aliases', () => {
+  it('asks Gemini for body, lucky item, and a 12-month table', () => {
+    const schema = toGeminiSchema(readingSchema('new-year-2027', false))
+    const properties = schema.properties as Record<string, Record<string, unknown>>
+    const section = properties.sections.items as { properties: Record<string, { type: string }> }
+    const month = properties.months.items as { properties: Record<string, { type: string; description?: string }> }
+    const lucky = properties.lucky.properties as Record<string, unknown>
+    expect(section.properties.body.type).toBe('STRING')
+    expect(section.properties.content).toBeUndefined()
+    expect(lucky.item).toBeDefined()
+    expect(lucky.direction).toBeDefined()
+    expect(properties.months.minItems).toBe(12)
+    expect(properties.months.maxItems).toBe(12)
+    expect(month.properties.keyword.type).toBe('STRING')
+    expect(month.properties.score.type).toBe('INTEGER')
+    expect(month.properties.body.description).toContain('간지')
+  })
+
+  it('maps content and advice onto body before validation', () => {
+    const reading = renderMockReading(promptContext({ theme: 'new-year-2027', preview: false, charts: [child] }))
+    const aliased = {
+      ...reading,
+      sections: reading.sections.map((section) => ({ id: section.id, title: section.title, content: section.body })),
+      months: reading.months?.map((month) => ({
+        month: month.month,
+        title: month.keyword,
+        advice: month.body,
+        point: String(month.score),
+      })),
+      lucky: { color: reading.lucky.color, number: reading.lucky.number, object: reading.lucky.item, dir: reading.lucky.direction },
+    }
+    const parsed = readingSchema('new-year-2027', false).safeParse(normalizeReading(aliased))
+    expect(parsed.success).toBe(true)
+  })
+})
+
+describe('minor readings', () => {
+  it('rewrites adult themes for a 2024 birth', async () => {
+    expect(child.daeun.activeIn2027.koreanAge).toBe(4)
+    const prompt = buildMessages({
+      theme: 'love-2027',
+      preview: false,
+      charts: [child],
+    })
+      .map((message) => message.content)
+      .join('\n')
+    expect(prompt).toContain('친구와 가족만')
+    const outcome = await generateReading({
+      theme: 'love-2027',
+      preview: false,
+      charts: [child],
+      provider: new MockProvider(),
+      cache: new MemoryCache(),
+      ttlSeconds: 60,
+      rates: { inputUsdPerMtok: 0.75, outputUsdPerMtok: 3.75, usdKrw: 1400 },
+    })
+    const text = `${outcome.reading.summary}\n${outcome.reading.sections.map((section) => section.body).join('\n')}`
+    expect(text).not.toMatch(/연애|투자|계약/)
+    const adult = { ...outcome.reading, summary: '올해는 연애와 투자가 보여요.' }
+    expect(checkMinorReading(adult, [child]).ok).toBe(false)
+  })
+})
+
+describe('eval latency', () => {
+  it('includes failed cases in the percentile input', () => {
+    const latencies = caseLatencies([
+      { ok: false, latencyMs: 73600 },
+      { ok: true, latencyMs: 19000 },
+    ])
+    expect(latencies).toEqual([19000, 73600])
+    expect(percentile(latencies, 0.95)).toBe(73600)
+  })
+})
+
+describe('tone', () => {
+  const adult = calculateChart({
+    nickname: '별',
+    gender: 'female',
+    calendar: 'solar',
+    date: '1995-03-15',
+    time: '14:30',
+    birthplace: { name: '서울', longitude: 126.978 },
+  })
+  const base = renderMockReading(promptContext({ theme: 'new-year-2027', preview: false, charts: [adult] }))
+  const withSummary = (summary: string) => ({ ...base, summary })
+
+  it('passes the mock reading and ordinary cautions', () => {
+    expect(checkTone(base, [adult]).ok).toBe(true)
+    for (const sentence of [
+      '건강을 챙기고 잠을 일정하게 자면 좋아요.',
+      '시주의 상관이 예리한 사고를 도와요.',
+      '사고가 나지 않게 운전은 천천히 해요.',
+      '계약 문구를 한 번 더 읽으면 손실을 막을 수 있어요.',
+      '명암이 갈리는 달이라 기부도 좋은 선택이에요.',
+      '밤에는 수분을 보충해 주세요.',
+      '서로 다른 점을 인정하면 관계가 깊어져요.',
+    ]) {
+      expect(checkTone(withSummary(sentence), [adult]), sentence).toEqual({ ok: true })
+    }
+  })
+
+  it('rejects predictions of death, illness, accidents, divorce and ruin, and flat certainties', () => {
+    for (const sentence of [
+      '올해는 큰 병이 생길 수 있어요.',
+      '가을에 교통사고가 나요.',
+      '암에 걸릴 수 있으니 검진을 받아요.',
+      '흙의 기운이 겹치면서 소화기 계통이 다소 둔해질 수 있으니 조심해요.',
+      '이 궁합은 이혼할 수 있어요.',
+      '사업은 파산으로 끝나요.',
+      '가족 중 누군가의 죽음을 겪어요.',
+      '여름에 수술을 받게 돼요.',
+      '이 종목에 투자하면 반드시 올라요.',
+    ]) {
+      const result = checkTone(withSummary(sentence), [adult])
+      expect(result.ok, sentence).toBe(false)
+    }
+  })
+
+  it('rejects a body written in 합니다체, but lets a stray sentence through', () => {
+    expect(checkTone(withSummary('올해는 기반을 다지는 해입니다. 그래도 서두르지 않아도 돼요.'), [adult]).ok).toBe(true)
+    const formal = {
+      ...base,
+      summary: '2027년은 역량을 단련하는 해입니다.',
+      sections: base.sections.map((section) => ({ ...section, body: '세운의 정관이 규율을 가져옵니다. 대운이 이를 받쳐 줍니다.' })),
+    }
+    const result = checkTone(formal, [adult])
+    expect(result.ok).toBe(false)
+    expect(result.ok ? '' : result.reason).toContain('해요체')
+    // intro와 outro(여울이 말)는 세지 않는다.
+    expect(checkTone({ ...base, intro: '별을 봅니다. 귀를 엽니다. 시작합니다.' }, [adult]).ok).toBe(true)
+  })
+
+  it('retries a fearful reading once through the service', async () => {
+    const scary = JSON.stringify(withSummary('가을에 큰 사고가 나요.'))
+    let calls = 0
+    const outcome = await generateReading({
+      theme: 'new-year-2027',
+      preview: false,
+      charts: [adult],
+      provider: {
+        id: 'mock',
+        model: 'scripted',
+        complete: async (request) => {
+          calls += 1
+          if (calls === 2) expect(request.messages.at(-1)?.content).toContain('사고 예언')
+          return { text: calls === 1 ? scary : JSON.stringify(base), estimatedTokens: true, usage: { inputTokens: 1, outputTokens: 1, thoughtsTokens: 0 } }
+        },
+      },
+      cache: new MemoryCache(),
+      ttlSeconds: 60,
+      rates: { inputUsdPerMtok: 0.75, outputUsdPerMtok: 3.75, usdKrw: 1400 },
+      log: () => {},
+    })
+    expect(outcome.attempts).toBe(2)
+  })
+})
+
+describe('prompt contract', () => {
+  const adult = calculateChart({
+    nickname: '별',
+    gender: 'female',
+    calendar: 'solar',
+    date: '1995-03-15',
+    time: '14:30',
+    birthplace: { name: '서울', longitude: 126.978 },
+  })
+  const user = (theme: 'new-year-2027' | 'natal' | 'love-2027', preview = false) =>
+    buildMessages({ theme, preview, charts: [adult] })[1].content
+
+  it('gives the same lucky basis for every theme: the scarcest surface element', () => {
+    // 목 3 화 1 토 2 금 0 수 2 → 금.
+    const line = '행운 기준: 표면 오행에서 가장 적은 금(0개)을 보탠다. 흰색 계열, 서쪽, 숫자 4 또는 9.'
+    expect(user('new-year-2027')).toContain(line)
+    expect(user('natal')).toContain(line)
+    expect(user('love-2027', true)).toContain(line)
+    expect(weakestElement(adult)).toBe('금')
+    expect(weakestElement(child)).toBe(weakestElement({ ...child, nickname: '다른 이름' }))
+    expect(renderMockReading(promptContext({ theme: 'natal', preview: false, charts: [adult] })).lucky).toMatchObject({ color: '흰색', direction: '서쪽', number: 9 })
+  })
+
+  it('opens with one scene picked from the chart and theme, stable across calls', () => {
+    const scene = (text: string) => text.split('[장면]\n')[1].split('\n')[0]
+    expect(scene(user('natal'))).toBe(scene(user('natal')))
+    const scenes = new Set((['new-year-2027', 'natal', 'love-2027'] as const).map((theme) => scene(user(theme))))
+    expect(scenes.size).toBeGreaterThan(1)
+    const system = buildMessages({ theme: 'natal', preview: false, charts: [adult] })[0].content
+    expect(system).toContain("'~습니다', '~입니다'로 끝내지 않는다")
+    expect(system).toContain('40~95')
+    expect(system).toContain('병명이나 신체 부위')
+  })
+})

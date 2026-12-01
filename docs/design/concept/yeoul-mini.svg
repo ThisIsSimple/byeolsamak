@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="yeoul-mini"
+     xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 128 140"
+     width="128"
+     height="140"
+     fill="none"
+     aria-labelledby="yeoul-title yeoul-desc"
+     role="img">
+  <title id="yeoul-title">별사막 여울이</title>
+  <desc id="yeoul-desc">방석 위에 앉아 수정구슬을 안은 작은 사막여우</desc>
+
+  <defs>
+    <radialGradient id="ballFill" cx="38%" cy="32%" r="70%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="42%" stop-color="#FFF6D8"/>
+      <stop offset="78%" stop-color="#F3D7A0"/>
+      <stop offset="100%" stop-color="#E2B96A"/>
+    </radialGradient>
+    <radialGradient id="glowFill" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE9A8" stop-opacity="0.95"/>
+      <stop offset="45%" stop-color="#F2C46B" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#F2C46B" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bodyShade" cx="45%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#FBEFD4"/>
+      <stop offset="55%" stop-color="#F4D7A6"/>
+      <stop offset="100%" stop-color="#E8C48A"/>
+    </radialGradient>
+    <linearGradient id="cushionFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E08A5D"/>
+      <stop offset="55%" stop-color="#D1764E"/>
+      <stop offset="100%" stop-color="#B85E3C"/>
+    </linearGradient>
+    <linearGradient id="earInner" x1="0.3" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#F0B08A"/>
+      <stop offset="100%" stop-color="#E08A62"/>
+    </linearGradient>
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2.2" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- 방석: 몸과 따로 두어 호흡·스쿼시 때 바닥에 남아 있어요 -->
+  <g id="cushion" class="cushion">
+    <ellipse cx="64" cy="128" rx="50" ry="9" fill="#3A2418" opacity="0.28"/>
+    <ellipse cx="64" cy="123.5" rx="52" ry="13.5" fill="url(#cushionFill)"/>
+    <ellipse cx="64" cy="120.5" rx="44" ry="7" fill="#ECA47A" opacity="0.45"/>
+    <!-- 왼쪽 술 -->
+    <g class="tassel">
+      <ellipse cx="16.5" cy="123" rx="5" ry="3.2" fill="#C56A42"/>
+      <path d="M16.5 126c-0.2 3 1.2 6.5 0.2 9.2" stroke="#A85236" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M14.6 127.5c-0.8 3 0.2 6.2-0.6 8.4" stroke="#C56A42" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M18.4 127.5c0.6 3 1.2 6.2 0.6 8.4" stroke="#C56A42" stroke-width="1.1" stroke-linecap="round"/>
+    </g>
+    <!-- 오른쪽 술 -->
+    <g class="tassel">
+      <ellipse cx="111.5" cy="123" rx="5" ry="3.2" fill="#C56A42"/>
+      <path d="M111.5 126c0.2 3-1.2 6.5-0.2 9.2" stroke="#A85236" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M113.4 127.5c0.8 3-0.2 6.2 0.6 8.4" stroke="#C56A42" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M109.6 127.5c-0.6 3-1.2 6.2-0.6 8.4" stroke="#C56A42" stroke-width="1.1" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <g id="character" class="character">
+    <!-- 꼬리: 몸 뒤에서 오른쪽으로 말아짐. 뿌리(몸 쪽)가 회전 축 -->
+    <g id="tail" class="tail">
+      <path d="M92 104
+               C114 100, 124 108, 120 118
+               C116 128, 104 126, 94 116"
+            fill="#F4D7A6"/>
+      <path d="M116 110
+               C124 108, 126 116, 120 122
+               C114 128, 108 124, 110 116
+               C112 112, 114 110, 116 110Z"
+            fill="#C86B48"/>
+    </g>
+
+    <!-- 귀: 회전 축은 머리와 맞닿는 뿌리 -->
+    <g id="ear-l" class="ear-l">
+      <path d="M52 54
+               C46 32, 34 14, 24 8
+               C14 2, 6 16, 8 34
+               C10 52, 20 64, 40 62
+               Z"
+            fill="#F4D7A6"/>
+      <path d="M46 54
+               C40 36, 30 20, 24 16
+               C18 12, 14 22, 16 36
+               C18 50, 26 58, 38 58
+               Z"
+            fill="url(#earInner)"/>
+      <!-- 작은 별 클립: 72px 이상에서만 또렷 -->
+      <path d="M17 34 l1.6-3.6 1.6 3.6 3.8 0.2-2.9 2.6 1 3.7-3.5-2.1-3.5 2.1 1-3.7-2.9-2.6Z"
+            fill="#F2C46B"/>
+    </g>
+
+    <g id="ear-r" class="ear-r">
+      <path d="M76 54
+               C82 32, 94 14, 104 8
+               C114 2, 122 16, 120 34
+               C118 52, 108 64, 88 62
+               Z"
+            fill="#F4D7A6"/>
+      <path d="M82 54
+               C88 36, 98 20, 104 16
+               C110 12, 114 22, 112 36
+               C110 50, 102 58, 90 58
+               Z"
+            fill="url(#earInner)"/>
+    </g>
+
+    <g id="body" class="body">
+      <!-- 머리+몸이 한 덩어리인 감방울 실루엣 -->
+      <path d="M36 78
+               C28 64, 30 50, 46 42
+               C54 38, 60 36, 64 36
+               C68 36, 74 38, 82 42
+               C98 50, 100 64, 92 78
+               C106 90, 110 106, 96 116
+               C86 124, 74 126, 64 126
+               C54 126, 42 124, 32 116
+               C18 106, 22 90, 36 78
+               Z"
+            fill="url(#bodyShade)"/>
+      <!-- 볼터치 -->
+      <ellipse cx="42" cy="76" rx="7" ry="4.2" fill="#F4B5A0" opacity="0.9"/>
+      <ellipse cx="86" cy="76" rx="7" ry="4.2" fill="#F4B5A0" opacity="0.9"/>
+      <!-- 입: 세 가지를 겹쳐 두고 상태로 바꿈 -->
+      <g id="mouth-idle" class="mouth-idle">
+        <path d="M57 80 Q64 86 71 80" stroke="#7B3F24" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+      </g>
+      <g id="mouth-oh" class="mouth-alt mouth-oh" opacity="0">
+        <ellipse cx="64" cy="82" rx="3.2" ry="3.6" fill="#7B3F24"/>
+      </g>
+      <g id="mouth-happy" class="mouth-alt mouth-happy" opacity="0">
+        <path d="M55 79 Q64 90 73 79" stroke="#7B3F24" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+      </g>
+    </g>
+
+    <!-- 수정구슬 광채: 구슬 뒤/주변에서 숨쉬듯 깜빡임 -->
+    <g id="ball-glow" class="ball-glow">
+      <ellipse cx="64" cy="100" rx="28" ry="24" fill="url(#glowFill)"/>
+    </g>
+
+    <g id="ball" class="ball">
+      <!-- 작은 받침대 -->
+      <ellipse cx="64" cy="112" rx="8" ry="3.2" fill="#C9A15C"/>
+      <rect x="57.5" y="105" width="13" height="8" rx="2.5" fill="#D4A44A"/>
+      <!-- 유리구 -->
+      <circle cx="64" cy="98" r="16" fill="url(#ballFill)"/>
+      <circle cx="64" cy="98" r="16" stroke="#F2C46B" stroke-width="1.1" fill="none" opacity="0.7"/>
+      <!-- 하이라이트 -->
+      <ellipse cx="57" cy="91" rx="5.5" ry="3.6" fill="#FFFFFF" opacity="0.85"/>
+      <!-- 안의 작은 별 두 개 -->
+      <path d="M61 101 l1.1-2.6 1.1 2.6 2.7 0.15-2.1 1.9 0.7 2.6-2.4-1.5-2.4 1.5 0.7-2.6-2.1-1.9Z" fill="#E8A83A"/>
+      <path d="M69 105 l0.9-2.1 0.9 2.1 2.2 0.1-1.7 1.5 0.55 2.1-1.95-1.2-1.95 1.2 0.55-2.1-1.7-1.5Z" fill="#E8A83A"/>
+    </g>
+
+    <!-- 구슬을 감싸는 짧은 발 (몸 앞) -->
+    <g id="paws" class="paws">
+      <ellipse cx="47" cy="104" rx="9.5" ry="7.5" fill="#F4D7A6"/>
+      <ellipse cx="81" cy="104" rx="9.5" ry="7.5" fill="#F4D7A6"/>
+      <ellipse cx="47" cy="104" rx="9.5" ry="7.5" fill="none" stroke="#E8C48A" stroke-width="0.6"/>
+      <ellipse cx="81" cy="104" rx="9.5" ry="7.5" fill="none" stroke="#E8C48A" stroke-width="0.6"/>
+    </g>
+
+    <g id="eyes" class="eyes">
+      <g class="eye-dot" id="eye-l">
+        <circle cx="50" cy="68" r="5.4" fill="#1F2340"/>
+      </g>
+      <g class="eye-dot" id="eye-r">
+        <circle cx="78" cy="68" r="5.4" fill="#1F2340"/>
+      </g>
+      <!-- 고마워요: 초승달 눈 -->
+      <g class="eye-happy" id="eye-happy" opacity="0">
+        <path d="M44.5 68 Q50 73.5 55.5 68" stroke="#1F2340" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+        <path d="M72.5 68 Q78 73.5 83.5 68" stroke="#1F2340" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+      </g>
+      <!-- 깜빡임용 눈꺼풀: 몸 색으로 눈을 덮음 -->
+      <g id="lids" class="lids">
+        <ellipse class="lid" cx="50" cy="68" rx="6.4" ry="6.2" fill="#F4D7A6"/>
+        <ellipse class="lid" cx="78" cy="68" rx="6.4" ry="6.2" fill="#F4D7A6"/>
+      </g>
+    </g>
+  </g>
+</svg>

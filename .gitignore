@@ -1,0 +1,12 @@
+node_modules/
+dist/
+dist-worker/
+.wrangler/
+.env
+.env.*
+!.env.example
+# 공개 값만 담는다 (VITE_API_BASE_URL)
+!apps/web/.env.production
+*.log
+.DS_Store
+design-shots/

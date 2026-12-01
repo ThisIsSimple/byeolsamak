@@ -1,0 +1,17 @@
+{
+  "name": "@byeolsamak/saju-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "생년월일시 → 사주 JSON. manseryeok 위의 순수 함수. 네트워크 없음.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "manseryeok": "2.0.0"
+  }
+}

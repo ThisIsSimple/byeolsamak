@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="yeoul-face"
+     xmlns="http://www.w3.org/2000/svg"
+     viewBox="0 0 160 136"
+     width="160"
+     height="136"
+     fill="none"
+     role="img"
+     aria-labelledby="yeoul-face-title yeoul-face-desc">
+  <title id="yeoul-face-title">별사막 여울이</title>
+  <desc id="yeoul-face-desc">뾰족한 귀를 세운 사막여우의 얼굴</desc>
+
+  <defs>
+    <radialGradient id="headShade" cx="46%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#FFEBC8"/>
+      <stop offset="55%" stop-color="#F6D7A8"/>
+      <stop offset="100%" stop-color="#E8C48C"/>
+    </radialGradient>
+    <linearGradient id="earFur" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FBE4BE"/>
+      <stop offset="100%" stop-color="#F0D09A"/>
+    </linearGradient>
+    <linearGradient id="earIn" x1="0.15" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#F0A078"/>
+      <stop offset="100%" stop-color="#D87A52"/>
+    </linearGradient>
+  </defs>
+
+
+  <!-- 왼쪽 귀. 안쪽·별·클립을 안에 두어 같이 움직여요 -->
+  <g id="ear-l" class="ear-l">
+    <path class="ear-outer" d="M54 72
+             C40 44, 26 20, 17 6
+             C15.5 3.2, 11 6, 9.5 16
+             C7 36, 11 58, 24 74
+             C32 84, 46 82, 54 72
+             Z"
+          fill="url(#earFur)"/>
+    <path d="M48 68
+             C38 44, 26 22, 19 12
+             C17 16, 15 28, 16.5 42
+             C18 58, 28 72, 42 73
+             C47 73, 50 70, 48 68
+             Z"
+          fill="url(#earIn)"/>
+    <!-- 귀 안쪽, 머리 가까이 작은 잔털 -->
+    <path d="M48 66
+             L51 56 L53 65
+             L58 54 L59 64
+             L63 58 L62 68
+             C58 70, 52 70, 48 66Z"
+          fill="url(#earFur)"/>
+    <g fill="#E8B44A">
+      <path d="M28 34 l1.3-3 1.3 3 3.1 0.15-2.4 2.15 0.85 3-2.85-1.7-2.85 1.7 0.85-3-2.4-2.15Z"/>
+      <path d="M24 47 l1.15-2.6 1.15 2.6 2.7 0.12-2.1 1.9 0.75 2.6-2.5-1.5-2.5 1.5 0.75-2.6-2.1-1.9Z"/>
+      <path d="M32 45 l1-2.2 1 2.2 2.3 0.1-1.8 1.6 0.65 2.2-2.15-1.3-2.15 1.3 0.65-2.2-1.8-1.6Z"/>
+    </g>
+    <g class="ear-clip">
+      <path d="M16 64 l2.6-6 2.6 6 6.3 0.3-4.9 4.4 1.7 6.1-5.7-3.4-5.7 3.4 1.7-6.1-4.9-4.4Z"
+            fill="#E8B44A"/>
+      <path d="M18.6 65 l1.5-3.4 1.5 3.4 3.6 0.15-2.8 2.5 1 3.5-3.3-2-3.3 2 1-3.5-2.8-2.5Z"
+            fill="#F2C46B"/>
+    </g>
+  </g>
+
+  <g id="ear-r" class="ear-r">
+    <path class="ear-outer" d="M106 72
+             C120 44, 134 20, 143 6
+             C144.5 3.2, 149 6, 150.5 16
+             C153 36, 149 58, 136 74
+             C128 84, 114 82, 106 72
+             Z"
+          fill="url(#earFur)"/>
+    <path d="M112 68
+             C122 44, 134 22, 141 12
+             C143 16, 145 28, 143.5 42
+             C142 58, 132 72, 118 73
+             C113 73, 110 70, 112 68
+             Z"
+          fill="url(#earIn)"/>
+    <path d="M112 66
+             L109 56 L107 65
+             L102 54 L101 64
+             L97 58 L98 68
+             C102 70, 108 70, 112 66Z"
+          fill="url(#earFur)"/>
+    <g fill="#E8B44A">
+      <path d="M132 34 l1.3-3 1.3 3 3.1 0.15-2.4 2.15 0.85 3-2.85-1.7-2.85 1.7 0.85-3-2.4-2.15Z"/>
+      <path d="M136 47 l1.15-2.6 1.15 2.6 2.7 0.12-2.1 1.9 0.75 2.6-2.5-1.5-2.5 1.5 0.75-2.6-2.1-1.9Z"/>
+      <path d="M128 45 l1-2.2 1 2.2 2.3 0.1-1.8 1.6 0.65 2.2-2.15-1.3-2.15 1.3 0.65-2.2-1.8-1.6Z"/>
+    </g>
+  </g>
+
+  <!-- 스펙의 ear-inner는 각 귀 안에 나눠 넣었고, 표시용 훅을 남겨 둡니다 -->
+  <g id="ear-inner" class="ear-inner"></g>
+
+  <g id="head" class="head">
+    <!-- 조금 더 둥글고 높은 얼굴. 볼 잔털은 실루엣에 붙임 -->
+    <path d="M34 92
+             C22 88, 16 100, 24 114
+             C34 130, 58 136, 80 136
+             C102 136, 126 130, 136 114
+             C144 100, 138 88, 126 92
+             C128 72, 112 54, 80 54
+             C48 54, 32 72, 34 92
+             Z"
+          fill="url(#headShade)"/>
+    <!-- 볼 잔털: 짧고 부드러운 세 갈래 -->
+    <path d="M28 100 C20 102, 16 100, 14 108 C20 110, 26 106, 32 102Z" fill="#F6D7A8"/>
+    <path d="M26 108 C19 112, 16 112, 15 118 C22 118, 28 112, 33 108Z" fill="#F0D09A"/>
+    <path d="M132 100 C140 102, 144 100, 146 108 C140 110, 134 106, 128 102Z" fill="#F6D7A8"/>
+    <path d="M134 108 C141 112, 144 112, 145 118 C138 118, 132 112, 127 108Z" fill="#F0D09A"/>
+  </g>
+
+  <g id="cheeks" class="cheeks">
+    <ellipse cx="50" cy="112" rx="9" ry="5.5" fill="#F4B5A0" opacity="0.92"/>
+    <ellipse cx="110" cy="112" rx="9" ry="5.5" fill="#F4B5A0" opacity="0.92"/>
+    <g fill="#E8B44A">
+      <path d="M46 114 l0.9-2 0.9 2 2.05 0.1-1.6 1.45 0.55 2-1.9-1.15-1.9 1.15 0.55-2-1.6-1.45Z"/>
+      <path d="M52 116.5 l0.7-1.55 0.7 1.55 1.6 0.08-1.25 1.15 0.42 1.55-1.47-0.9-1.47 0.9 0.42-1.55-1.25-1.15Z"/>
+      <path d="M48.5 118.2 l0.55-1.2 0.55 1.2 1.25 0.06-0.98 0.88 0.32 1.2-1.14-0.7-1.14 0.7 0.32-1.2-0.98-0.88Z"/>
+      <path d="M114 114 l0.9-2 0.9 2 2.05 0.1-1.6 1.45 0.55 2-1.9-1.15-1.9 1.15 0.55-2-1.6-1.45Z"/>
+      <path d="M108 116.5 l0.7-1.55 0.7 1.55 1.6 0.08-1.25 1.15 0.42 1.55-1.47-0.9-1.47 0.9 0.42-1.55-1.25-1.15Z"/>
+      <path d="M111.5 118.2 l0.55-1.2 0.55 1.2 1.25 0.06-0.98 0.88 0.32 1.2-1.14-0.7-1.14 0.7 0.32-1.2-0.98-0.88Z"/>
+    </g>
+  </g>
+
+  <g id="eyes" class="eyes">
+    <!-- 단순하고 윤기 있는 어두운 타원 -->
+    <ellipse class="eye-dot eye-l" cx="60" cy="98" rx="12" ry="14.5" fill="#1A1C24"/>
+    <ellipse class="eye-dot eye-r" cx="100" cy="98" rx="12" ry="14.5" fill="#1A1C24"/>
+    <!-- 고마워요·기쁠 때 가늘게 웃는 눈 -->
+    <g class="eye-happy" opacity="0">
+      <path d="M49 98 Q60 108 71 98" stroke="#1A1C24" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      <path d="M89 98 Q100 108 111 98" stroke="#1A1C24" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+    </g>
+  </g>
+
+  <!-- 안광은 눈꺼풀과 별 레이어. 깜빡일 때 찌그러지지 않고, 떠 있는 동안 항상 또렷함 -->
+  <g id="eye-highlights" class="eye-highlights">
+    <!-- 큰 하이라이트 + 작은 보조점 (우사기 안광 처리만 참고) -->
+    <circle class="hl-main" cx="54.5" cy="91.5" r="4.4" fill="#FFFFFF"/>
+    <circle class="hl-sub" cx="59.2" cy="97.2" r="1.55" fill="#FFFFFF"/>
+    <circle class="hl-main" cx="94.5" cy="91.5" r="4.4" fill="#FFFFFF"/>
+    <circle class="hl-sub" cx="99.2" cy="97.2" r="1.55" fill="#FFFFFF"/>
+  </g>
+
+  <g id="lids" class="lids">
+    <ellipse class="lid" cx="60" cy="98" rx="13" ry="15.2" fill="#F6D7A8"/>
+    <ellipse class="lid" cx="100" cy="98" rx="13" ry="15.2" fill="#F6D7A8"/>
+  </g>
+
+  <g id="mouth" class="mouth">
+    <ellipse class="nose" cx="80" cy="110" rx="5.2" ry="4.1" fill="#3F2A22"/>
+    <g class="mouth-idle">
+      <path d="M72 118 Q80 124 88 118" stroke="#7B3F24" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+    </g>
+    <g class="mouth-oh" opacity="0">
+      <ellipse cx="80" cy="120.5" rx="3.3" ry="3.6" fill="#7B3F24"/>
+    </g>
+    <g class="mouth-happy" opacity="0">
+      <path d="M70 117 Q80 127 90 117" stroke="#7B3F24" stroke-width="2" stroke-linecap="round" fill="none"/>
+    </g>
+  </g>
+</svg>

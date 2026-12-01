@@ -1,0 +1,273 @@
+/** 기다림과 결과 화면의 부품들. 기둥과 오행은 풀이 문장이 아니라 charts에서 읽는다. */
+import type { ChartView, ReadingResponse, ReadingView } from './api.js'
+import { drawShareCard, saveCanvas, shareLink } from './share.js'
+import { openPaySheet } from './sheet.js'
+import { THEMES, themeById, themeCard, type ThemeId, type ThemeMeta } from './themes.js'
+import { art, dateBadge, esc as escRaw, honorific, icon, tidy } from './ui.js'
+
+/** 풀이 문장은 '손님님'을 고친 뒤 이스케이프한다. */
+const esc = (text: string) => escRaw(tidy(text))
+
+/* ── 기다림 ─────────────────────────────────────────── */
+
+const LOADER_STARS: Array<[number, number]> = [
+  [20, 112], [58, 72], [98, 98], [134, 46], [172, 80], [206, 32], [238, 68], [262, 24],
+]
+const LOADER_STEPS: Array<[number, string]> = [
+  [0, '귀 쫑긋, 듣는 중이에요'],
+  [3500, '모래 위에 별을 잇는 중'],
+  [10000, '등불 켜는 중'],
+]
+
+/** 여울이가 별 여덟 개를 잇는다. 돌려주는 함수로 문구 타이머를 멈춘다. */
+export function renderLoader(target: HTMLElement): () => void {
+  const lines = LOADER_STARS.slice(1)
+    .map(([x, y], i) => {
+      const [px, py] = LOADER_STARS[i]!
+      return `<line class="ln" style="--i:${i}" x1="${px}" y1="${py}" x2="${x}" y2="${y}" pathLength="1"/>`
+    })
+    .join('')
+  const stars = LOADER_STARS.map(
+    ([x, y], i) =>
+      `<path class="st" style="--i:${i}" transform="translate(${x} ${y})" d="M0-9q1.600 7.400 9 9-7.400 1.600-9 9-1.600-7.400-9-9 7.400-1.600 9-9z"/>`,
+  ).join('')
+  target.innerHTML = `
+    <div class="loader" role="status">
+      <div class="loader__scene">
+        <svg class="loader__sky" viewBox="0 0 282 136" aria-hidden="true" focusable="false">${lines}${stars}</svg>
+        ${art('expr-thinking', { height: 140, cls: 'loader__yeoul', alt: '턱을 괴고 별을 읽는 여울이' })}
+      </div>
+      <p class="loader__msg" data-loader-msg>${LOADER_STEPS[0]![1]}</p>
+      <p class="loader__hint">보통 20초쯤 걸려요. 화면을 켜 둔 채로 기다려 주세요.</p>
+    </div>`
+  const msg = target.querySelector('[data-loader-msg]')
+  const timers = LOADER_STEPS.slice(1).map(([at, text]) =>
+    window.setTimeout(() => {
+      if (msg) msg.textContent = text
+    }, at),
+  )
+  return () => timers.forEach((id) => window.clearTimeout(id))
+}
+
+/* ── 결과 부품 ─────────────────────────────────────── */
+
+/** 결과 머리: 밝은 결과면 깡충 뛰는 여울이, 평범하면 다독이는 여울이. 옆에 intro 말풍선. */
+function introBubble(text: string, bright: boolean): string {
+  const fox = bright
+    ? art('expr-result-good', { height: 120, cls: 'say__yeoul', alt: '기뻐서 뛰는 여울이', stage: true })
+    : art('expr-result-soso', { height: 120, cls: 'say__yeoul', alt: '가만히 다독이는 여울이', stage: true })
+  return `<div class="say">${fox}<p class="bubble bubble--left">${esc(text)}</p></div>`
+}
+
+function outroBubble(text: string): string {
+  return `<div class="say say--outro"><p class="bubble bubble--right">${esc(text)}</p>${art('expr-greeting', { height: 104, cls: 'say__yeoul', alt: '손을 흔드는 여울이' })}</div>`
+}
+
+function summaryHero(text: string): string {
+  return `<h1 class="summary" tabindex="-1" data-summary>${esc(text)}</h1>`
+}
+
+const ELEMENTS = ['목', '화', '토', '금', '수'] as const
+
+function pillarsCard(charts: ChartView[]): string {
+  const people = charts
+    .map((chart) => {
+      const cells: Array<[string, { hanja: string; ko: string } | null]> = [
+        ['시주', chart.pillars.hour],
+        ['일주', chart.pillars.day],
+        ['월주', chart.pillars.month],
+        ['연주', chart.pillars.year],
+      ]
+      const tiles = cells
+        .map(([label, pillar]) =>
+          pillar
+            ? `<li class="pillar"><span class="pillar__label">${label}</span><b class="pillar__hanja" lang="zh-Hant">${esc(pillar.hanja)}</b><span class="pillar__ko">${esc(pillar.ko)}</span></li>`
+            : `<li class="pillar pillar--empty"><span class="pillar__label">${label}</span><b class="pillar__hanja" aria-hidden="true">·</b><span class="pillar__ko">모름</span></li>`,
+        )
+        .join('')
+      const elements = ELEMENTS.map((name) => `<li><span>${name}</span><b>${chart.elements[name] ?? 0}</b></li>`).join('')
+      return `
+        <div class="pillars">
+          <p class="pillars__name">${icon.star4}<span>${esc(honorific(chart.nickname))}의 별 ${chart.pillars.hour ? '여덟' : '여섯'} 개</span></p>
+          <ul class="pillars__grid">${tiles}</ul>
+          <ul class="elements" aria-label="오행 개수">${elements}</ul>
+        </div>`
+    })
+    .join('')
+  return `<section class="glass" aria-label="사주 기둥">${people}</section>`
+}
+
+const R = 34
+const C = 2 * Math.PI * R
+
+function scoreCard(scores: ReadingView['scores']): string {
+  const gauges = scores
+    .map((score) => {
+      const value = Math.max(0, Math.min(100, Math.round(score.score)))
+      return `
+        <li class="gauge" role="img" aria-label="${esc(score.label)} ${value}점">
+          <svg viewBox="0 0 84 84" aria-hidden="true" focusable="false">
+            <circle class="gauge__track" cx="42" cy="42" r="${R}"/>
+            <circle class="gauge__value" cx="42" cy="42" r="${R}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-offset="${(C * (1 - value / 100)).toFixed(1)}" transform="rotate(-90 42 42)"/>
+          </svg>
+          <b class="gauge__num" aria-hidden="true">${value}</b>
+          <span class="gauge__label" aria-hidden="true">${icon.star}${esc(score.label)}</span>
+        </li>`
+    })
+    .join('')
+  return `<section class="glass" aria-label="점수"><ul class="gauges">${gauges}</ul></section>`
+}
+
+const SECTION_ICONS = [icon.star, icon.moon, icon.dune, icon.lamp, icon.star4, icon.compass]
+
+function sectionCards(sections: ReadingView['sections']): string {
+  return sections
+    .map(
+      (section, i) => `
+        <article class="paper">
+          <h2 class="paper__title"><span class="paper__icon">${SECTION_ICONS[i % SECTION_ICONS.length]}</span>${esc(section.title)}</h2>
+          <p class="paper__body">${esc(section.body)}</p>
+        </article>`,
+    )
+    .join('')
+}
+
+function lockedCards(theme: ThemeMeta | undefined, title: string): string {
+  const items: Array<[string, string]> = [[`${title} 본편`, '원국부터 흐름까지, 길게 읽어 드려요']]
+  if (theme?.months) items.push(['열두 달 달력', '달마다 별 개수와 조언 한 줄'])
+  items.push(['행운 타일 네 칸', '색 · 방향 · 숫자 · 물건'])
+  return items
+    .map(
+      ([name, desc]) => `
+        <button class="locked" type="button" data-open-sheet="pay">
+          <span class="locked__top"><span class="locked__tag">${icon.lock}잠김</span>${dateBadge(1)}</span>
+          <strong class="locked__title">${esc(name)}</strong>
+          <span class="locked__desc">${desc}</span>
+          <span class="locked__blur" aria-hidden="true"><i></i><i></i></span>
+        </button>`,
+    )
+    .join('')
+}
+
+const starsOf = (score: number) => Math.max(1, Math.min(5, Math.round(score / 20)))
+
+function monthStrip(months: NonNullable<ReadingView['months']>): string {
+  if (months.length < 2) return ''
+  const cards = [...months]
+    .sort((a, b) => a.month - b.month)
+    .map((month) => {
+      const n = starsOf(month.score)
+      const stars = Array.from({ length: 5 }, (_, i) => `<span class="${i < n ? 'on' : ''}">${icon.star}</span>`).join('')
+      return `
+        <li class="month">
+          <span class="month__no">${month.month}월</span>
+          <span class="month__stars" role="img" aria-label="별 ${n}개">${stars}</span>
+          <strong class="month__key">${esc(month.keyword)}</strong>
+          <span class="month__body">${esc(month.body)}</span>
+        </li>`
+    })
+    .join('')
+  return `
+    <section class="months" aria-labelledby="months-title">
+      <h2 class="section-title" id="months-title">2027 열두 달</h2>
+      <ul class="months__strip" tabindex="0" aria-label="열두 달 카드, 옆으로 넘겨 보세요">${cards}</ul>
+    </section>`
+}
+
+function luckyTiles(lucky: ReadingView['lucky']): string {
+  const tiles: Array<[string, string, string, string]> = [
+    ['색', lucky.color, icon.drop, 'natal'],
+    ['방향', lucky.direction, icon.compass, 'compat'],
+    ['숫자', String(lucky.number), icon.star, 'newyear'],
+    ['물건', lucky.item, icon.lamp, 'love'],
+  ]
+  return `
+    <section aria-labelledby="lucky-title">
+      <h2 class="section-title" id="lucky-title">행운 타일</h2>
+      <ul class="lucky">
+        ${tiles.map(([label, value, ico, tone]) => `<li class="lucky__tile tone-${tone}"><span class="lucky__icon">${ico}</span><span class="lucky__label">${label}</span><b class="lucky__value">${esc(value)}</b></li>`).join('')}
+      </ul>
+    </section>`
+}
+
+function shareBlock(full: boolean): string {
+  return full
+    ? `
+      <section class="sharecard" aria-labelledby="share-title">
+        <h2 class="section-title" id="share-title">공유 카드</h2>
+        <canvas class="sharecard__canvas" width="1080" height="1350" role="img" aria-label="이름과 한 줄 요약이 담긴 공유 카드"></canvas>
+        <div class="sharecard__actions">
+          <button class="btn btn--sand" type="button" data-testid="share" data-save-card>${icon.share}이미지 저장</button>
+          <button class="btn btn--ghost" type="button" data-share-link>링크 보내기</button>
+        </div>
+      </section>`
+    : `<div class="share-row"><button class="btn btn--ghost" type="button" data-testid="share" data-share-link>${icon.share}친구한테도 별 이어 주기</button></div>`
+}
+
+function otherThemes(current: ThemeId): string {
+  const cards = THEMES.filter((theme) => theme.id !== current)
+    .slice(0, 2)
+    .map((theme) => themeCard(theme))
+    .join('')
+  return `
+    <section aria-labelledby="others-title">
+      <h2 class="section-title" id="others-title">다른 별도 볼까요?</h2>
+      <div class="theme-grid">${cards}</div>
+    </section>`
+}
+
+/* ── 결과 화면 ─────────────────────────────────────── */
+
+/** 결과를 그리고, 종합 톤이 밝은지(점수 평균 70 이상) 돌려준다. */
+export function renderResult(target: HTMLElement, payload: ReadingResponse, themeId: ThemeId): boolean {
+  const theme = themeById(themeId)
+  const { reading } = payload
+  const preview = payload.preview
+  const scores = reading.scores.map((score) => score.score)
+  const bright = scores.length === 0 || scores.reduce((sum, n) => sum + n, 0) / scores.length >= 70
+  const sample = payload.sample
+    ? '<p class="notice">예시 풀이예요. 모델 키가 없어 고정된 문장으로 보여 드려요.</p>'
+    : ''
+  target.innerHTML = `
+    <div class="result__top">
+      <button class="text-btn" type="button" data-back>${icon.back}다시 입력</button>
+      <span class="result__tag">${esc(payload.title)} · ${preview ? '미리보기' : '전체 풀이'}</span>
+    </div>
+    ${sample}
+    ${introBubble(reading.intro, bright)}
+    ${summaryHero(reading.summary)}
+    ${scoreCard(reading.scores)}
+    ${pillarsCard(payload.charts)}
+    ${sectionCards(reading.sections)}
+    ${preview ? lockedCards(theme, payload.title) : monthStrip(reading.months ?? []) + luckyTiles(reading.lucky)}
+    ${outroBubble(reading.outro)}
+    <p class="factline">${esc(reading.factLine)}</p>
+    ${shareBlock(!preview)}
+    ${otherThemes(themeId)}
+    ${preview ? `<div class="sticky-cta"><button class="btn btn--cta" type="button" data-testid="cta-unlock" data-open-sheet="pay">${icon.date}대추야자 1알(990원)로 전체 보기</button></div>` : ''}
+  `
+  document.querySelector('.page')?.classList.toggle('has-sticky', preview)
+
+  target.querySelectorAll<HTMLElement>('[data-open-sheet]').forEach((el) => {
+    el.addEventListener('click', () => openPaySheet('pay', el))
+  })
+  target.querySelector('[data-back]')?.addEventListener('click', () => history.back())
+  target.querySelectorAll('[data-share-link]').forEach((el) => el.addEventListener('click', () => void shareLink()))
+
+  const canvas = target.querySelector<HTMLCanvasElement>('.sharecard__canvas')
+  if (canvas) {
+    const name = payload.charts.map((chart) => honorific(chart.nickname)).join(' · ')
+    void drawShareCard(canvas, { name, title: payload.title, summary: tidy(reading.summary) })
+    target.querySelector('[data-save-card]')?.addEventListener('click', () => saveCanvas(canvas, `byeolsamak-${themeId}.png`))
+  }
+
+  // 게이지 0 → 값. 모션을 끈 기기에서는 전환 없이 바로 찬다.
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      target.querySelectorAll<SVGCircleElement>('.gauge__value').forEach((el) => {
+        el.style.strokeDashoffset = el.dataset.offset ?? '0'
+      })
+    }),
+  )
+  return bright
+}

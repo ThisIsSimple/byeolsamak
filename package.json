@@ -1,0 +1,35 @@
+{
+  "name": "byeolsamak",
+  "version": "0.1.0",
+  "private": true,
+  "description": "별사막 오아시스 타로 — 990원 사주 풀이 (Reading API + 웹, npm workspaces)",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev:api & npm run dev:web & wait",
+    "dev:api": "npm run dev -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
+    "start": "npm start -w apps/api",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "eval": "npm run eval -w apps/api --",
+    "deploy:api:dry": "npm run deploy:dry -w apps/api",
+    "deploy:web:dry": "npm run deploy:dry -w apps/web"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "playwright": "^1.65.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.4",
+    "wrangler": "^4.169.1"
+  }
+}

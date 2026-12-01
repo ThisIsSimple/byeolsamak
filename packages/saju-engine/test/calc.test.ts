@@ -1,0 +1,239 @@
+import { describe, expect, it } from 'vitest'
+import { ChartError, SUPPORTED_RANGE, allowedHanja, calculateChart, elementTotal } from '../src/index.js'
+import { loadGolden, loadPersonas, toRequest } from '../../../fixtures/load.js'
+
+const personas = loadPersonas()
+const golden = loadGolden()
+
+describe('calculateChart', () => {
+  it('matches the manseryeok true-solar-time golden subset', () => {
+    for (const persona of personas) {
+      const expected = golden.tst[persona.id]
+      const chart = calculateChart(toRequest(persona))
+      expect(pillarMap(chart), persona.id).toEqual(expected.pillars)
+      expect(chart.daeun.forward, persona.id).toBe(expected.daeun.direction === 'forward')
+      expect(chart.daeun.startAge, persona.id).toBe(expected.daeun.startAge)
+      expect(chart.solarDate, persona.id).toBe(expected.solarDate)
+      expect(chart.fortune2027.pillarHanja, persona.id).toBe('丁未')
+      const total = elementTotal(chart)
+      expect(total, persona.id).toBe(chart.timeKnown ? 8 : 6)
+    }
+  })
+
+  it('keeps historical Korean clock when true solar time is off, and applies 야자시', () => {
+    const byId = new Map(personas.map((persona) => [persona.id, persona]))
+    for (const variant of golden.variants) {
+      const chart = calculateChart(toRequest(byId.get(variant.id)!), {
+        trueSolarTime: variant.trueSolarTime,
+        dayBoundary: variant.dayBoundary,
+      })
+      expect(pillarMap(chart), `${variant.id} ${variant.dayBoundary}`).toEqual(variant.expect.pillars)
+    }
+  })
+
+  it('drops the hour pillar when the time is unknown and still anchors year and month', () => {
+    const persona = personas.find((item) => item.id === 'U01')!
+    const chart = calculateChart(toRequest(persona))
+    expect(chart.timeKnown).toBe(false)
+    expect(chart.pillars.hour).toBeNull()
+    expect(chart.assumptions.some((line) => line.includes('12:00'))).toBe(true)
+    expect(chart.elements.목 + chart.elements.화 + chart.elements.토 + chart.elements.금 + chart.elements.수).toBe(6)
+  })
+
+  it('describes 2027 as 丁未 and splits calendar months on 절기', () => {
+    const chart = calculateChart(toRequest(personas[0]))
+    expect(chart.fortune2027.months).toHaveLength(12)
+    expect(chart.fortune2027.months[0].term).toBe('입춘')
+    expect(chart.fortune2027.months[0].pillarHanja).toBe('壬寅')
+    expect(chart.fortune2027.beforeLichun.yearHanja).toBe('丙午')
+    expect(chart.fortune2027.beforeLichun.pillarHanja).toBe('辛丑')
+    expect(chart.fortune2027.calendarMonths).toHaveLength(12)
+    for (const month of chart.fortune2027.calendarMonths) {
+      expect(month.segments.length, `month ${month.month}`).toBeGreaterThan(0)
+    }
+    const januaryYears = new Set(chart.fortune2027.calendarMonths[0].segments.map((segment) => segment.yearHanja))
+    expect(januaryYears.has('丙午')).toBe(true)
+  })
+
+  it('rejects a solar leap flag and an impossible date', () => {
+    const base = toRequest(personas[0])
+    expect(() => calculateChart({ ...base, isLeapMonth: true })).toThrow(ChartError)
+    expect(() => calculateChart({ ...base, date: '1995-02-31' })).toThrow(ChartError)
+  })
+
+  it('moves year and month pillars at the minute of 절입', () => {
+    const base = { ...toRequest(personas[0]), gender: 'male' as const }
+    const ym = (date: string, time: string) => {
+      const chart = calculateChart({ ...base, date, time })
+      return `${chart.pillars.year.hanja} ${chart.pillars.month.hanja}`
+    }
+    // 2024 입춘 17:27 KST (KASI 2024-02-04 17:27).
+    expect(ym('2024-02-04', '17:26')).toBe('癸卯 乙丑')
+    expect(ym('2024-02-04', '17:27')).toBe('甲辰 丙寅')
+    // 2026 경칩 22:59, 2021 소한 12:23: 월주만 바뀐다.
+    expect(ym('2026-03-05', '22:58')).toBe('丙午 庚寅')
+    expect(ym('2026-03-05', '22:59')).toBe('丙午 辛卯')
+    expect(ym('2021-01-05', '12:22')).toBe('庚子 戊子')
+    expect(ym('2021-01-05', '12:23')).toBe('庚子 己丑')
+    // 1988 망종은 서머타임 벽시계로 21:15(UTC+10), 1957 입춘은 UTC+8:30 벽시계로 10:25다.
+    expect(ym('1988-06-05', '21:14')).toBe('戊辰 丁巳')
+    expect(ym('1988-06-05', '21:15')).toBe('戊辰 戊午')
+    expect(ym('1957-02-04', '10:24')).toBe('丙申 辛丑')
+    expect(ym('1957-02-04', '10:25')).toBe('丁酉 壬寅')
+  })
+
+  it('flags year, month and daeun as uncertain when the time is unknown on a 절입 day', () => {
+    const base = { ...toRequest(personas[0]), gender: 'male' as const, time: null }
+    const lichun = calculateChart({ ...base, date: '2024-02-04' })
+    expect(lichun.uncertain).toEqual(['year', 'month', 'daeun'])
+    expect(lichun.boundary).toMatchObject({
+      reason: 'unknown-time',
+      term: '입춘',
+      at: '2024-02-04 17:27',
+      used: 'before',
+      before: { year: { hanja: '癸卯' }, month: { hanja: '乙丑' } },
+      after: { year: { hanja: '甲辰' }, month: { hanja: '丙寅' } },
+    })
+    expect(lichun.pillars.year.hanja).toBe('癸卯')
+    expect(lichun.assumptions.at(-1)).toContain('입춘 후라면 연주 甲辰(갑진)·월주 丙寅(병인)')
+    expect(allowedHanja([lichun]).has('甲辰')).toBe(true)
+
+    // 절입이 정오 전이면 12:00 가정은 절입 후 값을 쓴다.
+    const morning = calculateChart({ ...base, date: '1957-02-04' })
+    expect(morning.boundary).toMatchObject({ term: '입춘', at: '1957-02-04 10:25', used: 'after' })
+    expect(morning.pillars.year.hanja).toBe('丁酉')
+
+    // 입춘이 아닌 절은 월주와 대운만 갈린다.
+    const gyeongchip = calculateChart({ ...base, date: '2026-03-05' })
+    expect(gyeongchip.uncertain).toEqual(['month', 'daeun'])
+    expect(gyeongchip.boundary?.before.month.hanja).toBe('庚寅')
+    expect(gyeongchip.boundary?.after.month.hanja).toBe('辛卯')
+
+    // 절입일이 아니면 깃발이 없다. 중기(우수, 춘분…)는 월주를 바꾸지 않는다.
+    for (const date of ['2024-02-03', '2024-02-05', '2024-02-19', '1995-03-15']) {
+      const chart = calculateChart({ ...base, date })
+      expect(chart.uncertain, date).toEqual([])
+      expect(chart.boundary, date).toBeNull()
+    }
+  })
+
+  it('flags a known birth time within two minutes of a 절입, and not beyond', () => {
+    const base = { ...toRequest(personas[0]), gender: 'male' as const, date: '2024-02-04' }
+    expect(calculateChart({ ...base, time: '17:24' }).uncertain).toEqual([])
+    const before = calculateChart({ ...base, time: '17:26' })
+    expect(before.uncertain).toEqual(['year', 'month', 'daeun'])
+    expect(before.boundary).toMatchObject({ reason: 'near-term', used: 'before' })
+    const after = calculateChart({ ...base, time: '17:28' })
+    expect(after.boundary).toMatchObject({ reason: 'near-term', used: 'after' })
+    expect(calculateChart({ ...base, time: '17:29' }).uncertain).toEqual([])
+    // saju-verify의 절입 경계 페르소나(절입 ±3분 이상)는 걸리지 않는다.
+    for (const persona of personas) expect(calculateChart(toRequest(persona)).uncertain, persona.id).toEqual([])
+  })
+
+  it('runs daeun forward for yang-year men and yin-year women, backward otherwise', () => {
+    const base = toRequest(personas[0])
+    const forward = (date: string, gender: 'male' | 'female') => calculateChart({ ...base, date, gender, time: '12:00' }).daeun
+    // 1984 甲子년(양), 1985 乙丑년(음).
+    expect(forward('1984-06-15', 'male')).toMatchObject({ forward: true, label: '순행', startAge: 7 })
+    expect(forward('1984-06-15', 'female')).toMatchObject({ forward: false, label: '역행', startAge: 3 })
+    expect(forward('1985-06-15', 'male')).toMatchObject({ forward: false, startAge: 3 })
+    expect(forward('1985-06-15', 'female')).toMatchObject({ forward: true, startAge: 7 })
+    // 순행은 월주 다음 간지부터, 역행은 이전 간지부터 열 개.
+    const male = forward('1984-06-15', 'male')
+    expect(male.pillars.map((item) => item.hanja).slice(0, 3)).toEqual(['辛未', '壬申', '癸酉'])
+    expect(male.pillars.map((item) => item.age)).toEqual([7, 17, 27, 37, 47, 57, 67, 77, 87, 97])
+    expect(forward('1984-06-15', 'female').pillars.map((item) => item.hanja).slice(0, 3)).toEqual(['己巳', '戊辰', '丁卯'])
+    // 입춘 전 출생은 전해 연간으로 방향을 정한다: 1984-01-20은 癸亥년(음).
+    expect(forward('1984-01-20', 'male').forward).toBe(false)
+    // 대운수 = 절입까지 일수 ÷ 3 반올림: 1984-06-15 12:00 → 다음 절 소서(07-07)까지 21.9일 → 7.
+    expect(male).toMatchObject({ startYears: 7, startMonths: 3 })
+  })
+
+  it('picks the 2027 daeun by full years since birth, not by Korean age', () => {
+    const base = toRequest(personas[0])
+    const daeun = (date: string, gender: 'male' | 'female') => calculateChart({ ...base, date, gender, time: '12:00' }).daeun
+    // 1985-06-15 남: 역행, 대운수 3(3년 1개월). 대운은 3, 13, 23, 33, 43세(만)에 든다.
+    // 43세 대운은 1985 + 43 = 2028년에 시작한다. 2027년은 아직 33세 대운 戊寅이다.
+    // 세는나이(43)로 고르던 때는 한 해 이른 丁丑이 나왔다.
+    const man = daeun('1985-06-15', 'male')
+    expect(man.activeIn2027).toMatchObject({
+      koreanAge: 43,
+      age: 42,
+      ageBasis: 'full-years-since-birth',
+      pillar: { age: 33, hanja: '戊寅' },
+      changesIn2027: false,
+      previous: null,
+    })
+    // 1984-06-15 여: 대운수 3. 43세 대운이 1984 + 43 = 2027년 생일 무렵에 든다.
+    const woman = daeun('1984-06-15', 'female')
+    expect(woman.activeIn2027).toMatchObject({
+      age: 43,
+      pillar: { age: 43, hanja: '乙丑' },
+      changesIn2027: true,
+      previous: { age: 33, hanja: '丙寅' },
+    })
+    // 첫 대운 전: 2026년생은 2027년에 만 1세, 대운수 9.
+    expect(daeun('2026-03-10', 'male').activeIn2027).toMatchObject({ age: 1, pillar: null, changesIn2027: false })
+    // 2027년생은 만 0세다. 대운수가 1이어도 2027년에는 대운 전이다.
+    expect(daeun('2027-06-10', 'male').activeIn2027).toMatchObject({ koreanAge: 1, age: 0, pillar: null })
+    // 열 번째 대운이 끝난 뒤에는 null이다.
+    const old = daeun('1912-03-10', 'male')
+    expect(old.activeIn2027.age).toBe(115)
+    expect(old.activeIn2027.pillar).toBeNull()
+  })
+
+  it('gives the ten gods of the 2027 year and month pillars from the day stem', () => {
+    // G01 일간 乙(음목). 丁(음화)은 식신, 未(己 음토)는 편재. 丙(양화)은 상관, 午(丁)는 식신.
+    const chart = calculateChart(toRequest(personas[0]))
+    expect(chart.pillars.day.stem.hanja).toBe('乙')
+    expect(chart.tenGods2027.seun).toEqual({ stem: '식신', branch: '편재' })
+    expect(chart.tenGods2027.beforeLichun).toEqual({ stem: '상관', branch: '식신' })
+    expect(chart.tenGods2027.months).toHaveLength(12)
+    // 壬寅: 壬(양수)은 정인, 寅(甲 양목)은 겁재. 癸卯: 癸는 편인, 卯(乙)는 비견.
+    expect(chart.tenGods2027.months[0]).toEqual({ term: '입춘', hanja: '壬寅', stem: '정인', branch: '겁재' })
+    expect(chart.tenGods2027.months[1]).toEqual({ term: '경칩', hanja: '癸卯', stem: '편인', branch: '비견' })
+    expect(chart.tenGods2027.months.map((month) => month.hanja)).toEqual(chart.fortune2027.months.map((month) => month.pillarHanja))
+    expect(chart.daeun.pillars[0]).toMatchObject({ hanja: '庚辰', tenGodStem: '정관', tenGodBranch: '정재' })
+  })
+
+  it('keeps person-specific notes in caveats, a subset of assumptions', () => {
+    const base = toRequest(personas[0])
+    expect(calculateChart(base).caveats).toEqual([])
+    const unknown = calculateChart({ ...base, time: null, birthplace: { name: '없는동네' } })
+    expect(unknown.caveats).toHaveLength(2)
+    expect(unknown.assumptions.slice(-2)).toEqual(unknown.caveats)
+    expect(unknown.assumptions).toHaveLength(6)
+  })
+
+  it('rejects birthdays outside 1908-04-01 … 2027-12-31, by the solar date', () => {
+    const base = toRequest(personas[0])
+    expect(SUPPORTED_RANGE).toEqual({ from: '1908-04-01', to: '2027-12-31' })
+    for (const date of ['1800-01-01', '1899-12-31', '1908-03-31', '2028-01-01', '2100-01-01', '2300-12-31', '2301-01-01', '0000-01-01']) {
+      expect(() => calculateChart({ ...base, date }), date).toThrow(ChartError)
+    }
+    for (const date of ['1908-04-01', '1912-01-01', '2027-12-31']) {
+      expect(() => calculateChart({ ...base, date }), date).not.toThrow()
+    }
+    // 음력 2027-12-01은 양력 2027-12-28이라 범위 안, 음력 2027-12-10은 양력 2028-01-06이라 범위 밖이다.
+    expect(calculateChart({ ...base, calendar: 'lunar', date: '2027-12-01' }).solarDate).toBe('2027-12-28')
+    expect(() => calculateChart({ ...base, calendar: 'lunar', date: '2027-12-10' })).toThrow(/2028-01-06/)
+    // 음력 1908-02-29는 양력 1908-03-31이다.
+    expect(() => calculateChart({ ...base, calendar: 'lunar', date: '1908-02-29' })).toThrow(ChartError)
+  })
+
+  it('falls back to Seoul when the place has no longitude', () => {
+    const base = toRequest(personas[0])
+    const chart = calculateChart({ ...base, birthplace: { name: '없는동네' } })
+    expect(chart.input.birthplace.longitude).toBe(126.978)
+    expect(chart.input.birthplace.source).toBe('default-seoul')
+  })
+})
+
+function pillarMap(chart: ReturnType<typeof calculateChart>) {
+  return {
+    year: chart.pillars.year.hanja,
+    month: chart.pillars.month.hanja,
+    day: chart.pillars.day.hanja,
+    hour: chart.pillars.hour?.hanja ?? null,
+  }
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>별사막 · 여울이가 읽어 주는 990원 사주</title>
+    <meta name="description" content="생일만 알려 주면 여울이가 모래 위에 별을 이어 사주를 읽어 줘요. 미리보기는 무료, 전체는 대추야자 1알 990원." />
+    <meta name="theme-color" content="#070916" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="별사막" />
+    <meta property="og:title" content="별사막 · 여울이가 읽어 주는 990원 사주" />
+    <meta property="og:description" content="생일만 알려 주면 여울이가 모래 위에 별을 이어 사주를 읽어 줘요. 미리보기는 무료, 전체는 대추야자 1알 990원." />
+    <meta property="og:url" content="https://saju.yeodam.ai/" />
+    <meta property="og:image" content="https://saju.yeodam.ai/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="preload" as="image" href="/yeoul/hero@1x.webp" imagesrcset="/yeoul/hero@1x.webp 214w, /yeoul/hero@2x.webp 428w, /yeoul/hero@3x.webp 641w" imagesizes="156px" fetchpriority="high" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Jua&display=swap" />
+  </head>
+  <body>
+    <div class="page" data-page="landing">
+      <div class="sky" aria-hidden="true"></div>
+      <header class="site-header"></header>
+      <main class="col">
+        <div data-stage="form">
+          <section class="hero" aria-labelledby="hero-line">
+            <div class="hero__fox" id="hero-fox"></div>
+            <div class="hero__copy">
+              <h1 class="hero__title" id="hero-line">생일만 알려 주면<br />별을 이어 볼게요</h1>
+              <p class="hero__price" id="hero-price"></p>
+            </div>
+          </section>
+          <form id="birth" class="card form-card" data-testid="birth-form" novalidate aria-label="생일 입력"></form>
+          <div id="below"></div>
+        </div>
+        <section id="loading" data-stage="loading" hidden></section>
+        <section id="result" class="result" data-testid="result" data-stage="result" hidden></section>
+      </main>
+      <footer class="site-footer"></footer>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

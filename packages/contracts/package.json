@@ -1,0 +1,16 @@
+{
+  "name": "@byeolsamak/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "별사막 Reading API의 요청·응답 계약. zod 스키마와 TS 타입. api와 web이 같이 쓴다.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.25.76"
+  }
+}

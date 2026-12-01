@@ -1,0 +1,39 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // Reading API. 정적 자산 없음. 화면은 apps/web 의 Worker(byeolsamak)가 서빙한다.
+  // 결제·원장 로직은 이 Worker에 넣지 않는다.
+  "name": "byeolsamak-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-30",
+  "upload_source_maps": true,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  },
+  // Custom domain. yeodam.ai nameservers must be on Cloudflare.
+  // https://developers.cloudflare.com/workers/configuration/routing/custom-domains/
+  "routes": [{ "pattern": "api.saju.yeodam.ai", "custom_domain": true }],
+  "vars": {
+    "APP_BASE_URL": "https://saju.yeodam.ai",
+    // 브라우저에서 이 API를 부를 수 있는 출처. 쉼표로 나눈다. `*`는 쓰지 않는다.
+    "CORS_ALLOW_ORIGINS": "https://saju.yeodam.ai,http://localhost:5173,http://127.0.0.1:5173",
+    "GEMINI_MODEL": "gemini-3.8-flash",
+    // low | medium | high | off. 이 모델은 기본이 생각 켬이고 생각 토큰은 출력 단가다.
+    "GEMINI_THINKING_LEVEL": "low",
+    // 풀이 한 건의 전체 시한(ms). 넘으면 504 upstream_timeout.
+    "READING_DEADLINE_MS": "45000",
+    "USD_KRW": "1400",
+    "GEMINI_INPUT_USD_PER_MTOK": "0.75",
+    "GEMINI_OUTPUT_USD_PER_MTOK": "3.75"
+  }
+  // GEMINI_API_KEY is a secret, not a var (apps/api 에서 실행):
+  //   npx wrangler secret put GEMINI_API_KEY
+  //
+  // 풀이 캐시: isolate 메모리 → KV(READING_CACHE) → KV가 없으면 Workers Cache API(caches.default).
+  // KV 네임스페이스는 아직 만들지 않았다. 배포 전에 만들 것 (apps/api 에서 실행):
+  //   npx wrangler kv namespace create READING_CACHE
+  // 그리고 출력된 id를 아래처럼 넣는다. 넣지 않아도 Cache API로 동작하지만 데이터센터마다 따로 찬다.
+  //   "kv_namespaces": [{ "binding": "READING_CACHE", "id": "<namespace id>" }]
+  // 캐시 값은 닉네임·생년월일이 없는 풀이 JSON이고, TTL은 CACHE_TTL_SECONDS(기본 7일)다.
+}
