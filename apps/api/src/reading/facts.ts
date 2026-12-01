@@ -113,6 +113,8 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
     )
   }
 
+  lines.push(luckyLine(chart))
+
   // 차트의 caveats 문장에는 생일 날짜가 들어 있다. 프롬프트에는 날짜 없이 같은 뜻만 적는다.
   if (chart.clock.dayShift !== 0 && chart.timeKnown) {
     lines.push(
@@ -138,6 +140,30 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
 
 export function wantsMonths(options: FactsOptions): boolean {
   return !options.preview && options.theme !== 'compatibility' && THEMES[options.theme].months
+}
+
+const LUCKY_BY_ELEMENT = {
+  목: '초록 계열, 동쪽, 숫자 3 또는 8',
+  화: '붉은 계열, 남쪽, 숫자 2 또는 7',
+  토: '노랑·모래색 계열, 중앙, 숫자 5 또는 10',
+  금: '흰색 계열, 서쪽, 숫자 4 또는 9',
+  수: '검정·남색 계열, 북쪽, 숫자 1 또는 6',
+} as const
+
+/**
+ * 행운 칸의 기준. 표면 오행에서 가장 적은 오행(같으면 목·화·토·금·수 순서로 앞의 것)을 보태는 쪽이다.
+ * 사주 계산이 아니라 개수의 최솟값이고, 같은 사람이 주제마다 다른 색을 받지 않게 서버가 정한다.
+ */
+export function weakestElement(chart: Chart): '목' | '화' | '토' | '금' | '수' {
+  const order = ['목', '화', '토', '금', '수'] as const
+  let weakest: (typeof order)[number] = order[0]
+  for (const element of order) if (chart.elements[element] < chart.elements[weakest]) weakest = element
+  return weakest
+}
+
+function luckyLine(chart: Chart): string {
+  const weakest = weakestElement(chart)
+  return `행운 기준: 표면 오행에서 가장 적은 ${weakest}(${chart.elements[weakest]}개)을 보탠다. ${LUCKY_BY_ELEMENT[weakest]}.`
 }
 
 function brief(pillar: PillarJson): string {

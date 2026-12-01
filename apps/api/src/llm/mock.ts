@@ -1,13 +1,10 @@
 import type { Chart } from '@byeolsamak/saju-engine'
 import { readingIsMinor } from '../reading/age.js'
+import { weakestElement } from '../reading/facts.js'
 import type { PromptContext } from '../reading/prompts.js'
 import type { Reading } from '../reading/schema.js'
 import { THEMES } from '../reading/themes.js'
 import type { LlmProvider, LlmRequest, LlmResponse } from './types.js'
-
-const STEM_INDEX: Record<string, number> = {
-  갑: 0, 을: 1, 병: 2, 정: 3, 무: 4, 기: 5, 경: 6, 신: 7, 임: 8, 계: 9,
-}
 
 const LUCKY: Record<string, { color: string; direction: string; item: string }> = {
   목: { color: '초록', direction: '동쪽', item: '새싹' },
@@ -16,6 +13,8 @@ const LUCKY: Record<string, { color: string; direction: string; item: string }> 
   금: { color: '흰색', direction: '서쪽', item: '작은 고리' },
   수: { color: '남색', direction: '북쪽', item: '밤하늘' },
 }
+
+const LUCKY_NUMBER = { 목: 3, 화: 7, 토: 5, 금: 9, 수: 1 } as const
 
 const MONTH_KEYWORDS = [
   '숨 고르기', '바람', '불씨', '모래', '별', '등불',
@@ -57,7 +56,7 @@ type Envelope = PromptContext
 export function renderMockReading(input: Envelope): Reading {
   const primary = input.charts[0]
   const minor = readingIsMinor(input.charts)
-  const lucky = LUCKY[primary.pillars.day.stem.element] ?? LUCKY.토
+  const lucky = LUCKY[weakestElement(primary)]
   const names = input.charts.map((chart) => chart.nickname).join(', ')
   const title = displayTitle(input.theme, minor)
   const intro = input.preview ? `${names}, 대추야자 없이 모래만 살짝 훑어 볼게요.` : paidIntro(names, `${primary.pillars.day.ko}${primary.pillars.month.ko}`)
@@ -96,7 +95,7 @@ export function renderMockReading(input: Envelope): Reading {
     scores: scoresFor(input, minor),
     lucky: {
       ...lucky,
-      number: (STEM_INDEX[primary.pillars.day.stem.ko] ?? 0) + 1,
+      number: LUCKY_NUMBER[weakestElement(primary)],
     },
     months: needsMonths ? monthsFor(primary) : undefined,
     outro,

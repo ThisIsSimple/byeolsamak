@@ -10,6 +10,7 @@ import { toGeminiSchema } from './gemini-schema.js'
 import { normalizeReading } from './normalize.js'
 import { buildMessages, promptContext } from './prompts.js'
 import { formatZodError, readingSchema, type Reading } from './schema.js'
+import { checkTone } from './tone.js'
 import { outputTokenLimit, type ThemeId } from './themes.js'
 
 export class ReadingError extends Error {
@@ -211,7 +212,7 @@ function validate(
   }
   const shaped = schema.safeParse(normalizeReading(parsed.value))
   if (!shaped.success) return { ok: false, reason: formatZodError(shaped.error) }
-  for (const check of [checkMinorReading, checkClaims, checkUncertain]) {
+  for (const check of [checkMinorReading, checkClaims, checkUncertain, checkTone]) {
     const result = check(shaped.data, charts)
     if (!result.ok) return result
   }
