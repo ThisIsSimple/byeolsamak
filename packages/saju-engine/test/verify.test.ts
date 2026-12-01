@@ -37,10 +37,7 @@ const file = JSON.parse(
  * 여기 없는 불일치는 테스트 실패다.
  */
 const KNOWN_DIFFERENCES: Record<string, { got: string; reason: string }> = {
-  // 1961-08-10 00:00에 시계가 00:30으로 건너뛰어 00:20은 없는 시각이다.
-  // manseryeok은 전환 후(UTC+9)로 읽어 전날 23:4x가 되고, 기준값은 전환 전(UTC+8:30)으로 읽는다.
-  'S04.day': { got: '甲戌', reason: '건너뛴 벽시계 시각을 전환 후 오프셋으로 읽음' },
-  'S04.hour': { got: '甲子', reason: '일주 차이에서 파생' },
+  // 비어 있다. S04(1961-08-10 00:20, 건너뛴 벽시계 시각)는 엔진이 전환 전 오프셋으로 읽게 고쳐서 기준값과 같다.
 }
 
 function actual(chart: Chart): Record<string, string | number | null> {

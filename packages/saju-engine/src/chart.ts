@@ -9,6 +9,7 @@ import {
   HEAVENLY_STEMS,
   HEAVENLY_STEMS_HANJA,
   calculateFourPillars,
+  equationOfTimeMinutes,
   getSolarTerm,
   getTenGod,
   lunarToSolar,
@@ -22,6 +23,7 @@ import {
 } from 'manseryeok'
 import { ENGINE, FORTUNE_YEAR } from './version.js'
 import { resolveLongitude, type LongitudeSource } from './places.js'
+import { fieldsOf, formatWall, instantOfWallClock, resolveWallClock } from './clock.js'
 
 const ELEMENTS = ['목', '화', '토', '금', '수'] as const
 
@@ -124,6 +126,19 @@ export interface Chart {
   assumptions: string[]
   solarDate: string
   lunarDate: string
+  /** 입력 벽시계를 어떤 순간과 어떤 지방시로 읽었는지. 연·월주는 instant, 일·시주는 solarTime으로 정한다. */
+  clock: {
+    /** 계산에 쓴 양력 벽시계. 시간을 모르면 12:00, 건너뛴 시각이면 옮긴 뒤의 값. */
+    wall: string
+    utcOffsetMinutes: number
+    instantIso: string
+    /** 일주와 시주를 정한 시각. 진태양시면 출생지 진태양시, 끄면 동경 135도 평균시. */
+    solarTime: string
+    /** solarTime의 날짜 − 양력 생일. 진태양시·서머타임 보정으로 자정을 넘으면 -1 또는 1. */
+    dayShift: -1 | 0 | 1
+    /** 표준시·서머타임 전환으로 없는 벽시계 시각이 들어와 옮겼다. */
+    skippedWallClock: boolean
+  }
   pillars: {
     year: PillarJson
     month: PillarJson
@@ -176,12 +191,29 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
   const trueSolarTime = options.trueSolarTime !== false
   const dayBoundary = options.dayBoundary ?? 'midnight'
 
+  let solar: { year: number; month: number; day: number }
+  let lunar: { year: number; month: number; day: number; isLeapMonth: boolean }
+  try {
+    solar =
+      request.calendar === 'lunar'
+        ? lunarToSolar(date.year, date.month, date.day, request.isLeapMonth === true)
+        : { year: date.year, month: date.month, day: date.day }
+    lunar = solarToLunar(solar.year, solar.month, solar.day)
+  } catch (error) {
+    throw new ChartError(error instanceof Error ? error.message : '날짜를 읽지 못했습니다.')
+  }
+
+  // 표준시·서머타임 전환으로 건너뛴 벽시계 시각은 전환 전 오프셋으로 적힌 것으로 보고 같은 순간의 실제 시각으로 옮긴다.
+  const entered = { ...solar, hour: clock.hour, minute: clock.minute }
+  const resolved = resolveWallClock(entered)
+  const wall = resolved.wall
+
   const birth: BirthInfo = {
-    year: date.year,
-    month: date.month,
-    day: date.day,
-    hour: clock.hour,
-    minute: clock.minute,
+    year: wall.year,
+    month: wall.month,
+    day: wall.day,
+    hour: wall.hour,
+    minute: wall.minute,
     gender: request.gender,
     dayBoundary,
     trueSolarTime: {
@@ -190,10 +222,6 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
       applyEquationOfTime: trueSolarTime,
       applyHistoricalDst: true,
     },
-  }
-  if (request.calendar === 'lunar') {
-    birth.isLunar = true
-    birth.isLeapMonth = request.isLeapMonth === true
   }
 
   let raw
@@ -205,12 +233,16 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
   }
   if (!raw.luckPillars) throw new ChartError('대운을 계산하지 못했습니다.')
 
-  const solar = request.calendar === 'lunar'
-    ? lunarToSolar(date.year, date.month, date.day, request.isLeapMonth === true)
-    : { year: date.year, month: date.month, day: date.day }
   const solarDate = ymd(solar.year, solar.month, solar.day)
-  const lunar = solarToLunar(solar.year, solar.month, solar.day)
   const lunarDate = `${ymd(lunar.year, lunar.month, lunar.day)}${lunar.isLeapMonth ? ' 윤달' : ''}`
+
+  const instantMs = instantOfWallClock(wall)
+  const solarOffsetMinutes = trueSolarTime ? place.longitude * 4 + equationOfTimeMinutes(instantMs) : 540
+  const solarTime = fieldsOf(Math.floor((instantMs + solarOffsetMinutes * 60_000) / 60_000) * 60_000)
+  const dayShift = Math.round(
+    (Date.UTC(solarTime.year, solarTime.month - 1, solarTime.day) - Date.UTC(solar.year, solar.month - 1, solar.day)) /
+      86_400_000,
+  ) as -1 | 0 | 1
 
   const year = toPillar(raw.year, raw.yearString, raw.yearHanja, raw.yearElement, raw.yearYinYang, raw.tenGods.year)
   const month = toPillar(raw.month, raw.monthString, raw.monthHanja, raw.monthElement, raw.monthYinYang, raw.tenGods.month)
@@ -236,6 +268,16 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
   ]
   if (!timeKnown) {
     assumptions.push('태어난 시간을 몰라 12:00으로 연·월·일주를 잡고 시주는 비웠다.')
+  }
+  if (resolved.skipped) {
+    assumptions.push(
+      `입력한 ${formatWall(entered)}은 표준시·서머타임 전환으로 시계가 건너뛴 시각이다. 전환 전 시계로 적힌 것으로 보고 ${formatWall(wall)}로 읽었다.`,
+    )
+  }
+  if (timeKnown && dayShift !== 0) {
+    assumptions.push(
+      `${trueSolarTime ? '진태양시' : '표준시'} 보정으로 ${formatWall(entered)} 출생이 ${formatWall(solarTime)}가 되어, 일주는 ${dayShift < 0 ? '전날' : '다음 날'}(${ymd(solarTime.year, solarTime.month, solarTime.day)}) 기준이다.`,
+    )
   }
   if (place.source === 'default-seoul') {
     assumptions.push('출생지 경도가 없어 서울(126.978)로 잡았다.')
@@ -278,6 +320,14 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
     assumptions,
     solarDate,
     lunarDate,
+    clock: {
+      wall: formatWall(wall),
+      utcOffsetMinutes: (Date.UTC(wall.year, wall.month - 1, wall.day, wall.hour, wall.minute) - instantMs) / 60_000,
+      instantIso: new Date(instantMs).toISOString(),
+      solarTime: formatWall(solarTime),
+      dayShift,
+      skippedWallClock: resolved.skipped,
+    },
     pillars: { year, month, day, hour },
     elements,
     voidBranches: raw.voidBranches.map((branch) => ({ ko: branch, hanja: hanjaBranch(branch) })),
