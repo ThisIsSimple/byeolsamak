@@ -164,7 +164,7 @@ describe('a reading that fails the fact checks', () => {
       const response = await app.fetch(post(`${prefix}/readings/natal`, { person }))
       expect(response.status).toBe(502)
       const text = await response.text()
-      expect(JSON.parse(text)).toEqual({ error: { code: 'invalid_model_output', message: INVALID_MESSAGE } })
+      expect(JSON.parse(text)).toEqual({ error: { code: 'invalid_model_output', message: INVALID_MESSAGE }, requestId: response.headers.get('x-request-id') })
       // 검증 사유(모델에게 주는 지시문)와 틀린 간지는 손님에게 가지 않는다.
       expect(text).not.toContain('갑자')
       expect(text).not.toContain('계산 결과')
@@ -179,7 +179,7 @@ describe('a reading that fails the fact checks', () => {
         post('/v1/readings/compatibility', { personA: person, personB: other }),
       )
       expect(response.status).toBe(502)
-      expect(await response.json()).toEqual({ error: { code: 'invalid_model_output', message: INVALID_MESSAGE } })
+      expect(await response.json()).toMatchObject({ error: { code: 'invalid_model_output', message: INVALID_MESSAGE } })
     }
   })
 

@@ -59,7 +59,7 @@ export function startFlow(config: FlowConfig): void {
       stop = renderLoader(loading)
       const [payload] = await Promise.all([postReading(`/readings/${theme}`, body), wait(MIN_WAIT_MS)])
       stop()
-      const bright = renderResult(result, payload, theme)
+      const bright = renderResult(result, payload, theme, second ? [first.nickname, second.nickname] : [first.nickname])
       history.pushState({ stage: 'result' }, '')
       setStage('result')
       // 밝은 결과면 깡충, 평범하면 다독임. 연출이 끝나면 다음 할 일을 한 줄로 안내한다.

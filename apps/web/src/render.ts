@@ -69,9 +69,10 @@ function summaryHero(text: string): string {
 
 const ELEMENTS = ['목', '화', '토', '금', '수'] as const
 
-function pillarsCard(charts: ChartView[]): string {
+/** 이름은 응답이 아니라 손님이 방금 적은 값에서 온다. API는 받은 닉네임을 차트에 실어 돌려주지 않는다. */
+function pillarsCard(charts: ChartView[], names: string[]): string {
   const people = charts
-    .map((chart) => {
+    .map((chart, index) => {
       const cells: Array<[string, { hanja: string; ko: string } | null]> = [
         ['시주', chart.pillars.hour],
         ['일주', chart.pillars.day],
@@ -88,7 +89,7 @@ function pillarsCard(charts: ChartView[]): string {
       const elements = ELEMENTS.map((name) => `<li><span>${name}</span><b>${chart.elements[name] ?? 0}</b></li>`).join('')
       return `
         <div class="pillars">
-          <p class="pillars__name">${icon.star4}<span>${esc(honorific(chart.nickname))}의 별 ${chart.pillars.hour ? '여덟' : '여섯'} 개</span></p>
+          <p class="pillars__name">${icon.star4}<span>${esc(honorific(names[index] ?? '손님'))}의 별 ${chart.pillars.hour ? '여덟' : '여섯'} 개</span></p>
           <ul class="pillars__grid">${tiles}</ul>
           <ul class="elements" aria-label="오행 개수">${elements}</ul>
         </div>`
@@ -219,7 +220,8 @@ function otherThemes(current: ThemeId): string {
 /* ── 결과 화면 ─────────────────────────────────────── */
 
 /** 결과를 그리고, 종합 톤이 밝은지(점수 평균 70 이상) 돌려준다. */
-export function renderResult(target: HTMLElement, payload: ReadingResponse, themeId: ThemeId): boolean {
+/** names는 payload.charts와 같은 순서의 닉네임이다(입력 폼에서 읽은 값). */
+export function renderResult(target: HTMLElement, payload: ReadingResponse, themeId: ThemeId, names: string[]): boolean {
   const theme = themeById(themeId)
   const { reading } = payload
   const preview = payload.preview
@@ -237,7 +239,7 @@ export function renderResult(target: HTMLElement, payload: ReadingResponse, them
     ${introBubble(reading.intro, bright)}
     ${summaryHero(reading.summary)}
     ${scoreCard(reading.scores)}
-    ${pillarsCard(payload.charts)}
+    ${pillarsCard(payload.charts, names)}
     ${sectionCards(reading.sections)}
     ${preview ? lockedCards(theme, payload.title) : monthStrip(reading.months ?? []) + luckyTiles(reading.lucky)}
     ${outroBubble(reading.outro)}
@@ -256,7 +258,7 @@ export function renderResult(target: HTMLElement, payload: ReadingResponse, them
 
   const canvas = target.querySelector<HTMLCanvasElement>('.sharecard__canvas')
   if (canvas) {
-    const name = payload.charts.map((chart) => honorific(chart.nickname)).join(' · ')
+    const name = payload.charts.map((_, index) => honorific(names[index] ?? '손님')).join(' · ')
     void drawShareCard(canvas, { name, title: payload.title, summary: tidy(reading.summary) })
     target.querySelector('[data-save-card]')?.addEventListener('click', () => saveCanvas(canvas, `byeolsamak-${themeId}.png`))
   }

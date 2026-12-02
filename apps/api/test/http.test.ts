@@ -1,9 +1,10 @@
-import { healthResponseSchema, readingResponseSchema, themesResponseSchema } from '@byeolsamak/contracts'
+import { errorResponseSchema, healthResponseSchema, readingResponseSchema, themesResponseSchema } from '@byeolsamak/contracts'
 import { describe, expect, it } from 'vitest'
 import { createApp } from '../src/api/app.js'
 import { DEFAULT_CORS_ORIGINS, corsOriginsFromEnv } from '../src/api/cors.js'
 import { MemoryCache } from '../src/cache/memory.js'
 import { MockProvider } from '../src/llm/mock.js'
+import { LlmError, type LlmProvider } from '../src/llm/types.js'
 
 const WEB = 'https://saju.yeodam.ai'
 const OTHER = 'https://evil.example'
@@ -76,8 +77,11 @@ describe('input range', () => {
         body: JSON.stringify({ person: { ...person, ...patch }, preview: true }),
       })
       expect(response.status, JSON.stringify(patch)).toBe(400)
-      const json = (await response.json()) as { error: { code: string } }
+      const text = await response.text()
+      const json = errorResponseSchema.parse(JSON.parse(text))
       expect(json.error.code).toBe('invalid_chart')
+      // 무엇이 틀렸는지만 말한다. 받은 날짜나 바꿔 본 양력 날짜를 되풀이하지 않는다.
+      expect(text, text).not.toMatch(/\d{4}-\d{2}-\d{2}: |1800|2300|2028|2021년|2024년/)
     }
   })
 })
@@ -167,6 +171,8 @@ describe('CORS', () => {
     expect(preflight.headers.get('access-control-allow-origin')).toBe(WEB)
     expect(preflight.headers.get('access-control-allow-methods')).toContain('POST')
     expect(preflight.headers.get('access-control-allow-headers')).toContain('content-type')
+    // 브라우저의 화면 코드가 요청 ID 헤더를 읽을 수 있다.
+    expect(get.headers.get('access-control-expose-headers')).toContain('x-request-id')
 
     const post = await app.request('/v1/readings/natal', {
       method: 'POST',
@@ -231,5 +237,146 @@ describe('worker execution context', () => {
     expect(kept).toHaveLength(1)
     // Node: 실행 문맥이 없어도 그대로 답한다.
     expect((await makeApp().fetch(post())).status).toBe(200)
+  })
+})
+
+describe('personal data', () => {
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+  // 지어낸 입력이다. 응답에서 찾기 쉽게 흔하지 않은 값을 쓴다.
+  const guest = { nickname: '모래', gender: 'female', calendar: 'solar', date: '1995-03-15', time: '14:30', birthplace: { name: '강릉', longitude: 128.876 } }
+  const partner = { nickname: '도토리', gender: 'male', calendar: 'solar', date: '1990-05-15', time: '06:10', birthplace: { name: '목포', longitude: 126.392 } }
+  /** 받은 값과, 거기서 바로 나오는 날짜·시각. 응답, 로그, 캐시 어디에도 없어야 한다. */
+  const RECEIVED = ['1995-03-15', '1995', '14:30', '강릉', '128.876', '1990-05-15', '1990', '06:10', '목포', '126.392', 'female', '"male"']
+  const send = (app: ReturnType<typeof makeApp>, path: string, payload: unknown) =>
+    app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
+
+  it('answers with a request ID and the computed chart, and gives back none of the birth details it was given', async () => {
+    const app = makeApp()
+    const single = await send(app, '/v1/readings/natal', { person: guest })
+    const pair = await send(app, '/v1/readings/compatibility', { personA: guest, personB: partner })
+    for (const response of [single, pair]) {
+      expect(response.status).toBe(200)
+      const text = await response.text()
+      const json = JSON.parse(text) as Record<string, unknown> & { requestId: string; charts: Array<Record<string, unknown>>; reading: unknown }
+      // 응답에는 계약에 적힌 필드만 있다.
+      expect(Object.keys(json).sort()).toEqual(Object.keys(readingResponseSchema.shape).sort())
+      for (const chart of json.charts) expect(Object.keys(chart).sort()).toEqual(['caveats', 'elements', 'pillars', 'uncertain'])
+      expect(json.requestId).toMatch(UUID)
+      expect(response.headers.get('x-request-id')).toBe(json.requestId)
+      for (const value of RECEIVED) expect(text, value).not.toContain(value)
+      // 닉네임은 풀이 문장에서 손님을 부르는 말로만 나온다.
+      expect(JSON.stringify(json.reading)).toContain('모래')
+      expect(JSON.stringify({ ...json, reading: null })).not.toContain('모래')
+    }
+    // 요청마다 다른 ID다. 부른 쪽이 보낸 값은 쓰지 않는다.
+    const again = await app.request('/v1/readings/natal', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-request-id': 'member-1995-03-15' },
+      body: JSON.stringify({ person: guest }),
+    })
+    expect(again.headers.get('x-request-id')).toMatch(UUID)
+    expect(again.headers.get('x-request-id')).not.toBe(single.headers.get('x-request-id'))
+  })
+
+  it('writes the calculation notes without the date or the time they are about', async () => {
+    const app = makeApp()
+    // 진태양시로 전날이 되는 시각, 건너뛴 벽시계 시각, 입춘 당일에 시간 모름.
+    for (const [patch, word, hidden] of [
+      [{ date: '1992-01-01', time: '00:20' }, '전날', ['1992', '1991', '00:20', '23:4']],
+      [{ date: '1961-08-10', time: '00:10' }, '건너뛴', ['1961', '00:10', '00:40']],
+      [{ date: '2024-02-04', time: null }, '입춘', ['2024', '02-04', '17:2']],
+    ] as const) {
+      const response = await send(app, '/v1/readings/natal', { person: { ...guest, ...patch }, preview: true })
+      expect(response.status, word).toBe(200)
+      const json = readingResponseSchema.parse(await response.json())
+      const notes = (json.charts[0].caveats ?? []).join(' ')
+      expect(notes, word).toContain(word)
+      for (const value of hidden) expect(notes, value).not.toContain(value)
+    }
+  })
+
+  it('names the request in every error and repeats no value it was sent', async () => {
+    const app = makeApp()
+    const cases: Array<[string, unknown, number, string]> = [
+      ['/v1/readings/natal', { person: { ...guest, calendar: 'lunar', date: '2027-12-10' } }, 400, 'invalid_chart'],
+      ['/v1/readings/natal', { person: { ...guest, gender: 'born-1995-03-15' } }, 400, 'invalid_input'],
+      ['/v1/readings/natal', { person: { ...guest, date: '95.03.15' } }, 400, 'invalid_input'],
+      ['/v1/readings/born-1995-03-15', { person: guest }, 404, 'unknown_theme'],
+    ]
+    for (const [path, payload, status, code] of cases) {
+      const response = await send(app, path, payload)
+      expect(response.status, code).toBe(status)
+      const text = await response.text()
+      const json = errorResponseSchema.parse(JSON.parse(text))
+      expect(json.error.code).toBe(code)
+      expect(json.requestId).toMatch(UUID)
+      expect(response.headers.get('x-request-id')).toBe(json.requestId)
+      // 성별 칸의 오류는 고를 수 있는 값(male | female)을 알려 준다. 그것은 받은 값이 아니다.
+      const sent = ['1995-03-15', '1995', '14:30', '강릉', '128.876', '2027-12-10', '2028-01-06', '95.03.15', 'born', '모래']
+      for (const value of sent) expect(text, `${code}: ${value}`).not.toContain(value)
+    }
+    const broken = await app.request('/v1/readings/natal', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"person":' })
+    expect(errorResponseSchema.parse(await broken.json())).toMatchObject({ error: { code: 'invalid_json' } })
+  })
+
+  it('keeps only the request ID in logs, and no birth detail in the cache', async () => {
+    const logs: Array<Record<string, unknown>> = []
+    const stored: Array<[string, string]> = []
+    const cache = new MemoryCache()
+    const spy = { get: (key: string) => cache.get(key), set: (key: string, value: string, ttl: number) => (stored.push([key, value]), cache.set(key, value, ttl)) }
+    const mock = new MockProvider()
+    let calls = 0
+    // 첫 호출은 제공자 오류(로그 llm_error), 둘째는 정상. 셋째 요청에서는 제공자 밖의 오류가 난다(로그 internal_error).
+    const provider: LlmProvider = {
+      id: 'mock',
+      model: mock.model,
+      complete: (request) => {
+        calls += 1
+        if (calls === 1) return Promise.reject(new LlmError('http', 'Gemini 오류 (503)', 503, 'overloaded'))
+        if (calls === 3) return Promise.reject(new TypeError('unexpected 1995-03-15 14:30'))
+        return mock.complete(request)
+      },
+    }
+    const app = createApp({ provider, cache: spy, log: (entry) => logs.push(entry) })
+    const ok = await send(app, '/v1/readings/natal', { person: guest })
+    expect(ok.status).toBe(200)
+    const failed = await send(app, '/v1/readings/natal', { person: partner })
+    expect(failed.status).toBe(500)
+    expect(errorResponseSchema.parse(await failed.json()).requestId).toBe(failed.headers.get('x-request-id'))
+
+    expect(logs.map((entry) => [entry.event, entry.requestId])).toEqual([
+      ['llm_error', ok.headers.get('x-request-id')],
+      ['internal_error', failed.headers.get('x-request-id')],
+    ])
+    // 내부 오류 문장에 날짜가 섞여 와도 숫자는 가려서 남긴다.
+    expect(logs[1]).toMatchObject({ name: 'TypeError', message: 'unexpected ####-##-## ##:##' })
+    const kept = JSON.stringify([logs, stored])
+    expect(stored).toHaveLength(1)
+    for (const value of [...RECEIVED, '모래', '도토리']) expect(kept, value).not.toContain(value)
+  })
+
+  it('logs that the factLine was wrong without writing the pillars it should have been', async () => {
+    const logs: Array<Record<string, unknown>> = []
+    const mock = new MockProvider()
+    let calls = 0
+    const provider: LlmProvider = {
+      id: 'mock',
+      model: mock.model,
+      complete: async (request) => {
+        const response = await mock.complete(request)
+        calls += 1
+        if (calls > 1) return response
+        const reading = JSON.parse(response.text) as { factLine: string }
+        return { ...response, text: JSON.stringify({ ...reading, factLine: `${reading.factLine} ` }) }
+      },
+    }
+    const app = createApp({ provider, cache: new MemoryCache(), log: (entry) => logs.push(entry) })
+    const response = await send(app, '/v1/readings/natal', { person: guest })
+    expect(response.status).toBe(200)
+    const json = readingResponseSchema.parse(await response.json())
+    expect(logs).toEqual([expect.objectContaining({ event: 'reading_invalid', requestId: json.requestId, reason: 'factLine이 [factLine]과 다릅니다.' })])
+    // 네 기둥을 모으면 생년월일을 되짚을 수 있다. 로그에는 한 글자도 없다.
+    const kept = JSON.stringify(logs)
+    for (const pillar of Object.values(json.charts[0].pillars)) if (pillar) expect(kept).not.toContain(pillar.hanja)
   })
 })

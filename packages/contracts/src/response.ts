@@ -1,14 +1,15 @@
 import { z } from 'zod'
 
 /**
- * 응답 계약. 화면이 읽는 필드만 적는다.
- * 차트는 서버가 더 많은 필드(대운, 세운, 월운 등)를 싣는다. 여기 없는 필드는 응답에 그대로 있고, 이 스키마로 parse하면 빠진다.
+ * 응답 계약. 응답에는 여기 적힌 필드만 있다.
+ * 받은 개인 정보(닉네임, 성별, 생년월일, 시간, 출생지)와 거기서 나온 날짜·시각·나이는 돌려주지 않는다.
+ * 요청을 가리킬 때는 requestId를 쓴다. 닉네임은 풀이 문장(reading) 안에서 손님을 부르는 말로만 나온다.
  * 풀이의 주제별 길이·개수 제한은 apps/api/src/reading/schema.ts가 검사한다.
  */
 export const pillarSchema = z.object({ hanja: z.string(), ko: z.string() })
 
+/** 계산 결과만 담는다. 요청의 사람 순서와 같다(person, 또는 personA·personB). */
 export const chartViewSchema = z.object({
-  nickname: z.string(),
   elements: z.record(z.number()),
   pillars: z.object({
     year: pillarSchema,
@@ -16,7 +17,7 @@ export const chartViewSchema = z.object({
     day: pillarSchema,
     hour: pillarSchema.nullable(),
   }),
-  /** 이 사람에게만 해당하는 계산 전제(시간 모름, 진태양시로 날짜가 넘어감, 절입 경계 등). 화면에 그대로 보여 줄 수 있다. */
+  /** 이 사람에게만 해당하는 계산 전제(시간 모름, 진태양시로 날짜가 넘어감, 절입 경계 등). 화면에 그대로 보여 줄 수 있다. 날짜와 시각은 적혀 있지 않다. */
   caveats: z.array(z.string()).optional(),
   /** 절입 경계라 단정할 수 없는 값. 비어 있으면 없다. */
   uncertain: z.array(z.enum(['year', 'month', 'daeun'])).optional(),
@@ -50,6 +51,8 @@ export const usageSchema = z.object({
   
 
 export const readingResponseSchema = z.object({
+  /** 이 요청의 ID. 응답 헤더 x-request-id와 같다. 서버 로그에는 이 값만 남는다. 문의할 때 이 값을 쓴다. */
+  requestId: z.string(),
   theme: z.string(),
   title: z.string(),
   preview: z.boolean(),
@@ -66,6 +69,7 @@ export const readingResponseSchema = z.object({
 
 export const errorResponseSchema = z.object({
   error: z.object({ code: z.string(), message: z.string() }),
+  requestId: z.string(),
 })
 
 export const healthResponseSchema = z.object({
