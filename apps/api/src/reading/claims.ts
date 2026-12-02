@@ -92,10 +92,15 @@ function isClaim(explicit: boolean, before: string, rest: string): boolean {
  * 모델 출력(손님 라벨이 든 상태)을 차트와 대조한다.
  * factLine은 guestFactLine(charts)와 같아야 한다. 닉네임으로 바꾸는 것은 이 검사 뒤다.
  */
-export function checkClaims(reading: Reading, charts: Chart[]): { ok: true } | { ok: false; reason: string } {
+export function checkClaims(
+  reading: Reading,
+  charts: Chart[],
+): { ok: true } | { ok: false; reason: string; logReason?: string } {
   const expected = guestFactLine(charts)
   if (reading.factLine !== expected) {
-    return { ok: false, reason: `factLine이 [factLine]과 다릅니다. 이 문자열을 그대로 넣는다: ${expected}` }
+    // 모델에게는 맞는 문자열을 알려 주지만, 그 문자열은 손님의 기둥 전부라 로그에는 적지 않는다.
+    const logReason = 'factLine이 [factLine]과 다릅니다.'
+    return { ok: false, reason: `${logReason} 이 문자열을 그대로 넣는다: ${expected}`, logReason }
   }
   const text = collectText(reading)
   const allowed = allowedHanja(charts)

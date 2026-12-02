@@ -57,9 +57,15 @@ const SAJU_MONTHS: Array<{ index: number; yearOffset: number; term: string; bran
 
 export class ChartError extends Error {
   readonly code = 'invalid_chart'
-  constructor(message: string) {
+  /**
+   * 밖으로 내보내도 되는 문장. 받은 날짜나 시간을 되풀이하지 않는다.
+   * message에는 어느 값이 걸렸는지가 들어갈 수 있다(테스트와 디버깅용). API 응답과 로그에는 publicMessage만 쓴다.
+   */
+  readonly publicMessage: string
+  constructor(message: string, publicMessage: string = message) {
     super(message)
     this.name = 'ChartError'
+    this.publicMessage = publicMessage
   }
 }
 
@@ -150,7 +156,10 @@ export interface Chart {
     monthBoundary: '절'
   }
   assumptions: string[]
-  /** assumptions 가운데 이 사람에게만 해당하는 줄(시간 모름, 날짜 이동, 건너뛴 시각, 절입 경계, 경도 대체). */
+  /**
+   * assumptions 가운데 이 사람에게만 해당하는 줄(시간 모름, 날짜 이동, 건너뛴 시각, 절입 경계, 경도 대체).
+   * API 응답과 화면에 그대로 나간다. 받은 날짜와 시각을 적지 않는다. 그 값은 clock, boundary.at, solarDate에 있다.
+   */
   caveats: string[]
   /** 단정할 수 없는 값. 비어 있으면 없다. 풀이는 여기 든 기둥을 '~일 수 있다'로만 말한다. */
   uncertain: Array<'year' | 'month' | 'daeun'>
@@ -251,7 +260,10 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
         : { year: date.year, month: date.month, day: date.day }
     lunar = solarToLunar(solar.year, solar.month, solar.day)
   } catch (error) {
-    throw new ChartError(error instanceof Error ? error.message : '날짜를 읽지 못했습니다.')
+    throw new ChartError(
+      error instanceof Error ? error.message : '날짜를 읽지 못했습니다.',
+      '달력에 없는 날짜입니다. 음력이면 그 달의 날수와 윤달 여부를 확인해 주세요.',
+    )
   }
 
   assertSupportedDate(solar)
@@ -282,7 +294,7 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
     raw = calculateFourPillars(birth)
   } catch (error) {
     const message = error instanceof Error ? error.message : '사주를 계산하지 못했습니다.'
-    throw new ChartError(message)
+    throw new ChartError(message, '사주를 계산하지 못했습니다.')
   }
   if (!raw.luckPillars) throw new ChartError('대운을 계산하지 못했습니다.')
 
@@ -325,12 +337,12 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
   }
   if (resolved.skipped) {
     caveats.push(
-      `입력한 ${formatWall(entered)}은 표준시·서머타임 전환으로 시계가 건너뛴 시각이다. 전환 전 시계로 적힌 것으로 보고 ${formatWall(wall)}로 읽었다.`,
+      '입력한 시각은 표준시·서머타임 전환으로 시계가 건너뛴 시각이다. 전환 전 시계로 적힌 것으로 보고 같은 순간의 시각으로 옮겨 읽었다.',
     )
   }
   if (timeKnown && dayShift !== 0) {
     caveats.push(
-      `${trueSolarTime ? '진태양시' : '표준시'} 보정으로 ${formatWall(entered)} 출생이 ${formatWall(solarTime)}가 되어, 일주는 ${dayShift < 0 ? '전날' : '다음 날'}(${ymd(solarTime.year, solarTime.month, solarTime.day)}) 기준이다.`,
+      `${trueSolarTime ? '진태양시' : '표준시'} 보정으로 태어난 시각이 자정을 넘어, 일주는 태어난 날의 ${dayShift < 0 ? '전날' : '다음 날'} 기준이다.`,
     )
   }
   if (place.source === 'default-seoul') {
@@ -352,8 +364,8 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
     const values = `차트는 ${boundary.term} ${usedWord} 값(${side(usedSide)})이다. ${boundary.term} ${otherWord}라면 ${side(otherSide)}이고 대운도 달라진다.`
     caveats.push(
       boundary.reason === 'unknown-time'
-        ? `태어난 날(${solarDate}) ${boundary.at.slice(11)}에 ${boundary.term} 절입이 있다. 시간을 몰라 12:00으로 잡았다. ${values}`
-        : `출생 시각이 ${boundary.term} 절입(${boundary.at})과 ${TERM_TOLERANCE_MINUTES}분 안이라 절입표의 오차 범위다. ${values}`,
+        ? `태어난 날에 ${boundary.term} 절입이 있다. 시간을 몰라 12:00으로 잡았다. ${values}`
+        : `출생 시각이 ${boundary.term} 절입과 ${TERM_TOLERANCE_MINUTES}분 안이라 절입표의 오차 범위다. ${values}`,
     )
   }
 
@@ -693,9 +705,8 @@ export const SUPPORTED_RANGE = {
 function assertSupportedDate(solar: { year: number; month: number; day: number }): void {
   const value = ymd(solar.year, solar.month, solar.day)
   if (value < SUPPORTED_RANGE.from || value > SUPPORTED_RANGE.to) {
-    throw new ChartError(
-      `양력 ${SUPPORTED_RANGE.from}부터 ${SUPPORTED_RANGE.to}까지의 생일만 계산합니다: ${value}`,
-    )
+    const range = `양력 ${SUPPORTED_RANGE.from}부터 ${SUPPORTED_RANGE.to}까지의 생일만 계산합니다`
+    throw new ChartError(`${range}: ${value}`, `${range}.`)
   }
 }
 

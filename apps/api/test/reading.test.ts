@@ -403,14 +403,15 @@ describe('HTTP API', () => {
       provider: string
       sample: boolean
       reading: { factLine: string; intro: string }
-      charts: Array<{ nickname: string; pillars: { hour: { hanja: string } } }>
+      charts: Array<{ nickname?: string; pillars: { hour: { hanja: string } } }>
     }
     expect(firstJson.cache).toBe('miss')
     expect(firstJson.provider).toBe('mock')
     expect(firstJson.sample).toBe(true)
     expect(firstJson.reading.factLine).toContain('모래 사주 연주 乙亥')
     expect(firstJson.reading.intro).toContain('모래님')
-    expect(firstJson.charts[0].nickname).toBe('모래')
+    // 닉네임은 풀이 문장에만 나온다. 차트에는 싣지 않는다.
+    expect(firstJson.charts[0].nickname).toBeUndefined()
     expect(firstJson.charts[0].pillars.hour.hanja).toBe('癸未')
 
     const second = await post('/v1/readings/natal', { ...body, person: { ...body.person, nickname: '별' } })

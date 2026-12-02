@@ -95,6 +95,7 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 - 계산 기본값은 진태양시 + 자정 일 경계 + 한국 과거 표준시/서머타임이다. 진태양시를 꺼도 과거 표준시는 유지된다. `raw`(입력을 무조건 UTC+9로 읽는 모드)는 제공하지 않는다. 규칙은 [docs/manseryeok.md](docs/manseryeok.md).
 - 새 캠페인, 결제, 회원, DB를 이 단계에서 붙이지 않는다. 붙일 때도 `apps/api`에는 결제·원장 로직을 넣지 않는다.
 - 비밀 값을 로그, 테스트, 커밋, 프롬프트 예시에 넣지 않는다.
+- Reading API는 받은 개인 정보(닉네임, 성별, 생년월일, 시간, 출생지)를 남기지도 돌려주지도 않는다. 다른 서비스가 삭제 요청을 받았을 때 이쪽에 지울 것이 없어야 한다. 응답의 `charts`는 `chartView()`(`apps/api/src/api/app.ts`)가 고른 계산 결과(`pillars`, `elements`, `caveats`, `uncertain`)뿐이고, 엔진의 `Chart`를 통째로 싣지 않는다. 요청을 가리키는 값은 서버가 만든 `requestId`(본문과 `x-request-id` 헤더)다. 부른 쪽이 보낸 ID는 쓰지 않는다. 로그에는 `requestId`와 사건만 남긴다. 오류 문장, caveat, 로그에 받은 값이나 네 기둥을 되적지 않는다(`ChartError.publicMessage`, `inputError()`, `logReason`). 닉네임은 풀이 문장 안에서만 나오고, 캐시에는 닉네임 대신 손님 라벨이 든 풀이가 해시 키로 들어간다.
 
 ## 주제를 추가하는 법
 
@@ -110,7 +111,7 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 
 - `packages/saju-engine/test/calc.test.ts`는 `fixtures/golden.json`과 기둥, 대운 방향, 대운수, 양력 날짜를 비교한다. 진태양시를 끈 경우와 야자시 세 관법도 본다.
 - `apps/api/test/reading.test.ts`는 스키마, 거짓 간지 거절, 재시도 한 번, 두 번째 실패, HTTP, 캐시 히트를 본다.
-- `apps/api/test/http.test.ts`는 `/v1`과 `/api/v1` 별칭, 응답이 contracts 스키마와 맞는지, CORS 허용 출처와 거부 출처를 본다.
+- `apps/api/test/http.test.ts`는 `/v1`과 `/api/v1` 별칭, 응답이 contracts 스키마와 맞는지, CORS 허용 출처와 거부 출처를 본다. 응답·오류·로그·캐시에 받은 개인 정보가 없는지도 여기서 본다(`personal data`). 응답에 필드를 더하면 이 테스트가 먼저 막는다.
 - 화면은 스크린샷으로 본다. 방법은 `byeolsamak-design` 스킬의 검증 절.
 - 골든값을 바꿀 때는 saju-verify를 따로 돌린 결과로만 바꾼다. 기억으로 기둥을 고치지 않는다.
 - eval 리포트의 mock 숫자는 Gemini 실측이 아니다. 배너를 지우지 않는다.

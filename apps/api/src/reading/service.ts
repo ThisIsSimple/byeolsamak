@@ -198,7 +198,7 @@ async function produce(args: GenerateArgs, key: string, started: number): Promis
     const checked = validate(response.text, response.truncated === true, schema, args.charts)
     if (!checked.ok) {
       last = { kind: 'invalid', reason: checked.reason }
-      log({ event: 'reading_invalid', theme: args.theme, preview: args.preview, attempt, reason: checked.reason })
+      log({ event: 'reading_invalid', theme: args.theme, preview: args.preview, attempt, reason: checked.logReason ?? checked.reason })
       retry = { reason: checked.reason, previous: response.text }
       continue
     }
@@ -228,7 +228,7 @@ function validate(
   truncated: boolean,
   schema: ReturnType<typeof readingSchema>,
   charts: Chart[],
-): { ok: true; reading: Reading } | { ok: false; reason: string } {
+): { ok: true; reading: Reading } | { ok: false; reason: string; logReason?: string } {
   const parsed = parseModelJson(text)
   if (!parsed.ok) {
     return { ok: false, reason: truncated ? '출력이 길이 상한에서 잘렸습니다. 문장 수를 지키고 더 짧게 쓴다.' : parsed.reason }
