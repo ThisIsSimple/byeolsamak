@@ -40,6 +40,8 @@ Cloudflare Worker 둘이다. 저장소는 npm workspaces 모노레포이고, 앱
 
 요청·응답 모양은 `packages/contracts`에 zod 스키마로 있다. 다른 서비스가 이 저장소 밖에서 부를 때도 그 파일이 기준이다.
 
+API는 받은 개인 정보(닉네임, 성별, 생년월일, 시간, 출생지)를 남기지 않고 돌려주지 않는다. 응답과 오류에는 서버가 만든 `requestId`가 있고(헤더 `x-request-id`), 로그에는 그 값만 남는다. 부른 쪽은 자기 손님과 `requestId`를 자기 쪽에서 잇는다. 무엇이 남는지는 [reading-schema.md](reading-schema.md)의 ‘응답과 개인 정보’.
+
 ## CORS
 
 API는 Hono `cors()`를 쓰고, 허용 출처는 env `CORS_ALLOW_ORIGINS`(쉼표 구분)다.
@@ -127,6 +129,8 @@ KV: 풀이 캐시 바인딩 `READING_CACHE`는 지금 어느 설정에도 없다
 Worker마다 따로 한다. 각 앱 폴더에서 `npx wrangler deployments list`로 버전을 보고 `npx wrangler rollback`으로 되돌린다. 화면 버전에는 그 버전의 자산 매니페스트가 같이 있다.
 
 화면과 API가 다른 버전일 수 있다. 그래서 API는 응답 필드를 지우거나 뜻을 바꾸지 않고 더하기만 한다. 깨지는 변경은 `/v2`로 낸다. 화면 배포가 퍼지는 동안 HTML과 해시된 자산이 잠시 다른 버전을 볼 수 있다. [Version skew and static assets](https://developers.cloudflare.com/workers/static-assets/routing/version-skew/).
+
+예외 한 번(2026-12): 개인 정보를 돌려주지 않기로 하면서 `/v1` 응답의 `charts[].nickname`과, 계약에 없이 실려 나가던 엔진 차트의 나머지 필드(입력, 날짜, 시각, 대운 등)를 지웠다. 이 변경을 올릴 때는 **화면을 먼저, API를 나중에** 배포한다. 새 화면은 이름을 입력에서 읽으므로 옛 API와도 맞지만, 옛 화면은 `charts[].nickname`을 읽는다. `charts`의 그 밖의 필드를 읽던 외부 호출자에게는 미리 알린다.
 
 롤백은 KV 데이터나 워커 밖의 자원까지 되돌리지 않는다. [롤백 한계](https://developers.cloudflare.com/workers/versions-and-deployments/rollbacks/).
 
