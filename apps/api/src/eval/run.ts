@@ -1,8 +1,8 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { MemoryCache } from '../cache/memory.js'
-import { calculateChart, type BirthRequest, type Chart } from '@byeolsamak/saju-engine'
+import { calculateChart, type Chart } from '@byeolsamak/saju-engine'
+import { loadPersonas, toRequest, type Persona } from '../../../../fixtures/load.js'
 import { loadDotEnv } from '../env.js'
 import { createProviderFromEnv } from '../llm/index.js'
 import { priceRatesFromEnv, type PriceRates } from '../llm/pricing.js'
@@ -10,21 +10,6 @@ import type { LlmProvider } from '../llm/types.js'
 import { deadlineFromEnv, generateReading } from '../reading/service.js'
 import { caseLatencies, percentile } from './stats.js'
 import { THEME_IDS, type ThemeId } from '../reading/themes.js'
-
-interface PersonaFile {
-  personas: Array<{
-    id: string
-    title: string
-    input: {
-      calendar: 'solar' | 'lunar'
-      isLeapMonth: boolean
-      gender: 'M' | 'F'
-      date: string
-      time: string | null
-      place: { name: string; lon: number }
-    }
-  }>
-}
 
 interface CaseResult {
   id: string
@@ -179,26 +164,9 @@ function createProvider(): LlmProvider {
   return createProviderFromEnv(process.env)
 }
 
-function loadPersonas(): PersonaFile['personas'] {
-  const file = JSON.parse(readFileSync(fileURLToPath(new URL('../../../../fixtures/personas.json', import.meta.url)), 'utf8')) as PersonaFile
-  return file.personas
-}
-
-function toRequest(persona: PersonaFile['personas'][number]): BirthRequest {
-  return {
-    nickname: persona.id,
-    gender: persona.input.gender === 'M' ? 'male' : 'female',
-    calendar: persona.input.calendar,
-    isLeapMonth: persona.input.isLeapMonth,
-    date: persona.input.date,
-    time: persona.input.time,
-    birthplace: { name: persona.input.place.name, longitude: persona.input.place.lon },
-  }
-}
-
-function buildCases(list: PersonaFile['personas'], selected: ThemeId[]) {
+function buildCases(list: Persona[], selected: ThemeId[]) {
   const charts = new Map<string, Chart>()
-  const chartFor = (persona: PersonaFile['personas'][number]) => {
+  const chartFor = (persona: Persona) => {
     const cached = charts.get(persona.id)
     if (cached) return cached
     const chart = calculateChart(toRequest(persona))
