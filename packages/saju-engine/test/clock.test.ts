@@ -120,7 +120,9 @@ describe('chart clock', () => {
     expect(early.clock.solarTime).toBe('1991-12-31 23:45')
     expect(early.clock.dayShift).toBe(-1)
     expect(early.pillars.day.hanja).toBe('乙亥')
-    expect(early.assumptions.some((line) => line.includes('전날(1991-12-31)'))).toBe(true)
+    expect(early.caveats.some((line) => line.includes('일주는 태어난 날의 전날 기준'))).toBe(true)
+    // 전제 문장은 응답과 화면에 그대로 나간다. 받은 날짜와 시각은 적지 않는다. 그 값은 clock에 있다.
+    expect(early.caveats.join(' ')).not.toMatch(/1991|1992|00:20|23:45/)
     // 같은 사람을 00:40에 넣으면 보정 후에도 1월 1일이다.
     const later = calculateChart({ ...base, date: '1992-01-01', time: '00:40' })
     expect(later.clock.dayShift).toBe(0)

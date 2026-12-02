@@ -217,6 +217,15 @@ describe('calculateChart', () => {
     // 음력 2027-12-01은 양력 2027-12-28이라 범위 안, 음력 2027-12-10은 양력 2028-01-06이라 범위 밖이다.
     expect(calculateChart({ ...base, calendar: 'lunar', date: '2027-12-01' }).solarDate).toBe('2027-12-28')
     expect(() => calculateChart({ ...base, calendar: 'lunar', date: '2027-12-10' })).toThrow(/2028-01-06/)
+    // 밖으로 내보내는 문장에는 날짜를 되풀이하지 않는다.
+    const outside = (() => {
+      try {
+        calculateChart({ ...base, calendar: 'lunar', date: '2027-12-10' })
+      } catch (error) {
+        return error as ChartError
+      }
+    })()
+    expect(outside?.publicMessage).toBe('양력 1908-04-01부터 2027-12-31까지의 생일만 계산합니다.')
     // 음력 1908-02-29는 양력 1908-03-31이다.
     expect(() => calculateChart({ ...base, calendar: 'lunar', date: '1908-02-29' })).toThrow(ChartError)
   })
