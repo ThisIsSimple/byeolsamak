@@ -9,9 +9,10 @@ import { ChartError, calculateChart, type BirthRequest, type CalcOptions, type C
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import type { ReadingCache } from '../cache/memory.js'
+import { DEFAULT_CACHE_TTL_SECONDS } from '../llm/index.js'
 import { priceRatesFromEnv, type PriceRates } from '../llm/pricing.js'
 import type { LlmProvider } from '../llm/types.js'
-import { ReadingError, generateReading, type GenerateArgs, type InflightMap, type ReadingOutcome } from '../reading/service.js'
+import { ReadingError, defaultLog, generateReading, type GenerateArgs, type InflightMap, type LogFn, type ReadingOutcome } from '../reading/service.js'
 import { THEMES, isThemeId } from '../reading/themes.js'
 import { DEFAULT_CORS_ORIGINS } from './cors.js'
 import { inputError } from './input.js'
@@ -26,16 +27,16 @@ export interface AppDeps {
   /** 풀이 한 건의 전체 시한(ms). 기본 45000. 넘으면 504 upstream_timeout. */
   deadlineMs?: number
   /** 응답에 싣지 않는 진단 로그. 기본은 console.error. */
-  log?: (entry: Record<string, unknown>) => void
+  log?: LogFn
 }
 
 export function createApp(deps: AppDeps) {
   const app = new Hono()
   const api = new Hono()
-  const ttlSeconds = deps.ttlSeconds ?? 7 * 24 * 60 * 60
+  const ttlSeconds = deps.ttlSeconds ?? DEFAULT_CACHE_TTL_SECONDS
   const rates = deps.rates ?? priceRatesFromEnv({})
   const sample = deps.provider.id === 'mock'
-  const log = deps.log ?? ((entry: Record<string, unknown>) => console.error(JSON.stringify(entry)))
+  const log = deps.log ?? defaultLog
   // 같은 키로 동시에 들어온 요청은 이 isolate 안에서 한 번만 생성한다.
   const inflight: InflightMap = new Map()
   const shared: Pick<GenerateArgs, 'provider' | 'cache' | 'ttlSeconds' | 'rates' | 'deadlineMs' | 'inflight' | 'log'> = {
@@ -110,6 +111,7 @@ export function createApp(deps: AppDeps) {
       ]
       const outcome = await generateReading({
         ...shared,
+        keepAlive: keepAliveOf(c),
         theme: 'compatibility',
         preview: parsed.data.preview === true,
         charts,
@@ -133,6 +135,7 @@ export function createApp(deps: AppDeps) {
       const charts = [chartFrom(parsed.data.person, parsed.data.options)]
       const outcome = await generateReading({
         ...shared,
+        keepAlive: keepAliveOf(c),
         theme,
         preview: parsed.data.preview === true,
         charts,
@@ -147,6 +150,16 @@ export function createApp(deps: AppDeps) {
   // 전환용 별칭. 웹이 api.saju.yeodam.ai/v1 로 옮긴 것을 확인한 뒤 지운다.
   app.route(LEGACY_API_PREFIX, api)
   return app
+}
+
+/** Workers에서는 ctx.waitUntil. Node에는 실행 문맥이 없고(Hono의 getter가 던진다) 프로세스가 작업을 끝까지 돌린다. */
+function keepAliveOf(c: { executionCtx: { waitUntil(promise: Promise<unknown>): void } }): GenerateArgs['keepAlive'] {
+  try {
+    const ctx = c.executionCtx
+    return (work) => ctx.waitUntil(work)
+  } catch {
+    return undefined
+  }
 }
 
 function chartFrom(person: BirthRequest, options: CalcOptions | undefined): Chart {

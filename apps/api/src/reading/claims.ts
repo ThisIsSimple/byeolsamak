@@ -1,10 +1,92 @@
 import { allowedHanja, type Chart } from '@byeolsamak/saju-engine'
 import { guestFactLine } from './facts.js'
 import type { Reading } from './schema.js'
+import { collectText } from './text.js'
 
-const HANJA_GANJI = /[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]/g
-const LABELED = /(연주|월주|일주|시주)\s+([甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥])/g
-const ELEMENTS = /(오행)\s+목\s+(\d+)\s+화\s+(\d+)\s+토\s+(\d+)\s+금\s+(\d+)\s+수\s+(\d+)/g
+const HANJA = '[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]'
+const STEMS_KO = '갑을병정무기경신임계'
+const BRANCHES_KO = '자축인묘진사오미신유술해'
+const KO_PAIR = `[${STEMS_KO}][${BRANCHES_KO}]`
+const LABELS = ['연주', '월주', '일주', '시주'] as const
+const ELEMENT_NAMES = ['목', '화', '토', '금', '수'] as const
+type ElementName = (typeof ELEMENT_NAMES)[number]
+
+const HANJA_GANJI = new RegExp(HANJA, 'g')
+/**
+ * 라벨 뒤의 간지. 1 라벨, 2 조사, 3 쌍점, 4 간지(한자 두 글자 또는 한글 두 글자).
+ * 프롬프트가 丙午(병오)처럼 한글 읽기도 주므로 모델이 한글로만 쓸 수 있다.
+ * 라벨과 간지는 한 줄 안에 있어야 한다. 제목 끝의 '일주'와 다음 칸의 첫 낱말을 잇지 않는다.
+ */
+const LABELED = new RegExp(
+  `(${LABELS.join('|')})(?:\\([年月日時]柱\\))?(는|은|가|이|의|인)?[ \\t]*([:：])?[ \\t]*(${HANJA}|${KO_PAIR})`,
+  'g',
+)
+/** 간지에 붙어도 간지가 그대로 한 낱말인 말끝. 그 밖의 한글이 이어지면(정해지지, 갑자기, 정미년, 기묘한) 다른 낱말이다. */
+const GANJI_ENDING =
+  /^(?:예요|이에요|에요|입니다|이고|이며|이라서|이라는|이라고|이라|라서|라는|라고|이니까|이니|인데|이지만|이죠|인|의|은|는|이|가|을|를|와|과|도|로)(?![가-힣])/
+/** "乙巳일 수 있어요", "을사일 거예요". '정미일에'(그날)와 가르려고 뒤 낱말까지 본다. */
+const GANJI_MAYBE = /^일[ \t](?:수|거|것)/
+const THEN_PILLAR_LABEL = new RegExp(`^[ \\t]+(?:${LABELS.join('|')})`)
+const THEN_LUCK_LABEL = /^[ \t]+(?:대운|세운|월운)/
+const GANJI_BEFORE = new RegExp(`(?:${HANJA}|${KO_PAIR})(?:\\([^)]*\\))?[ \\t]*$`)
+
+const GLOSS = '(?:\\([木火土金水]\\))?'
+/** "오행 목 2 화 1 토 3 금 1 수 1", "목 2개, 화 1개, …"처럼 다섯을 차례로 적은 꼴. 공백을 한 곳에서만 받아 되짚기가 길어지지 않게 한다. */
+const ELEMENTS = new RegExp(
+  ELEMENT_NAMES.map((name) => `${name}${GLOSS}[ \\t]*(\\d+)(?:[ \\t]*개)?`).join('[ \\t,·/]{0,4}'),
+  'g',
+)
+/**
+ * "목이 3개", "수(水) 기운은 0개"처럼 하나만 적은 꼴.
+ * '변수 2개'는 앞 글자로, '금 기운은 6개월'과 '화가 2개 더 들어와요'는 뒤 글자로 거른다.
+ */
+const ONE_ELEMENT = new RegExp(
+  `(?<![가-힣])(${ELEMENT_NAMES.join('|')})${GLOSS}(?:[ \\t]?기운)?(?:이|가|은|는|도)?[ \\t]*(\\d+)[ \\t]*개(?![월년])(?![ \\t]*더)`,
+  'g',
+)
+/** '수'는 숫자라는 뜻으로도 흔히 쓴다('경우의 수는 2개', '큰 수 9개'). 오행을 말하는 문장에서만 개수로 읽는다. */
+const WATER_CUE = /오행|원국|사주|팔자|기운|[木火土金水]/
+
+/** 육십갑자는 천간과 지지의 음양이 같다. 정오(丁午)처럼 어긋난 짝은 간지가 아니다. */
+function isKoGanji(value: string): boolean {
+  const stem = STEMS_KO.indexOf(value[0] ?? '')
+  const branch = BRANCHES_KO.indexOf(value[1] ?? '')
+  return stem >= 0 && branch >= 0 && stem % 2 === branch % 2
+}
+
+type LabeledClaim = { label: string; ganji: string; script: 'hanja' | 'ko' }
+
+/**
+ * 라벨이 그 간지를 가리키는 자리만 고른다. 틀린 풀이를 놓치는 것보다 맞는 문장을 거절하는 쪽이 비싸다
+ * (모델을 한 번 더 부르고, 또 걸리면 502). 그래서 애매하면 주장으로 치지 않는다.
+ */
+function labeledClaims(text: string): LabeledClaim[] {
+  const claims: LabeledClaim[] = []
+  for (const match of text.matchAll(LABELED)) {
+    const [whole, label, particle, colon, ganji] = match
+    const script = STEMS_KO.includes(ganji[0]) ? 'ko' : 'hanja'
+    if (script === 'ko' && !isKoGanji(ganji)) continue
+    const explicit = Boolean(particle || colon)
+    const before = text.slice(Math.max(0, match.index - 24), match.index)
+    const rest = text.slice(match.index + whole.length, match.index + whole.length + 12)
+    if (isClaim(explicit, before, rest)) claims.push({ label, ganji, script })
+  }
+  return claims
+}
+
+function isClaim(explicit: boolean, before: string, rest: string): boolean {
+  if (GANJI_ENDING.test(rest) || GANJI_MAYBE.test(rest)) return true
+  // 정해지지, 갑자기, 정미년, 임인월, 기묘한
+  if (/^[가-힣]/.test(rest)) return false
+  // 글의 끝, 줄바꿈, 문장부호, 괄호
+  if (!/^[ \t]+[가-힣]/.test(rest)) return true
+  // "일주가 정미 세운을 만나면", "병오 일주 경자 대운": 간지는 뒤의 것이다
+  if (THEN_LUCK_LABEL.test(rest)) return false
+  // "일주는 갑자 월주는 기묘"는 일주의 것, "병오 일주 기묘 월주"는 월주의 것
+  if (THEN_PILLAR_LABEL.test(rest)) return explicit
+  // "일주가 정해 주는", "일주가 丁未 해를 만나면"은 주장이 아니다. "일주 을사 손님"은 주장이다. "신해 일주 정미 해"는 아니다.
+  return !explicit && !GANJI_BEFORE.test(before)
+}
 
 /**
  * 모델 출력(손님 라벨이 든 상태)을 차트와 대조한다.
@@ -21,49 +103,44 @@ export function checkClaims(reading: Reading, charts: Chart[]): { ok: true } | {
   if (unknown.length > 0) {
     return { ok: false, reason: `차트에 없는 간지: ${[...new Set(unknown)].join(', ')}` }
   }
-  for (const match of text.matchAll(LABELED)) {
-    const label = match[1]
-    const ganji = match[2]
-    const owners = charts.filter((chart) => pillarOptions(chart, label).includes(ganji))
-    if (label === '시주' && ganji && charts.every((chart) => chart.pillars.hour === null)) {
+  for (const { label, ganji, script } of labeledClaims(text)) {
+    if (label === '시주' && charts.every((chart) => chart.pillars.hour === null)) {
       return { ok: false, reason: '시간을 모르는 차트에 시주를 썼습니다.' }
     }
-    if (owners.length === 0 && !(label === '시주' && charts.some((chart) => chart.pillars.hour?.hanja === ganji))) {
+    if (!charts.some((chart) => pillarOptions(chart, label).some((pillar) => pillar[script] === ganji))) {
       return { ok: false, reason: `${label} ${ganji}가 계산 결과와 다릅니다.` }
     }
   }
   for (const match of text.matchAll(ELEMENTS)) {
-    const counts = {
-      목: Number(match[2]),
-      화: Number(match[3]),
-      토: Number(match[4]),
-      금: Number(match[5]),
-      수: Number(match[6]),
+    const counts = match.slice(1, 6).map(Number)
+    if (!charts.some((chart) => ELEMENT_NAMES.every((name, index) => chart.elements[name] === counts[index]))) {
+      return { ok: false, reason: '오행 개수가 계산 결과와 다릅니다.' }
     }
-    const fits = charts.some(
-      (chart) =>
-        chart.elements.목 === counts.목 &&
-        chart.elements.화 === counts.화 &&
-        chart.elements.토 === counts.토 &&
-        chart.elements.금 === counts.금 &&
-        chart.elements.수 === counts.수,
-    )
-    if (!fits) return { ok: false, reason: '오행 개수가 계산 결과와 다릅니다.' }
+  }
+  for (const sentence of text.split(/[.!?\n]+/)) {
+    for (const match of sentence.matchAll(ONE_ELEMENT)) {
+      const name = match[1] as ElementName
+      if (name === '수' && !WATER_CUE.test(sentence)) continue
+      const count = Number(match[2])
+      // 궁합에서는 "두 사람 합쳐 화가 5개"처럼 둘을 더해 말할 수 있다.
+      const total = charts.length > 1 ? charts.reduce((sum, chart) => sum + chart.elements[name], 0) : null
+      if (count !== total && !charts.some((chart) => chart.elements[name] === count)) {
+        return { ok: false, reason: `오행 ${name} ${match[2]}개가 계산 결과와 다릅니다.` }
+      }
+    }
   }
   return { ok: true }
 }
 
+type Ganji = { ko: string; hanja: string }
+
 /** 그 라벨로 불러도 되는 간지. 절입 경계로 불확실한 연주·월주는 전후 값 둘 다 된다. */
-function pillarOptions(chart: Chart, label: string): string[] {
+function pillarOptions(chart: Chart, label: string): Ganji[] {
   const boundary = chart.boundary
-  if (label === '연주') {
-    return [chart.pillars.year.hanja, ...(boundary ? [boundary.before.year.hanja, boundary.after.year.hanja] : [])]
-  }
-  if (label === '월주') {
-    return [chart.pillars.month.hanja, ...(boundary ? [boundary.before.month.hanja, boundary.after.month.hanja] : [])]
-  }
-  if (label === '일주') return [chart.pillars.day.hanja]
-  if (label === '시주') return chart.pillars.hour ? [chart.pillars.hour.hanja] : []
+  if (label === '연주') return [chart.pillars.year, ...(boundary ? [boundary.before.year, boundary.after.year] : [])]
+  if (label === '월주') return [chart.pillars.month, ...(boundary ? [boundary.before.month, boundary.after.month] : [])]
+  if (label === '일주') return [chart.pillars.day]
+  if (label === '시주') return chart.pillars.hour ? [chart.pillars.hour] : []
   return []
 }
 
@@ -80,20 +157,4 @@ export function checkUncertain(reading: Reading, charts: Chart[]): { ok: true } 
     }
   }
   return { ok: true }
-}
-
-export function collectText(reading: Reading): string {
-  const parts = [
-    reading.intro,
-    reading.summary,
-    reading.outro,
-    reading.factLine,
-    ...reading.sections.flatMap((section) => [section.title, section.body]),
-    ...reading.scores.flatMap((score) => [score.label, score.note ?? '']),
-    reading.lucky.color,
-    reading.lucky.direction,
-    reading.lucky.item,
-    ...(reading.months ?? []).flatMap((month) => [month.keyword, month.body]),
-  ]
-  return parts.join('\n')
 }

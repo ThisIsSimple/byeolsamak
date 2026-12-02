@@ -31,10 +31,12 @@ export class GeminiProvider implements LlmProvider {
   async complete(request: LlmRequest): Promise<LlmResponse> {
     // 한 번의 complete() 안에서는 생각 필드를 빼고 다시 보내더라도 같은 시한을 쓴다.
     const signal = request.timeoutMs ? AbortSignal.timeout(Math.max(1, Math.floor(request.timeoutMs))) : undefined
-    let response = await this.send(request, this.thinkingLevel, signal)
-    if (response.status === 400 && this.thinkingLevel && /thinking/i.test(response.body)) {
+    // 이 호출이 실제로 보낸 값으로 판단한다. 동시에 나간 다른 호출이 먼저 this.thinkingLevel을 비워도 이 호출은 필드를 빼고 다시 보낸다.
+    const sent = this.thinkingLevel
+    let response = await this.send(request, sent, signal)
+    if (response.status === 400 && sent && /thinking/i.test(response.body)) {
       // 이 모델이 thinkingLevel 값을 받지 않는다. 필드를 빼고 한 번만 다시 보내고, 이후 호출에서도 뺀다.
-      console.warn(`gemini: thinkingLevel=${this.thinkingLevel} 을 ${this.model} 이 받지 않아 필드를 뺍니다.`)
+      if (this.thinkingLevel) console.warn(`gemini: thinkingLevel=${sent} 을 ${this.model} 이 받지 않아 필드를 뺍니다.`)
       this.thinkingLevel = null
       response = await this.send(request, null, signal)
     }

@@ -1,6 +1,6 @@
 import { factLine, type Chart, type PillarJson } from '@byeolsamak/saju-engine'
 import type { Reading } from './schema.js'
-import { THEMES, type ThemeId } from './themes.js'
+import { hasMonths, type ThemeId } from './themes.js'
 
 /**
  * 모델에는 닉네임을 주지 않는다. 한 사람이면 '손님', 궁합이면 '첫째 손님'·'둘째 손님'으로 부르게 하고,
@@ -139,7 +139,7 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
 }
 
 export function wantsMonths(options: FactsOptions): boolean {
-  return !options.preview && options.theme !== 'compatibility' && THEMES[options.theme].months
+  return !options.preview && hasMonths(options.theme)
 }
 
 const LUCKY_BY_ELEMENT = {

@@ -1,5 +1,5 @@
 /** 입력 → 기다림 → 결과. 세 페이지가 같은 흐름을 쓴다. */
-import { postReading, readPerson } from './api.js'
+import { ReadingRequestError, postReading, readPerson } from './api.js'
 import { fill, savePerson, validatePerson, type StoredPerson } from './form.js'
 import { renderLoader, renderResult } from './render.js'
 import type { ThemeId } from './themes.js'
@@ -45,16 +45,18 @@ export function startFlow(config: FlowConfig): void {
     if (busy) return
     busy = true
     const theme = config.theme()
-    const first = readPerson(form, people[0])
-    const second = people.length === 2 ? readPerson(form, people[1]) : null
-    // 둘 다 이름을 비우면 두 번째 사람은 "상대"로 부른다
-    if (second && second.nickname === first.nickname) second.nickname = `${first.nickname === '손님' ? '' : first.nickname + '의 '}상대`
-    const body = second ? { personA: first, personB: second, preview } : { person: first, preview }
-    setStage('loading')
-    line('별을 잇고 있어요. 잠깐만요!')
-    mood('thinking')
-    const stop = renderLoader(loading)
+    let stop = () => {}
+    // 입력을 읽는 것도 try 안에 둔다. 밖에서 던지면 busy가 풀리지 않아 버튼이 다시 눌리지 않는다.
     try {
+      const first = readPerson(form, people[0])
+      const second = people.length === 2 ? readPerson(form, people[1]) : null
+      // 둘 다 이름을 비우면 두 번째 사람은 "상대"로 부른다
+      if (second && second.nickname === first.nickname) second.nickname = `${first.nickname === '손님' ? '' : first.nickname + '의 '}상대`
+      const body = second ? { personA: first, personB: second, preview } : { person: first, preview }
+      setStage('loading')
+      line('별을 잇고 있어요. 잠깐만요!')
+      mood('thinking')
+      stop = renderLoader(loading)
       const [payload] = await Promise.all([postReading(`/readings/${theme}`, body), wait(MIN_WAIT_MS)])
       stop()
       const bright = renderResult(result, payload, theme)
@@ -73,7 +75,8 @@ export function startFlow(config: FlowConfig): void {
       mood('sad', '별이 잠깐 구름에 가렸어요.')
       if (errorBox) {
         const text = document.createElement('span')
-        text.textContent = `${caught instanceof Error ? caught.message : '풀이를 받지 못했어요.'} 잠시 뒤에 다시 눌러 주세요.`
+        // 요청 오류는 손님에게 보여 줄 문장을 들고 온다. 그 밖의 오류(화면 쪽 버그)는 내용을 보이지 않는다.
+        text.textContent = caught instanceof ReadingRequestError ? caught.message : '풀이를 보여 주지 못했어요. 잠시 뒤에 다시 눌러 주세요.'
         errorBox.innerHTML = art('expr-result-soso', { height: 56 })
         errorBox.append(text)
         errorBox.hidden = false

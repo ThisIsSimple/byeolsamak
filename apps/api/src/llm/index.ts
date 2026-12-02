@@ -15,9 +15,12 @@ export function createProviderFromEnv(env: EnvLike): LlmProvider {
   })
 }
 
+/** 풀이 캐시를 두는 시간. CACHE_TTL_SECONDS가 없거나 틀리면 7일. */
+export const DEFAULT_CACHE_TTL_SECONDS = 7 * 24 * 60 * 60
+
 export function cacheTtlSeconds(env: EnvLike): number {
   const parsed = Number(env.CACHE_TTL_SECONDS)
-  if (!Number.isFinite(parsed) || parsed <= 0) return 7 * 24 * 60 * 60
+  if (!Number.isFinite(parsed) || parsed <= 0) return DEFAULT_CACHE_TTL_SECONDS
   return Math.floor(parsed)
 }
 

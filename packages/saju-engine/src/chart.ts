@@ -718,21 +718,13 @@ function ymd(year: number, month: number, day: number): string {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
 }
 
-function kstFields(ms: number): { year: number; month: number; day: number; hour: number; minute: number } {
-  const shifted = new Date(ms + KST_OFFSET_MS)
-  return {
-    year: shifted.getUTCFullYear(),
-    month: shifted.getUTCMonth() + 1,
-    day: shifted.getUTCDate(),
-    hour: shifted.getUTCHours(),
-    minute: shifted.getUTCMinutes(),
-  }
+/** 2027–2028년의 한국 벽시계(UTC+9). 벽시계 필드와 표기는 clock.ts의 것을 쓴다. */
+function kstFields(ms: number): WallClock {
+  return fieldsOf(ms + KST_OFFSET_MS)
 }
 
 function formatKst(ms: number): string {
-  const fields = kstFields(ms)
-  const pad = (value: number) => String(value).padStart(2, '0')
-  return `${fields.year}-${pad(fields.month)}-${pad(fields.day)} ${pad(fields.hour)}:${pad(fields.minute)}`
+  return formatWall(kstFields(ms))
 }
 
 export function elementTotal(chart: Chart): number {
