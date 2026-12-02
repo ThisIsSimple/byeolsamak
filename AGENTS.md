@@ -46,7 +46,7 @@ SHA-256 캐시 키           계산 버전 + 프롬프트 버전 + 엔진 + 제�
 | --- | --- |
 | `packages/saju-engine/` | `@byeolsamak/saju-engine`. 입력 → 사주 JSON. manseryeok 의존, 순수 함수. 여기 이외에서 간지를 만들지 않는다 |
 | `packages/contracts/` | `@byeolsamak/contracts`. API 요청·응답 zod 스키마와 TS 타입. api와 web이 같이 import한다 |
-| `apps/api/src/reading/` | 주제, 프롬프트, 스키마, 사실 검사, 재시도 |
+| `apps/api/src/reading/` | 주제, 프롬프트, 스키마, 사실 검사, 재시도. 검증기들이 보는 글자 범위는 `text.ts`, 달 표가 있는 주제인지는 `themes.ts`의 `hasMonths()` 한 곳 |
 | `apps/api/src/llm/` | `LlmProvider`. Gemini와 mock |
 | `apps/api/src/cache/` | 메모리 캐시, Cloudflare KV 어댑터, 해시 키 |
 | `apps/api/src/api/app.ts` | Hono 앱. 런타임 의존 없음. `/v1`, 전환용 `/api/v1`, CORS |
@@ -86,7 +86,7 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 ## 규칙
 
 - 모델에게 연주·월주·일주·시주·오행 개수·대운·세운·월운을 계산하게 하지 않는다. `calculateChart()` 결과를 프롬프트에 넣고, 그 값만 인용하게 한다.
-- 풀이 JSON의 `factLine`은 서버가 만든 문자열과 같아야 한다. 본문의 한자 간지는 차트 허용 목록 안에 있어야 한다. `오행 목 N 화 N 토 N 금 N 수 N`이 있으면 개수가 차트와 같아야 한다. 틀리면 한 번 재시도하고, 또 틀리면 502다.
+- 풀이 JSON의 `factLine`은 서버가 만든 문자열과 같아야 한다. 본문의 한자 간지는 차트 허용 목록 안에 있어야 한다. `연주`·`월주`·`일주`·`시주` 바로 뒤의 간지는 한자든 한글(`일주 을사`)이든 그 사람의 원국과 같아야 한다. 오행 개수는 `오행 목 N 화 N 토 N 금 N 수 N`, `목 N개, 화 N개, …`, `목이 N개` 어느 꼴이든 차트와 같아야 한다. 이 검사는 맞는 문장을 거절하지 않는 쪽으로 둔다(`시주는 정해지지 않았어요`, `일주가 정미년을 만나면`, `금 기운은 6개월`은 주장이 아니다). 무엇을 주장으로 읽는지는 [docs/reading-schema.md](docs/reading-schema.md). 틀리면 한 번 재시도하고, 또 틀리면 502다. 502의 message는 고정 문장이고, 검증 사유는 로그(`reading_invalid`)에만 남긴다.
 - Gemini 호출은 `responseMimeType: application/json`과 zod에서 만든 `responseSchema`를 같이 보낸다. 검증 전에 `content`→`body` 같은 별칭을 고친다. 기본 모델은 `gemini-3.8-flash`이고, 2026-12-31까지 소개 단가는 입력 $0.75, 출력 $3.75 / 100만 토큰이다.
 - 2027년 세는나이가 15세 미만이면 연애, 크리스마스 연애, 돈·일의 투자·계약을 친구·가족·공부·용돈으로 바꾼다. 그 표현이 본문에 남으면 재시도한다.
 - 2027 달별 칸은 `keyword`, `score`, 조언 한 문장이다. 절기와 간지를 달별 문장에 다시 적지 않는다. 본문은 해요체다. intro는 손님마다 다르게 연다.
