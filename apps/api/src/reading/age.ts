@@ -1,5 +1,6 @@
 import type { Chart } from '@byeolsamak/saju-engine'
 import type { Reading } from './schema.js'
+import { collectText } from './text.js'
 import type { ThemeId } from './themes.js'
 
 /** 2027 세는나이. 만 나이가 아니다. */
@@ -26,16 +27,7 @@ export function checkMinorReading(
   charts: Chart[],
 ): { ok: true } | { ok: false; reason: string } {
   if (!readingIsMinor(charts)) return { ok: true }
-  const text = [
-    reading.intro,
-    reading.summary,
-    reading.outro,
-    ...reading.sections.flatMap((section) => [section.title, section.body]),
-    ...reading.scores.flatMap((score) => [score.label, score.note ?? '']),
-    reading.lucky.item,
-    ...(reading.months ?? []).flatMap((month) => [month.keyword, month.body]),
-  ].join('\n')
-  const found = text.match(ADULT_WORD)
+  const found = collectText(reading).match(ADULT_WORD)
   if (!found) return { ok: true }
   return {
     ok: false,

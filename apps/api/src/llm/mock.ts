@@ -3,7 +3,7 @@ import { readingIsMinor } from '../reading/age.js'
 import { weakestElement } from '../reading/facts.js'
 import type { PromptContext } from '../reading/prompts.js'
 import type { Reading } from '../reading/schema.js'
-import { THEMES } from '../reading/themes.js'
+import { THEMES, hasMonths } from '../reading/themes.js'
 import type { LlmProvider, LlmRequest, LlmResponse } from './types.js'
 
 const LUCKY: Record<string, { color: string; direction: string; item: string }> = {
@@ -67,7 +67,7 @@ export function renderMockReading(input: Envelope): Reading {
   const outro = input.preview
     ? '나머지는 대추야자 한 알을 주면 이어서 볼게요.'
     : '내일 밤에도 같은 자리에서 귀를 열어 둘게요.'
-  const needsMonths = !input.preview && input.theme !== 'compatibility' && THEMES[input.theme].months
+  const needsMonths = !input.preview && hasMonths(input.theme)
   const sections = input.preview
     ? [
         {

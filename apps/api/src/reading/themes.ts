@@ -64,6 +64,11 @@ export function isThemeId(value: string): value is ThemeId {
   return (THEME_IDS as readonly string[]).includes(value)
 }
 
+/** 본편에 열두 달 표가 있는 주제인가. 궁합은 주제가 아니고 달 표가 없다. 스키마, 프롬프트, 토큰 상한, mock이 이 한 곳을 본다. */
+export function hasMonths(theme: ThemeId | 'compatibility'): boolean {
+  return theme !== 'compatibility' && THEMES[theme].months
+}
+
 /** 2027 세는나이 15세 미만. 연애·투자·계약을 친구·가족·공부·용돈으로 바꾼다. */
 export const CHILD_INSTRUCTIONS: Partial<Record<ThemeId, string>> = {
   'love-2027':
@@ -80,6 +85,6 @@ export const CHILD_INSTRUCTIONS: Partial<Record<ThemeId, string>> = {
  */
 export function outputTokenLimit(theme: ThemeId | 'compatibility', preview: boolean): number {
   if (preview) return 2048
-  if (theme !== 'compatibility' && THEMES[theme].months) return 6144
+  if (hasMonths(theme)) return 6144
   return 4096
 }

@@ -1,6 +1,5 @@
 import { z } from 'zod'
-import type { ThemeId } from './themes.js'
-import { THEMES } from './themes.js'
+import { hasMonths, type ThemeId } from './themes.js'
 
 const sectionSchema = z.object({
   id: z.string().min(1).max(40),
@@ -42,8 +41,8 @@ const baseFields = {
   factLine: z.string().min(1),
 }
 
-export const readingSchema = (theme: ThemeId, preview: boolean) => {
-  const needsMonths = !preview && THEMES[theme].months
+export const readingSchema = (theme: ThemeId | 'compatibility', preview: boolean) => {
+  const needsMonths = !preview && hasMonths(theme)
   return z
     .object({
       ...baseFields,

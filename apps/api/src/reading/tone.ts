@@ -1,5 +1,6 @@
 import type { Chart } from '@byeolsamak/saju-engine'
 import type { Reading } from './schema.js'
+import { bodyParts } from './text.js'
 
 /**
  * 겁주는 예언과 단정. 최소 목록이다. 넓히면 재시도가 늘어 지연이 나빠진다.
@@ -24,12 +25,7 @@ const FORMAL_ENDING_LIMIT = 3
 const FORMAL_ENDING = /니다(?=[.!?…"'\s]|$)/g
 
 export function checkTone(reading: Reading, _charts: Chart[]): { ok: true } | { ok: false; reason: string } {
-  const body = [
-    reading.summary,
-    ...reading.sections.flatMap((section) => [section.title, section.body]),
-    ...reading.scores.flatMap((score) => [score.label, score.note ?? '']),
-    ...(reading.months ?? []).flatMap((month) => [month.keyword, month.body]),
-  ].join('\n')
+  const body = bodyParts(reading).join('\n')
   const text = [reading.intro, body, reading.outro, reading.lucky.item].join('\n')
   for (const { pattern, label } of FEAR_PATTERNS) {
     const found = pattern.exec(text)
