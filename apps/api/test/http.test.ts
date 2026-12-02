@@ -216,3 +216,20 @@ describe('CORS', () => {
     expect(corsHeaders(await app.request('/v1/health', { headers: { origin: OTHER } }))).toEqual([])
   })
 })
+
+describe('worker execution context', () => {
+  it('keeps the generation alive through ctx.waitUntil and still works without a context', async () => {
+    const app = makeApp()
+    const kept: Array<Promise<unknown>> = []
+    const ctx = { waitUntil: (work: Promise<unknown>) => void kept.push(work), passThroughOnException: () => {}, props: {} }
+    const post = () => new Request('https://api.saju.yeodam.ai/v1/readings/natal', { method: 'POST', headers: { 'content-type': 'application/json' }, body })
+    // Worker: fetch(request, env, ctx). 생성 한 번이 waitUntil에 걸린다.
+    expect((await app.fetch(post(), {}, ctx)).status).toBe(200)
+    expect(kept).toHaveLength(1)
+    // 캐시 히트는 걸 것이 없다.
+    expect((await app.fetch(post(), {}, ctx)).status).toBe(200)
+    expect(kept).toHaveLength(1)
+    // Node: 실행 문맥이 없어도 그대로 답한다.
+    expect((await makeApp().fetch(post())).status).toBe(200)
+  })
+})

@@ -56,6 +56,24 @@ describe('reading schema and claims', () => {
     expect(checkClaims(withBody('오행 목 4 화 1 토 2 금 0 수 1'), [chart]).ok).toBe(false)
     expect(checkClaims(withBody('2027 세운 丁未와 대운 壬午'), [chart]).ok).toBe(true)
     expect(checkClaims({ ...reading, factLine: expectedFactLine([chart]) }, [chart]).ok).toBe(false)
+
+    // 한글로 적은 간지도 라벨 뒤에서는 차트와 맞아야 한다.
+    const { year, month, day } = chart.pillars
+    expect(checkClaims(withBody(`일주 ${day.ko}예요.`), [chart]).ok).toBe(true)
+    expect(checkClaims(withBody(`일주는 ${day.ko}, 월주는 ${month.ko}예요.`), [chart]).ok).toBe(true)
+    expect(checkClaims(withBody(`일주 ${year.ko === day.ko ? '갑자' : year.ko}예요.`), [chart]).ok).toBe(false)
+    expect(checkClaims(withBody('월주는 갑자예요.'), [chart]).ok).toBe(false)
+    // 뒤에 다른 라벨이 오면 그 라벨의 간지다. 육십갑자에 없는 짝(정신, 정오)은 보통 낱말이다.
+    expect(checkClaims(withBody(`${day.ko} 일주 ${month.ko} 월주예요.`), [chart]).ok).toBe(true)
+    expect(checkClaims(withBody('일주 정신이 또렷하고, 일주일 정오마다 쉬어요.'), [chart]).ok).toBe(true)
+
+    // 풀어 쓴 오행 개수.
+    const e = chart.elements
+    expect(checkClaims(withBody(`목 ${e.목}개, 화 ${e.화}개, 토 ${e.토}개, 금 ${e.금}개, 수 ${e.수}개예요.`), [chart]).ok).toBe(true)
+    expect(checkClaims(withBody(`목 ${e.목 + 1}개, 화 ${e.화}개, 토 ${e.토}개, 금 ${e.금}개, 수 ${e.수}개예요.`), [chart]).ok).toBe(false)
+    expect(checkClaims(withBody(`목이 ${e.목}개로 가장 많아요.`), [chart]).ok).toBe(true)
+    expect(checkClaims(withBody(`수 기운은 ${e.수 + 1}개예요.`), [chart]).ok).toBe(false)
+    expect(checkClaims(withBody('변수 9개를 줄이고 점수 9개를 챙겨요.'), [chart]).ok).toBe(true)
   })
 
   it('prices the gemini-3.8-flash intro list price at 1400 KRW per USD', () => {
@@ -289,6 +307,40 @@ describe('deadline, upstream errors, in-flight sharing', () => {
     expect(String(logs[0].detail)).toContain('quota')
   })
 
+  it('does not retry a request error that would fail the same way again', async () => {
+    const denied = new ScriptedProvider(['http403', good])
+    const error = await run({ provider: denied, charts: [chart] }).catch((caught) => caught)
+    expect(error).toMatchObject({ status: 502, code: 'upstream_error' })
+    expect(denied.calls).toBe(1)
+    // 429는 잠깐 뒤면 풀리므로 한 번 더 부른다.
+    const busy = new ScriptedProvider(['http429', good])
+    expect((await run({ provider: busy, charts: [chart] })).attempts).toBe(2)
+  })
+
+  it('keeps the validation reason in the log, not in the response', async () => {
+    const logs: Array<Record<string, unknown>> = []
+    const error = await run({ provider: new ScriptedProvider(['nope', 'nope']), charts: [chart], log: (entry) => logs.push(entry) }).catch((caught) => caught)
+    expect(error).toMatchObject({ status: 502, code: 'invalid_model_output' })
+    expect(error.message).not.toContain('JSON')
+    expect(logs.filter((entry) => entry.event === 'reading_invalid').map((entry) => entry.reason)).toEqual([
+      'JSON으로 읽히지 않습니다.',
+      'JSON으로 읽히지 않습니다.',
+    ])
+  })
+
+  it('hands the generation to keepAlive so it outlives the request, also when it fails', async () => {
+    const kept: Array<Promise<unknown>> = []
+    const cache = new MemoryCache()
+    await run({ provider: new ScriptedProvider([good]), charts: [chart], cache, keepAlive: (work) => kept.push(work) })
+    expect(kept).toHaveLength(1)
+    // 캐시 히트는 만들 것이 없으므로 맡기지 않는다.
+    await run({ provider: new ScriptedProvider([good]), charts: [chart], cache, keepAlive: (work) => kept.push(work) })
+    expect(kept).toHaveLength(1)
+    await run({ provider: new ScriptedProvider(['nope', 'nope']), charts: [chart], keepAlive: (work) => kept.push(work) }).catch(() => undefined)
+    // 맡긴 프라미스는 거절되지 않는다(waitUntil에 처리되지 않은 거절을 남기지 않는다).
+    await expect(Promise.all(kept)).resolves.toHaveLength(2)
+  })
+
   it('shares one generation between concurrent requests with the same key', async () => {
     const provider = new ScriptedProvider([{ text: good, delayMs: 30 }, { text: good, delayMs: 30 }])
     const cache = new MemoryCache()
@@ -419,7 +471,7 @@ describe('cache key', () => {
 
 type Step = string | { text: string; truncated?: boolean; delayMs?: number }
 
-/** 정해 둔 응답을 차례로 낸다. 'timeout'은 timeoutMs 뒤에 끊기고, 'http503'은 오류 본문이 든 LlmError다. */
+/** 정해 둔 응답을 차례로 낸다. 'timeout'은 timeoutMs 뒤에 끊기고, 'http503'·'http403'·'http429'는 오류 본문이 든 LlmError다. */
 class ScriptedProvider implements LlmProvider {
   readonly id = 'mock' as const
   readonly model = 'scripted'
@@ -435,6 +487,8 @@ class ScriptedProvider implements LlmProvider {
       throw new LlmError('timeout', `Gemini가 ${request.timeoutMs} ms 안에 답하지 않았습니다.`)
     }
     if (step === 'http503') throw new LlmError('http', 'Gemini 오류 (503)', 503, '{"error":{"message":"quota exceeded for project 123"}}')
+    if (step === 'http403') throw new LlmError('http', 'Gemini 오류 (403)', 403, '{"error":{"message":"API key not valid"}}')
+    if (step === 'http429') throw new LlmError('http', 'Gemini 오류 (429)', 429, '{"error":{"message":"rate limited"}}')
     if (step === 'crash') throw new Error('secret stack detail')
     const reply = typeof step === 'string' ? { text: step } : step
     if (reply.delayMs) await new Promise((resolve) => setTimeout(resolve, reply.delayMs))

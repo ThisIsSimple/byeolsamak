@@ -75,8 +75,18 @@ export interface GenerateArgs {
   /** 같은 키의 동시 요청이 한 번만 생성하도록 isolate 안에서 나누는 표. */
   inflight?: InflightMap
   /** 제공자 오류 본문 같은, 응답에 싣지 않는 진단. 기본은 console.error. */
-  log?: (entry: Record<string, unknown>) => void
+  log?: LogFn
+  /**
+   * 생성 작업을 요청보다 오래 살려 둔다(Workers의 ctx.waitUntil. 런타임이 허용하는 시간까지다).
+   * 손님이 기다리다 나가도 받은 풀이가 캐시에 남고, 같은 키로 함께 기다리던 요청이 멈추지 않는다.
+   */
+  keepAlive?: (work: Promise<unknown>) => void
 }
+
+export type LogFn = (entry: Record<string, unknown>) => void
+
+/** 응답에 싣지 않는 진단은 JSON 한 줄로 stderr에 쓴다. */
+export const defaultLog: LogFn = (entry) => console.error(JSON.stringify(entry))
 
 export async function generateReading(args: GenerateArgs): Promise<ReadingOutcome> {
   const started = Date.now()
@@ -91,7 +101,7 @@ export async function generateReading(args: GenerateArgs): Promise<ReadingOutcom
   })
 
   const outcome = (generated: Generated, cache: 'hit' | 'miss', billed: boolean): ReadingOutcome => {
-    const usage: TokenUsage = billed ? generated.usage : { inputTokens: 0, outputTokens: 0, thoughtsTokens: 0 }
+    const usage: TokenUsage = billed ? generated.usage : ZERO
     return {
       theme: args.theme,
       preview: args.preview,
@@ -117,24 +127,27 @@ export async function generateReading(args: GenerateArgs): Promise<ReadingOutcom
   if (running) return outcome(await running, 'hit', false)
 
   const work = produce(args, key, started)
-  if (!args.inflight) return outcome(await work, 'miss', true)
-  args.inflight.set(key, work)
-  try {
-    return outcome(await work, 'miss', true)
-  } finally {
-    args.inflight.delete(key)
+  // 실패는 아래 await가 받는다. keepAlive 쪽에는 거절이 새지 않게 삼킨 것을 넘긴다.
+  args.keepAlive?.(work.catch(() => undefined))
+  const inflight = args.inflight
+  if (inflight) {
+    inflight.set(key, work)
+    // 표에서 지우는 일은 이 요청이 아니라 작업에 건다. 요청이 먼저 끊겨도 작업이 끝나면 지워진다.
+    const forget = () => void inflight.delete(key)
+    work.then(forget, forget)
   }
+  return outcome(await work, 'miss', true)
 }
 
 const ZERO: TokenUsage = { inputTokens: 0, outputTokens: 0, thoughtsTokens: 0 }
 
 async function produce(args: GenerateArgs, key: string, started: number): Promise<Generated> {
   const deadlineMs = args.deadlineMs ?? DEFAULT_DEADLINE_MS
-  const log = args.log ?? ((entry: Record<string, unknown>) => console.error(JSON.stringify(entry)))
-  const schema = schemaFor(args.theme, args.preview)
+  const log = args.log ?? defaultLog
+  const schema = readingSchema(args.theme, args.preview)
   const responseSchema = toGeminiSchema(schema)
   const context = promptContext(args)
-  const total: TokenUsage = { inputTokens: 0, outputTokens: 0, thoughtsTokens: 0 }
+  const total: TokenUsage = { ...ZERO }
   let estimatedTokens = false
   let retry: { reason: string; previous: string } | undefined
   let last: { kind: 'invalid' | 'timeout' | 'upstream'; reason: string } = { kind: 'invalid', reason: '출력이 비어 있습니다.' }
@@ -173,7 +186,8 @@ async function produce(args: GenerateArgs, key: string, started: number): Promis
         detail: error.detail,
       })
       retry = undefined
-      if (error.kind === 'timeout') break
+      // 시간 초과와, 다시 보내도 같은 답이 올 요청 오류(400·401·403·404)는 다시 부르지 않는다. 408·429와 5xx는 한 번 더 부른다.
+      if (error.kind === 'timeout' || isPermanent(error)) break
       continue
     }
     total.inputTokens += response.usage.inputTokens
@@ -198,13 +212,21 @@ async function produce(args: GenerateArgs, key: string, started: number): Promis
   if (last.kind === 'upstream') {
     throw new ReadingError(502, 'upstream_error', '풀이를 만드는 모델이 응답하지 않았습니다. 잠시 뒤 다시 시도해 주세요.')
   }
-  throw new ReadingError(502, 'invalid_model_output', `풀이 출력이 검증에 실패했습니다. ${last.reason}`)
+  // 검증 사유는 모델에게 주는 지시문이다. 로그(reading_invalid)에만 남기고 손님에게는 고정 문장을 준다.
+  throw new ReadingError(502, 'invalid_model_output', '풀이를 끝까지 다듬지 못했습니다. 다시 시도해 주세요.')
+}
+
+/** 잘못된 요청, 키 문제, 없는 모델. 같은 요청을 다시 보내도 같은 답이 온다. */
+const PERMANENT_STATUS = new Set([400, 401, 403, 404])
+
+function isPermanent(error: LlmError): boolean {
+  return error.kind === 'http' && error.status !== undefined && PERMANENT_STATUS.has(error.status)
 }
 
 function validate(
   text: string,
   truncated: boolean,
-  schema: ReturnType<typeof schemaFor>,
+  schema: ReturnType<typeof readingSchema>,
   charts: Chart[],
 ): { ok: true; reading: Reading } | { ok: false; reason: string } {
   const parsed = parseModelJson(text)
@@ -225,8 +247,7 @@ async function readCache(args: GenerateArgs, key: string): Promise<Reading | nul
   try {
     const cached = await args.cache.get(key)
     if (!cached) return null
-    const schema = schemaFor(args.theme, args.preview)
-    const parsed = schema.safeParse(JSON.parse(cached))
+    const parsed = readingSchema(args.theme, args.preview).safeParse(JSON.parse(cached))
     return parsed.success ? parsed.data : null
   } catch {
     return null
@@ -239,12 +260,6 @@ async function writeCache(args: GenerateArgs, key: string, reading: Reading): Pr
   } catch {
     // 저장 실패는 다음 요청이 다시 만들 뿐이다.
   }
-}
-
-function schemaFor(theme: ThemeId | 'compatibility', preview: boolean) {
-  // 궁합은 12개월 표가 없는 주제와 같은 모양이다.
-  if (theme === 'compatibility') return readingSchema('christmas-love', preview)
-  return readingSchema(theme, preview)
 }
 
 function parseModelJson(text: string): { ok: true; value: unknown } | { ok: false; reason: string } {

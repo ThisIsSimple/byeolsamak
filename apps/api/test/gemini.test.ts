@@ -94,6 +94,21 @@ describe('GeminiProvider', () => {
     expect(calls[2].body.generationConfig.thinkingConfig).toBeUndefined()
   })
 
+  it('resends without thinkingConfig for every call that sent it, even when two calls fail at once', async () => {
+    const unsupported = {
+      status: 400,
+      body: { error: { code: 400, message: 'Thinking level minimal is not supported for this model.', status: 'INVALID_ARGUMENT' } },
+    }
+    const { impl, calls } = fakeFetch([unsupported, unsupported, ok('{"a":1}'), ok('{"a":2}')])
+    const provider = new GeminiProvider({ apiKey: KEY, fetchImpl: impl, thinkingLevel: 'minimal' })
+    // 첫 호출이 필드를 비운 뒤에 둘째 호출의 400이 도착해도, 둘째 호출은 자기가 보낸 값을 보고 다시 보낸다.
+    const [first, second] = await Promise.all([provider.complete(request), provider.complete(request)])
+    expect([first.text, second.text].sort()).toEqual(['{"a":1}', '{"a":2}'])
+    expect(calls).toHaveLength(4)
+    expect(calls[2].body.generationConfig.thinkingConfig).toBeUndefined()
+    expect(calls[3].body.generationConfig.thinkingConfig).toBeUndefined()
+  })
+
   it('does not resend on a 400 that is not about thinking', async () => {
     const { impl, calls } = fakeFetch([{ status: 400, body: { error: { message: 'Invalid JSON payload' } } }])
     const provider = new GeminiProvider({ apiKey: KEY, fetchImpl: impl })
