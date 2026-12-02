@@ -4,6 +4,13 @@ import { esc, icon } from './ui.js'
 
 const STORE_KEY = 'byeolsamak:lastPerson'
 
+/**
+ * 계산 엔진이 받는 가장 이른 생일(양력). 그 전은 표준시가 없던 때라 계산하지 않는다.
+ * 정본은 packages/saju-engine의 SUPPORTED_RANGE.from이고, 화면은 엔진을 번들에 넣지 않으려고 값만 맞춰 둔다.
+ */
+const EARLIEST_SOLAR = 19080401
+const EARLIEST_MESSAGE = '1908년 4월 1일부터의 생일만 볼 수 있어요.'
+
 export interface StoredPerson {
   nickname: string
   gender: string
@@ -215,7 +222,10 @@ export function validatePerson(form: HTMLFormElement, prefix = '', quiet = false
     const real = new Date(Date.UTC(y, m - 1, day))
     const solarOk = real.getUTCFullYear() === y && real.getUTCMonth() === m - 1 && real.getUTCDate() === day
     const lunarOk = m >= 1 && m <= 12 && day >= 1 && day <= 30
-    if (y < 1900 || y > new Date().getFullYear()) fail('date', date, `태어난 해는 1900년부터 ${new Date().getFullYear()}년 사이로 적어 주세요.`)
+    const thisYear = new Date().getFullYear()
+    // 음력은 양력으로 바꿔야 정확한 경계를 알 수 있어 해만 본다. 1908년 초의 음력 생일은 서버가 가른다.
+    if (y > thisYear) fail('date', date, `태어난 해는 ${thisYear}년까지만 적을 수 있어요.`)
+    else if (lunar ? y < Math.floor(EARLIEST_SOLAR / 10000) : Number(d) < EARLIEST_SOLAR) fail('date', date, EARLIEST_MESSAGE)
     else if (lunar ? !lunarOk : !solarOk) fail('date', date, '달력에 없는 날짜예요. 한 번만 다시 봐 주세요.')
     else if (!quiet) clearError(root, 'date', date)
   }
