@@ -8,7 +8,7 @@ import type { LlmProvider, LlmRequest, LlmResponse } from '../src/llm/types.js'
 import { buildMessages, promptContext, type PromptContext } from '../src/reading/prompts.js'
 import { generateReading } from '../src/reading/service.js'
 import { readingLength } from '../src/reading/text.js'
-import { THEME_IDS, areasOf, hasMonths, outlineOf, partsOf, type PartId, type ThemeId } from '../src/reading/themes.js'
+import { THEME_IDS, areasOf, areasOfPart, hasMonths, outlineOf, partsOf, type PartId, type ThemeId } from '../src/reading/themes.js'
 
 // 지어낸 입력이다. 실제 사람의 생일이 아니다.
 const person = {
@@ -61,12 +61,29 @@ function run(overrides: Partial<Parameters<typeof generateReading>[0]> & { provi
 describe('a long reading in parts', () => {
   it('splits the full reading of every theme, with a months part only where there is a month table', () => {
     for (const theme of THEME_IDS) {
-      expect(partsOf(theme, false), theme).toEqual(hasMonths(theme) ? ['opening', 'areas', 'months'] : ['opening', 'areas'])
+      expect(partsOf(theme, false), theme).toEqual(
+        hasMonths(theme) ? ['opening', 'areas-a', 'areas-b', 'months'] : ['opening', 'areas-a', 'areas-b'],
+      )
       expect(partsOf(theme, true), theme).toEqual(['whole'])
     }
-    expect(partsOf('natal', false)).toEqual(['opening', 'areas'])
+    expect(partsOf('natal', false)).toEqual(['opening', 'areas-a', 'areas-b'])
     // 궁합은 한 번에 받는다.
     expect(partsOf('compatibility', false)).toEqual(['whole'])
+  })
+
+  it('halves the area cards between the two area parts, the first taking the odd one', () => {
+    for (const theme of THEME_IDS) {
+      for (const minor of [false, true]) {
+        const first = areasOfPart(theme, minor, 'areas-a')
+        const second = areasOfPart(theme, minor, 'areas-b')
+        expect([...first, ...second], theme).toEqual(areasOf(theme, minor))
+        expect(second.length, theme).toBeGreaterThan(0)
+        expect(first.length - second.length, theme).toBeGreaterThanOrEqual(0)
+        expect(first.length - second.length, theme).toBeLessThanOrEqual(1)
+      }
+    }
+    expect(areasOfPart('natal', false, 'areas-a').map((area) => area.id)).toEqual(['talent', 'work', 'wealth'])
+    expect(areasOfPart('natal', false, 'areas-b').map((area) => area.id)).toEqual(['relations', 'daeun'])
   })
 
   it('passes the mock parts of every theme through the schema and the checks, for an adult and a child', async () => {
@@ -108,32 +125,37 @@ describe('a long reading in parts', () => {
   it('words the opening and the area cards for the theme, not for the year, where the theme is not about 2027', () => {
     const user = (theme: ThemeId, part: PartId) => buildMessages({ theme, preview: false, charts: [chart], part })[1].content
     expect(user('new-year-2027', 'opening')).toContain('- keywords: 한 해의 열쇠말 3개.')
-    expect(user('new-year-2027', 'areas')).toContain('2027년에 해 볼 일 한 가지 2문장')
+    expect(user('new-year-2027', 'areas-a')).toContain('2027년에 해 볼 일 한 가지 2문장')
     expect(user('natal', 'opening')).toContain('- keywords: 타고난 결의 열쇠말 3개.')
     expect(user('natal', 'opening')).toContain("긴 풀이라 2부분(")
-    expect(user('natal', 'areas')).toContain('평소에 해 볼 일 한 가지 2문장')
-    expect(user('natal', 'areas')).toContain("- daeun: '대운의 흐름' 칸.")
-    expect(user('natal', 'areas')).not.toContain('2027년에 해 볼 일')
-    // 크리스마스: 이틀이 드는 세운·월운 줄이 두 조각 모두에 있고, 근거 줄의 보기에 2027 세운을 적지 않는다.
-    for (const part of ['opening', 'areas'] as const) {
+    // 영역 칸을 두 번에 받아도 모델에게는 한 부분이다.
+    expect(user('natal', 'areas-b')).toContain("긴 풀이라 2부분(")
+    expect(user('new-year-2027', 'areas-a')).toContain("긴 풀이라 3부분(")
+    expect(user('natal', 'areas-a')).toContain('평소에 해 볼 일 한 가지 2문장')
+    expect(user('natal', 'areas-b')).toContain("- daeun: '대운의 흐름' 칸.")
+    expect(user('natal', 'areas-a')).not.toContain("- daeun:")
+    for (const part of ['areas-a', 'areas-b'] as const) expect(user('natal', part), part).not.toContain('2027년에 해 볼 일')
+    // 크리스마스: 이틀이 드는 세운·월운 줄이 조각 모두에 있고, 근거 줄의 보기에 2027 세운을 적지 않는다.
+    for (const part of ['opening', 'areas-a', 'areas-b'] as const) {
       expect(user('christmas-love', part), part).toContain('크리스마스(2026년 12월 24일·25일): 세운 丙午(병오)')
       expect(user('christmas-love', part), part).toContain("'일간 ○ ○행, 세운 ○○ 식신, 월운 ○○ 정재'")
       expect(user('christmas-love', part), part).toContain('24일과 25일의 차이를 간지나 십신으로 설명하지 않는다.')
       expect(user('christmas-love', part), part).toContain("'새해로 가는 길' 칸에서만 말한다.")
     }
-    expect(user('christmas-love', 'areas')).toContain('이번 크리스마스 무렵에 해 볼 일 한 가지 2문장')
+    for (const part of ['areas-a', 'areas-b'] as const) expect(user('christmas-love', part), part).toContain('이번 크리스마스 무렵에 해 볼 일 한 가지 2문장')
     // 단정하는 낱말을 쓰지 말라는 줄은 조각마다 있다.
     for (const part of partsOf('love-2027', false)) expect(user('love-2027', part), part).toContain('"반드시", "무조건"을 쓰지 않는다.')
-    expect(user('love-2027', 'areas')).toContain("- meeting: '새 인연' 칸.")
-    expect(user('money-work-2027', 'areas')).toContain("- income: '들어오는 돈' 칸.")
+    expect(user('love-2027', 'areas-a')).toContain("- meeting: '새 인연' 칸.")
+    expect(user('money-work-2027', 'areas-a')).toContain("- income: '들어오는 돈' 칸.")
+    expect(user('money-work-2027', 'areas-b')).toContain("- craft: '일하는 방식' 칸.")
     expect(user('money-work-2027', 'months')).toContain('2027 월운(')
   })
 
-  it('asks for the three parts at once and joins them in order', async () => {
+  it('asks for the four parts at once and joins them in order', async () => {
     const provider = new PartProvider()
     const outcome = await run({ provider })
-    expect(provider.requests.map((item) => item.part)).toEqual(['opening', 'areas', 'months'])
-    expect(provider.requests.map((item) => item.request.maxOutputTokens)).toEqual([6144, 10240, 10240])
+    expect(provider.requests.map((item) => item.part)).toEqual(['opening', 'areas-a', 'areas-b', 'months'])
+    expect(provider.requests.map((item) => item.request.maxOutputTokens)).toEqual([6144, 8192, 8192, 10240])
     const { reading } = outcome
     // 칸의 id와 제목은 서버가 붙인다.
     expect(reading.sections.map((section) => [section.id, section.title])).toEqual([
@@ -158,8 +180,8 @@ describe('a long reading in parts', () => {
     // 손님 라벨은 모든 칸에서 닉네임으로 바뀐다.
     expect(JSON.stringify(reading)).not.toContain('손님')
     expect(reading.summary).toContain('모래님')
-    // 조각 셋의 토큰을 더한다. 시도 횟수는 가장 여러 번 부른 조각의 것이다.
-    expect(outcome.usage).toMatchObject({ inputTokens: 30, outputTokens: 60 })
+    // 조각 넷의 토큰을 더한다. 시도 횟수는 가장 여러 번 부른 조각의 것이다.
+    expect(outcome.usage).toMatchObject({ inputTokens: 40, outputTokens: 80 })
     expect(outcome.attempts).toBe(1)
     expect(outcome.cache).toBe('miss')
     expect(readingLength(reading)).toBeGreaterThan(2500)
@@ -168,22 +190,31 @@ describe('a long reading in parts', () => {
   it('gives each part only the facts it writes about', () => {
     const user = (part: PartId) => buildMessages({ theme: 'new-year-2027', preview: false, charts: [chart], part })[1].content
     expect(user('months')).toContain('2027 월운(')
-    for (const part of ['opening', 'areas'] as const) expect(user(part), part).not.toContain('2027 월운(')
+    for (const part of ['opening', 'areas-a', 'areas-b'] as const) expect(user(part), part).not.toContain('2027 월운(')
     expect(user('opening')).toContain('행운 기준')
     expect(user('opening')).toContain('[factLine]')
     expect(user('opening')).toContain('[장면]')
-    for (const part of ['areas', 'months'] as const) {
+    for (const part of ['areas-a', 'areas-b', 'months'] as const) {
       expect(user(part), part).not.toContain('행운 기준')
       expect(user(part), part).not.toContain('[factLine]')
       expect(user(part), part).not.toContain('[장면]')
     }
-    expect(user('areas')).toContain("- money: '돈' 칸.")
+    // 영역 조각은 자기 칸만 받아 쓰고, 나머지 칸은 이름만 듣는다.
+    expect(user('areas-a')).toContain("- money: '돈' 칸.")
+    expect(user('areas-a')).toContain("- work: '일' 칸.")
+    expect(user('areas-a')).not.toContain('- relations:')
+    expect(user('areas-a')).toContain('영역별 풀이는 모두 4칸(돈, 일, 관계, 몸과 생활)이고, 여기서는 그중 아래 2칸만 그 키 이름으로 쓴다. 나머지 칸(관계, 몸과 생활)은 다른 곳에서 쓰니')
+    expect(user('areas-b')).toContain("- relations: '관계' 칸.")
+    expect(user('areas-b')).toContain("- living: '몸과 생활' 칸.")
+    expect(user('areas-b')).not.toContain('- money:')
+    expect(user('areas-b')).toContain('나머지 칸(돈, 일)은 다른 곳에서 쓰니')
     // 어린 손님에게는 영역 칸이 바뀐다.
-    const kid = buildMessages({ theme: 'new-year-2027', preview: false, charts: [child], part: 'areas' })[1].content
+    const kid = buildMessages({ theme: 'new-year-2027', preview: false, charts: [child], part: 'areas-a' })[1].content
     expect(kid).toContain("- pocket: '용돈' 칸.")
     expect(kid).not.toContain("'돈' 칸")
+    expect(kid).not.toMatch(/\(돈, 일/)
     // 조각마다 프롬프트가 다르므로 캐시 키도 다르다. mock이 읽는 context에 조각이 들어 있다.
-    expect(promptContext({ theme: 'new-year-2027', preview: false, charts: [chart], part: 'areas' }).part).toBe('areas')
+    expect(promptContext({ theme: 'new-year-2027', preview: false, charts: [chart], part: 'areas-b' }).part).toBe('areas-b')
     expect(promptContext({ theme: 'natal', preview: false, charts: [chart] }).part).toBe('whole')
   })
 
@@ -202,20 +233,24 @@ describe('a long reading in parts', () => {
   it('asks again only for the part that failed, with the reason', async () => {
     const logs: Array<Record<string, unknown>> = []
     const provider = new PartProvider({
-      areas: [(value) => ({ ...value, money: { ...value.money, body: '짧아요.' } })],
+      'areas-a': [(value) => ({ ...value, money: { ...value.money, body: '짧아요.' } })],
       months: [(value) => ({ ...value, timing: { ...value.timing, body: `${value.timing.body} 일주 甲子예요.` } })],
     })
     const outcome = await run({ provider, log: (entry) => logs.push(entry) })
     expect(provider.calls('opening')).toBe(1)
-    expect(provider.calls('areas')).toBe(2)
+    // 영역 칸의 절반이 거절되어도 나머지 절반은 다시 받지 않는다.
+    expect(provider.calls('areas-a')).toBe(2)
+    expect(provider.calls('areas-b')).toBe(1)
     expect(provider.calls('months')).toBe(2)
     expect(outcome.attempts).toBe(2)
     const retries = provider.requests.filter((item) => item.request.messages.length === 3)
-    expect(retries.map((item) => item.part).sort()).toEqual(['areas', 'months'])
-    expect(retries.find((item) => item.part === 'areas')?.request.messages[2].content).toContain('money.body: 너무 짧다')
+    expect(retries.map((item) => item.part).sort()).toEqual(['areas-a', 'months'])
+    expect(retries.find((item) => item.part === 'areas-a')?.request.messages[2].content).toContain('money.body: 너무 짧다')
     expect(retries.find((item) => item.part === 'months')?.request.messages[2].content).toContain('차트에 없는 간지: 甲子')
     // 로그에는 어느 조각의 일인지 적힌다.
-    expect(logs.filter((entry) => entry.event === 'reading_invalid').map((entry) => entry.part).sort()).toEqual(['areas', 'months'])
+    expect(logs.filter((entry) => entry.event === 'reading_invalid').map((entry) => entry.part).sort()).toEqual(['areas-a', 'months'])
+    // 다시 받은 절반과 한 번에 받은 절반이 순서대로 이어진다.
+    expect(outcome.reading.scores.map((score) => score.key)).toEqual(['money', 'work', 'relations', 'living'])
   })
 
   it('keeps the parts that passed when one fails, so the next request only redoes that one', async () => {
@@ -224,17 +259,17 @@ describe('a long reading in parts', () => {
     const provider = new PartProvider({ months: [broken, broken] })
     const error = await run({ provider, cache }).catch((caught) => caught)
     expect(error).toMatchObject({ status: 502, code: 'invalid_model_output' })
-    expect(provider.requests).toHaveLength(4)
+    expect(provider.requests).toHaveLength(5)
 
     const again = await run({ provider, cache })
-    expect(provider.requests).toHaveLength(5)
+    expect(provider.requests).toHaveLength(6)
     expect(provider.requests.at(-1)?.part).toBe('months')
     expect(again.cache).toBe('miss')
     expect(again.reading.months).toHaveLength(12)
     expect(again.usage).toMatchObject({ inputTokens: 10, outputTokens: 20 })
 
     const third = await run({ provider, cache })
-    expect(provider.requests).toHaveLength(5)
+    expect(provider.requests).toHaveLength(6)
     expect(third.cache).toBe('hit')
     expect(third.usage).toMatchObject({ inputTokens: 0, outputTokens: 0, estimatedKrw: 0 })
   })
@@ -244,7 +279,7 @@ describe('a long reading in parts', () => {
     if (edge.uncertain.length === 0 || !edge.boundary) throw new Error('절입 경계 픽스처가 아니다')
     const user = (part: PartId) => buildMessages({ theme: 'new-year-2027', preview: false, charts: [edge], part })[1].content
     expect(user('opening')).toContain('summary나 첫 section에서')
-    expect(user('areas')).toContain('안내는 여는 부분에서 한다')
+    for (const part of ['areas-a', 'areas-b'] as const) expect(user(part), part).toContain('안내는 여는 부분에서 한다')
     const outcome = await run({ provider: new PartProvider(), charts: [edge] })
     expect(outcome.reading.summary).toContain(edge.boundary.term)
   })
@@ -266,7 +301,7 @@ describe('a long reading in parts', () => {
     expect(preview.outline).toEqual(full.outline)
     expect(preview.reading.sections.length).toBeLessThanOrEqual(2)
     expect(preview.reading.keywords).toBeUndefined()
-    // 달 표가 없는 주제의 본편은 두 조각이고, 달과 '좋은 때' 칸이 없다.
+    // 달 표가 없는 주제의 본편에는 열두 달 조각이 없고, 달과 '좋은 때' 칸이 없다.
     const natal = readingResponseSchema.parse(
       await (
         await app.request('/v1/readings/natal', {

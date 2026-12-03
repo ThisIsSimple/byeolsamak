@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { areasOf, hasMonths, type PartId, type ThemeId } from './themes.js'
+import { areasOfPart, hasMonths, type PartId, type ThemeId } from './themes.js'
 
 const sectionSchema = z.object({
   id: z.string().min(1).max(40),
@@ -133,7 +133,7 @@ export function partSchema(theme: ThemeId | 'compatibility', preview: boolean, p
   if (part === 'whole' || theme === 'compatibility') return readingSchema(theme, preview)
   if (part === 'opening') return openingSchema
   if (part === 'months') return monthsPartSchema
-  return z.object(Object.fromEntries(areasOf(theme, minor).map((area) => [area.id, areaSchema])))
+  return z.object(Object.fromEntries(areasOfPart(theme, minor, part).map((area) => [area.id, areaSchema])))
 }
 
 /**

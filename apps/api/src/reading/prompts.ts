@@ -8,9 +8,12 @@ import {
   THEMES,
   TIMING_SECTION,
   areasOf,
+  areasOfPart,
   hasChristmas,
+  isAreasPart,
   longWording,
   partsOf,
+  type Area,
   type PartId,
   type ThemeId,
 } from './themes.js'
@@ -146,9 +149,11 @@ function wholeShape(input: PromptInput, voice: PersonaVoice): string {
     : `본편이다. intro 1~2문장${hint(voice.fullIntroHint)}, summary 2문장, sections 3개(각 3~4문장), scores 2~3개(note 한 문장), lucky, outro 1~2문장. months는 넣지 않는다.`
 }
 
+/** 모델에게 말하는 부분의 이름. 영역 칸은 두 조각으로 받지만 풀이에서는 한 부분이라 이름이 같다. */
 const PART_NAMES: Record<Exclude<PartId, 'whole'>, string> = {
   opening: '여는 부분(여는 말, 총평, 타고난 결, 행운)',
-  areas: '영역별 풀이',
+  'areas-a': '영역별 풀이',
+  'areas-b': '영역별 풀이',
   months: '열두 달',
 }
 
@@ -165,10 +170,10 @@ const basisRule = (example: string) =>
  */
 function partShape(input: PromptInput, part: Exclude<PartId, 'whole'>, minor: boolean): string {
   const theme = input.theme as ThemeId
-  const all = partsOf(theme, false).filter((id): id is Exclude<PartId, 'whole'> => id !== 'whole')
+  const all = [...new Set(partsOf(theme, false).flatMap((id) => (id === 'whole' ? [] : [PART_NAMES[id]])))]
   const words = longWording(theme)
   const basis = basisRule(words.basis)
-  const head = `본편이다. 긴 풀이라 ${all.length}부분(${all.map((id) => PART_NAMES[id]).join(' / ')})으로 나눠 쓰고, 지금은 그중 '${PART_NAMES[part]}'만 쓴다. 다른 부분의 몫을 여기서 길게 쓰지 않는다. 길게 쓰되 같은 뜻의 문장을 늘이지 말고, 문장마다 새 근거나 새 할 일을 담는다.`
+  const head = `본편이다. 긴 풀이라 ${all.length}부분(${all.join(' / ')})으로 나눠 쓰고, 지금은 그중 '${PART_NAMES[part]}'만 쓴다. 다른 부분의 몫을 여기서 길게 쓰지 않는다. 길게 쓰되 같은 뜻의 문장을 늘이지 말고, 문장마다 새 근거나 새 할 일을 담는다.`
   if (part === 'opening') {
     return [
       head,
@@ -182,11 +187,14 @@ function partShape(input: PromptInput, part: Exclude<PartId, 'whole'>, minor: bo
       basis,
     ].join('\n')
   }
-  if (part === 'areas') {
-    const areas = areasOf(theme, minor)
+  if (isAreasPart(part)) {
+    const areas = areasOfPart(theme, minor, part)
+    const titles = (list: Area[]) => list.map((area) => area.title).join(', ')
+    const everyArea = areasOf(theme, minor)
+    const others = everyArea.filter((area) => !areas.includes(area))
     return [
       head,
-      `아래 ${areas.length}칸을 그 키 이름으로 쓴다.`,
+      `영역별 풀이는 모두 ${everyArea.length}칸(${titles(everyArea)})이고, 여기서는 그중 아래 ${areas.length}칸만 그 키 이름으로 쓴다. 나머지 칸(${titles(others)})은 다른 곳에서 쓰니 그 칸이 다룰 이야기를 여기서 풀지 않는다.`,
       ...areas.map((area) => `- ${area.id}: '${area.title}' 칸. ${area.focus}.`),
       '칸마다 basis 한 줄, body 7~8문장(400자 이상), score(0~100), note 한 문장(점수의 이유).',
       `body는 근거(어느 기둥·십신·대운·세운인지) 2문장 → 풀이 3~4문장 → ${words.todo} 한 가지 2문장의 순서로 쓴다. 그 칸이 보는 십신이 [사실]에 없으면 없다고 밝히고, 있는 것으로 풀이한다.`,

@@ -5,7 +5,7 @@
 export { CALC_VERSION, ENGINE, FORTUNE_YEAR } from '@byeolsamak/saju-engine'
 
 /** Bump when prompt text changes so cached readings are not reused. */
-export const PROMPT_VERSION = '7'
+export const PROMPT_VERSION = '8'
 
 /**
  * 일일 풀이(POST /v1/readings/daily)의 프롬프트·검사 버전. 일일 풀이의 캐시 키에만 들어간다.
