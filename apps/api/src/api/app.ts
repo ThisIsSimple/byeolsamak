@@ -15,7 +15,8 @@ import { DEFAULT_CACHE_TTL_SECONDS } from '../llm/index.js'
 import { priceRatesFromEnv, type PriceRates } from '../llm/pricing.js'
 import type { LlmProvider } from '../llm/types.js'
 import { ReadingError, defaultLog, generateReading, type GenerateArgs, type InflightMap, type LogFn, type ReadingOutcome } from '../reading/service.js'
-import { THEMES, isThemeId } from '../reading/themes.js'
+import { readingIsMinor } from '../reading/age.js'
+import { THEMES, isThemeId, outlineOf } from '../reading/themes.js'
 import { DEFAULT_CORS_ORIGINS } from './cors.js'
 import { inputError } from './input.js'
 
@@ -204,6 +205,7 @@ function chartView(chart: Chart): ChartView {
 
 function toResponse(outcome: ReadingOutcome, requestId: string): ReadingResponse {
   const title = outcome.theme === 'compatibility' ? '궁합' : THEMES[outcome.theme].title
+  const outline = outlineOf(outcome.theme, readingIsMinor(outcome.charts))
   return {
     requestId,
     theme: outcome.theme,
@@ -215,6 +217,7 @@ function toResponse(outcome: ReadingOutcome, requestId: string): ReadingResponse
     model: outcome.model,
     sample: outcome.provider === 'mock',
     charts: outcome.charts.map(chartView),
+    ...(outline ? { outline } : {}),
     reading: outcome.reading,
     usage: outcome.usage,
   }

@@ -186,7 +186,8 @@ describe('the text the validators read', () => {
     const plain = mockReading('natal', false, [chart])
     expect(plain.months).toBeUndefined()
     expect(collectText(plain)).toContain(plain.factLine)
-    expect(bodyParts(plain)).toHaveLength(1 + plain.sections.length * 2 + plain.scores.length * 2)
+    // summary, 칸마다 제목·근거 줄·본문, 점수마다 이름·설명, 행운의 설명. 없는 칸은 빈 글자다.
+    expect(bodyParts(plain)).toHaveLength(1 + plain.sections.length * 3 + plain.scores.length * 2 + 1)
   })
 
   it('finds a false pillar or count in every field a guest reads', () => {

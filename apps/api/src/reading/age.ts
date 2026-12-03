@@ -1,5 +1,5 @@
 import type { Chart } from '@byeolsamak/saju-engine'
-import type { Reading } from './schema.js'
+import type { ReadingPart } from './schema.js'
 import { collectText } from './text.js'
 import type { ThemeId } from './themes.js'
 
@@ -23,7 +23,7 @@ export function isAdultTheme(theme: ThemeId | 'compatibility'): boolean {
 }
 
 export function checkMinorReading(
-  reading: Reading,
+  reading: ReadingPart,
   charts: Chart[],
 ): { ok: true } | { ok: false; reason: string } {
   if (!readingIsMinor(charts)) return { ok: true }

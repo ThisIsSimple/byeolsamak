@@ -179,17 +179,20 @@ describe('guest placeholder', () => {
     expect(second.reading.summary).toContain('바람님')
     expect(second.reading.summary).not.toContain('윤슬')
     expect(second.reading.factLine.startsWith('바람 사주')).toBe(true)
-    // 저장된 값에는 닉네임도 생년월일도 없다.
-    expect(cache.values).toHaveLength(1)
-    expect(cache.values[0]).not.toContain('윤슬')
-    expect(cache.values[0]).not.toContain('1995')
-    expect(cache.values[0]).toContain('손님')
-    expect(cache.keys[0]).toMatch(/^reading:[0-9a-f]{64}$/)
+    // 긴 본편은 조각마다 따로 저장한다. 저장된 값에는 닉네임도 생년월일도 없다.
+    expect(cache.values).toHaveLength(3)
+    for (const value of cache.values) {
+      expect(value).not.toContain('윤슬')
+      expect(value).not.toContain('1995')
+    }
+    expect(cache.values.join('')).toContain('손님')
+    for (const key of cache.keys) expect(key).toMatch(/^reading:[0-9a-f]{64}$/)
     // 다른 명식, 다른 주제, preview는 다른 키다.
     expect((await run({ provider, cache, theme: 'new-year-2027', charts: [calculateChart({ ...request, date: '1995-03-16' })] })).cache).toBe('miss')
     expect((await run({ provider, cache, theme: 'natal', charts: [chart] })).cache).toBe('miss')
     expect((await run({ provider, cache, theme: 'new-year-2027', preview: true, charts: [chart] })).cache).toBe('miss')
-    expect(new Set(cache.keys).size).toBe(4)
+    // 신년운세 본편 3조각 × 명식 2개, 타고난 사주 1, 미리보기 1.
+    expect(new Set(cache.keys).size).toBe(8)
   })
 
   it('serves a reading when the cache throws', async () => {
@@ -264,9 +267,9 @@ describe('deadline, upstream errors, in-flight sharing', () => {
   const good = JSON.stringify(mockReading('natal', false, [chart]))
 
   it('gives the first attempt the whole deadline and the theme its output cap', async () => {
-    const provider = new ScriptedProvider([good, JSON.stringify(mockReading('new-year-2027', false, [chart])), JSON.stringify(mockReading('natal', true, [chart]))])
+    const provider = new ScriptedProvider([good, JSON.stringify(mockReading('money-work-2027', false, [chart])), JSON.stringify(mockReading('natal', true, [chart]))])
     await run({ provider, charts: [chart], deadlineMs: 10_000 })
-    await run({ provider, charts: [chart], theme: 'new-year-2027' })
+    await run({ provider, charts: [chart], theme: 'money-work-2027' })
     await run({ provider, charts: [chart], preview: true })
     expect(provider.requests[0].timeoutMs).toBeGreaterThan(9900)
     expect(provider.requests[0].timeoutMs).toBeLessThanOrEqual(10_000)

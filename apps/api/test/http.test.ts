@@ -258,8 +258,8 @@ describe('personal data', () => {
       expect(response.status).toBe(200)
       const text = await response.text()
       const json = JSON.parse(text) as Record<string, unknown> & { requestId: string; charts: Array<Record<string, unknown>>; reading: unknown }
-      // 응답에는 계약에 적힌 필드만 있다.
-      expect(Object.keys(json).sort()).toEqual(Object.keys(readingResponseSchema.shape).sort())
+      // 응답에는 계약에 적힌 필드만 있다. outline은 긴 본편이 있는 주제에만 온다(칸 제목뿐이다).
+      expect(Object.keys(json).sort()).toEqual(Object.keys(readingResponseSchema.shape).filter((key) => key !== 'outline').sort())
       for (const chart of json.charts) expect(Object.keys(chart).sort()).toEqual(['caveats', 'elements', 'pillars', 'uncertain'])
       expect(json.requestId).toMatch(UUID)
       expect(response.headers.get('x-request-id')).toBe(json.requestId)

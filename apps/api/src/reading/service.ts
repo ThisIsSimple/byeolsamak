@@ -3,15 +3,16 @@ import { readingCacheKey } from '../cache/key.js'
 import type { ReadingCache } from '../cache/memory.js'
 import { estimateKrw, type PriceRates } from '../llm/pricing.js'
 import { LlmError, type LlmProvider, type TokenUsage } from '../llm/types.js'
-import { checkMinorReading } from './age.js'
+import { checkMinorReading, readingIsMinor } from './age.js'
 import { checkClaims, checkUncertain } from './claims.js'
 import { renderForGuests } from './facts.js'
 import { toGeminiSchema } from './gemini-schema.js'
 import { normalizeReading } from './normalize.js'
+import { mergeParts, planParts, type PartPlan } from './parts.js'
 import { buildMessages, promptContext } from './prompts.js'
-import { formatZodError, readingSchema, type Reading } from './schema.js'
+import { formatZodError, type Reading, type ReadingPart } from './schema.js'
 import { checkTone } from './tone.js'
-import { outputTokenLimit, type ThemeId } from './themes.js'
+import type { ThemeId } from './themes.js'
 
 export class ReadingError extends Error {
   constructor(
@@ -41,9 +42,17 @@ export interface ReadingOutcome {
   }
 }
 
-/** 캐시와 진행 중 요청이 나누는 값. 닉네임과 생년월일이 없다(손님 라벨 상태의 풀이). */
+/** 진행 중 요청이 나누는 값. 닉네임과 생년월일이 없다(손님 라벨 상태의 풀이). */
 interface Generated {
   reading: Reading
+  attempts: number
+  usage: TokenUsage
+  estimatedTokens: boolean
+}
+
+/** 조각 하나를 받은 결과. value는 그 조각의 스키마를 통과한 모델 출력이고, 캐시에는 이것이 들어간다. */
+interface PartResult {
+  value: unknown
   attempts: number
   usage: TokenUsage
   estimatedTokens: boolean
@@ -90,15 +99,22 @@ export const defaultLog: LogFn = (entry) => console.error(JSON.stringify(entry))
 
 export async function generateReading(args: GenerateArgs): Promise<ReadingOutcome> {
   const started = Date.now()
-  const messages = buildMessages({ theme: args.theme, preview: args.preview, charts: args.charts })
+  // 한 번에 받는 풀이는 조각이 하나(whole)다. 긴 본편은 조각마다 따로 부르고 따로 캐시한다.
+  const plans = planParts(args.theme, args.preview, readingIsMinor(args.charts))
   // 프롬프트에는 닉네임, 생년월일, 출생지가 없다. 같은 명식·주제·preview면 누가 불러도 같은 키다.
-  const key = await readingCacheKey({
-    provider: args.provider.id,
-    model: args.provider.model,
-    theme: args.theme,
-    preview: args.preview,
-    prompt: messages.map((message) => message.content),
-  })
+  const keys = await Promise.all(
+    plans.map((plan) =>
+      readingCacheKey({
+        provider: args.provider.id,
+        model: args.provider.model,
+        theme: args.theme,
+        preview: args.preview,
+        prompt: buildMessages({ theme: args.theme, preview: args.preview, charts: args.charts, part: plan.id }).map(
+          (message) => message.content,
+        ),
+      }),
+    ),
+  )
 
   const outcome = (generated: Generated, cache: 'hit' | 'miss', billed: boolean): ReadingOutcome => {
     const usage: TokenUsage = billed ? generated.usage : ZERO
@@ -120,20 +136,23 @@ export async function generateReading(args: GenerateArgs): Promise<ReadingOutcom
     }
   }
 
-  const stored = await readCache(args, key)
-  if (stored) return outcome({ reading: stored, attempts: 0, usage: ZERO, estimatedTokens: false }, 'hit', false)
+  const stored = await Promise.all(plans.map((plan, index) => readCache(args, keys[index], plan)))
+  if (stored.every((value) => value !== null)) {
+    return outcome({ reading: assemble(plans, stored), attempts: 0, usage: ZERO, estimatedTokens: false }, 'hit', false)
+  }
 
-  const running = args.inflight?.get(key)
+  const flightKey = keys.join('+')
+  const running = args.inflight?.get(flightKey)
   if (running) return outcome(await running, 'hit', false)
 
-  const work = produce(args, key, started)
+  const work = produce(args, plans, keys, stored, started)
   // 실패는 아래 await가 받는다. keepAlive 쪽에는 거절이 새지 않게 삼킨 것을 넘긴다.
   args.keepAlive?.(work.catch(() => undefined))
   const inflight = args.inflight
   if (inflight) {
-    inflight.set(key, work)
+    inflight.set(flightKey, work)
     // 표에서 지우는 일은 이 요청이 아니라 작업에 건다. 요청이 먼저 끊겨도 작업이 끝나면 지워진다.
-    const forget = () => void inflight.delete(key)
+    const forget = () => void inflight.delete(flightKey)
     work.then(forget, forget)
   }
   return outcome(await work, 'miss', true)
@@ -141,12 +160,60 @@ export async function generateReading(args: GenerateArgs): Promise<ReadingOutcom
 
 const ZERO: TokenUsage = { inputTokens: 0, outputTokens: 0, thoughtsTokens: 0 }
 
-async function produce(args: GenerateArgs, key: string, started: number): Promise<Generated> {
+function assemble(plans: PartPlan[], values: unknown[]): Reading {
+  return mergeParts(plans.map((plan, index) => plan.lift(values[index])))
+}
+
+/**
+ * 캐시에 없는 조각만 동시에 받는다. 조각마다 따로 검증하고 따로 다시 부른다.
+ * 한 조각이 끝내 실패해도 나머지는 끝까지 받아 캐시에 둔다. 손님이 다시 누르면 실패한 조각만 새로 받는다.
+ */
+async function produce(
+  args: GenerateArgs,
+  plans: PartPlan[],
+  keys: string[],
+  stored: Array<unknown | null>,
+  started: number,
+): Promise<Generated> {
+  const settled = await Promise.allSettled(
+    plans.map((plan, index): Promise<PartResult> => {
+      const cached = stored[index]
+      if (cached !== null) return Promise.resolve({ value: cached, attempts: 0, usage: ZERO, estimatedTokens: false })
+      return producePart(args, plan, keys[index], started, plans.length > 1)
+    }),
+  )
+  const failed = settled.find((result) => result.status === 'rejected')
+  if (failed) throw failed.reason
+  const parts = settled.map((result) => (result as PromiseFulfilledResult<PartResult>).value)
+  const usage: TokenUsage = { ...ZERO }
+  for (const part of parts) {
+    usage.inputTokens += part.usage.inputTokens
+    usage.outputTokens += part.usage.outputTokens
+    usage.thoughtsTokens += part.usage.thoughtsTokens
+  }
+  return {
+    reading: assemble(plans, parts.map((part) => part.value)),
+    // 조각들은 동시에 돌았다. 가장 여러 번 부른 조각의 횟수가 이 풀이의 시도 횟수다.
+    attempts: Math.max(...parts.map((part) => part.attempts)),
+    usage,
+    estimatedTokens: parts.some((part) => part.estimatedTokens),
+  }
+}
+
+async function producePart(
+  args: GenerateArgs,
+  plan: PartPlan,
+  key: string,
+  started: number,
+  split: boolean,
+): Promise<PartResult> {
   const deadlineMs = args.deadlineMs ?? DEFAULT_DEADLINE_MS
-  const log = args.log ?? defaultLog
-  const schema = readingSchema(args.theme, args.preview)
-  const responseSchema = toGeminiSchema(schema)
-  const context = promptContext(args)
+  const base = args.log ?? defaultLog
+  // 나눠 받는 풀이는 어느 조각의 일인지 로그에 적는다.
+  const log: LogFn = split ? (entry) => base({ ...entry, part: plan.id }) : base
+  const responseSchema = toGeminiSchema(plan.schema)
+  const input = { theme: args.theme, preview: args.preview, charts: args.charts, part: plan.id }
+  const context = promptContext(input)
   const total: TokenUsage = { ...ZERO }
   let estimatedTokens = false
   let retry: { reason: string; previous: string } | undefined
@@ -164,10 +231,10 @@ async function produce(args: GenerateArgs, key: string, started: number): Promis
     let response
     try {
       response = await args.provider.complete({
-        messages: buildMessages({ theme: args.theme, preview: args.preview, charts: args.charts, retry }),
+        messages: buildMessages({ ...input, retry }),
         temperature: 0.7,
         responseSchema,
-        maxOutputTokens: outputTokenLimit(args.theme, args.preview),
+        maxOutputTokens: plan.maxOutputTokens,
         timeoutMs,
         context,
       })
@@ -195,15 +262,17 @@ async function produce(args: GenerateArgs, key: string, started: number): Promis
     total.thoughtsTokens += response.usage.thoughtsTokens
     estimatedTokens = estimatedTokens || response.estimatedTokens
 
-    const checked = validate(response.text, response.truncated === true, schema, args.charts)
+    const checked = validate(response.text, response.truncated === true, plan, args.charts)
     if (!checked.ok) {
       last = { kind: 'invalid', reason: checked.reason }
       log({ event: 'reading_invalid', theme: args.theme, preview: args.preview, attempt, reason: checked.logReason ?? checked.reason })
       retry = { reason: checked.reason, previous: response.text }
       continue
     }
-    await writeCache(args, key, checked.reading)
-    return { reading: checked.reading, attempts: attempt, usage: total, estimatedTokens }
+    await writeCache(args, key, checked.value)
+    // 나눠 받는 풀이는 조각마다 걸린 시간과 토큰을 남긴다. 어느 조각이 시한을 끌어당기는지 여기서 본다.
+    if (split) log({ event: 'reading_part', theme: args.theme, attempts: attempt, ms: Date.now() - started, ...total })
+    return { value: checked.value, attempts: attempt, usage: total, estimatedTokens }
   }
 
   if (last.kind === 'timeout') {
@@ -223,40 +292,42 @@ function isPermanent(error: LlmError): boolean {
   return error.kind === 'http' && error.status !== undefined && PERMANENT_STATUS.has(error.status)
 }
 
+/** 조각의 스키마를 본 뒤, 풀이의 칸으로 옮겨(lift) 글자 검사를 한다. 검증기는 그 조각에 있는 칸만 본다. */
 function validate(
   text: string,
   truncated: boolean,
-  schema: ReturnType<typeof readingSchema>,
+  plan: PartPlan,
   charts: Chart[],
-): { ok: true; reading: Reading } | { ok: false; reason: string; logReason?: string } {
+): { ok: true; value: unknown } | { ok: false; reason: string; logReason?: string } {
   const parsed = parseModelJson(text)
   if (!parsed.ok) {
     return { ok: false, reason: truncated ? '출력이 길이 상한에서 잘렸습니다. 문장 수를 지키고 더 짧게 쓴다.' : parsed.reason }
   }
-  const shaped = schema.safeParse(normalizeReading(parsed.value))
+  const shaped = plan.schema.safeParse(normalizeReading(parsed.value))
   if (!shaped.success) return { ok: false, reason: formatZodError(shaped.error) }
+  const lifted: ReadingPart = plan.lift(shaped.data)
   for (const check of [checkMinorReading, checkClaims, checkUncertain, checkTone]) {
-    const result = check(shaped.data, charts)
+    const result = check(lifted, charts)
     if (!result.ok) return result
   }
-  return { ok: true, reading: shaped.data }
+  return { ok: true, value: shaped.data }
 }
 
-/** 캐시가 고장 나도 풀이는 나가야 한다. 읽기 실패는 miss, 쓰기 실패는 버린다. */
-async function readCache(args: GenerateArgs, key: string): Promise<Reading | null> {
+/** 캐시가 고장 나도 풀이는 나가야 한다. 읽기 실패는 miss, 쓰기 실패는 버린다. 캐시에는 조각의 스키마를 통과한 값이 있다. */
+async function readCache(args: GenerateArgs, key: string, plan: PartPlan): Promise<unknown | null> {
   try {
     const cached = await args.cache.get(key)
     if (!cached) return null
-    const parsed = readingSchema(args.theme, args.preview).safeParse(JSON.parse(cached))
+    const parsed = plan.schema.safeParse(JSON.parse(cached))
     return parsed.success ? parsed.data : null
   } catch {
     return null
   }
 }
 
-async function writeCache(args: GenerateArgs, key: string, reading: Reading): Promise<void> {
+async function writeCache(args: GenerateArgs, key: string, value: unknown): Promise<void> {
   try {
-    await args.cache.set(key, JSON.stringify(reading), args.ttlSeconds)
+    await args.cache.set(key, JSON.stringify(value), args.ttlSeconds)
   } catch {
     // 저장 실패는 다음 요청이 다시 만들 뿐이다.
   }

@@ -1,6 +1,6 @@
 import { allowedHanja, type Chart } from '@byeolsamak/saju-engine'
 import { guestFactLine, guestLabels } from './facts.js'
-import type { Reading } from './schema.js'
+import type { ReadingPart } from './schema.js'
 import { collectText } from './text.js'
 
 const HANJA = '[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]'
@@ -100,15 +100,15 @@ function isClaim(explicit: boolean, before: string, rest: string): boolean {
 }
 
 /**
- * 모델 출력(손님 라벨이 든 상태)을 차트와 대조한다.
- * factLine은 guestFactLine(charts)와 같아야 한다. 닉네임으로 바꾸는 것은 이 검사 뒤다.
+ * 모델 출력(손님 라벨이 든 상태)을 차트와 대조한다. 조각이면 있는 칸만 본다.
+ * factLine은 guestFactLine(charts)와 같아야 한다(factLine을 싣는 조각에서만). 닉네임으로 바꾸는 것은 이 검사 뒤다.
  */
 export function checkClaims(
-  reading: Reading,
+  reading: ReadingPart,
   charts: Chart[],
 ): { ok: true } | { ok: false; reason: string; logReason?: string } {
   const expected = guestFactLine(charts)
-  if (reading.factLine !== expected) {
+  if (reading.factLine !== undefined && reading.factLine !== expected) {
     // 모델에게는 맞는 문자열을 알려 주지만, 그 문자열은 손님의 기둥 전부라 로그에는 적지 않는다.
     const logReason = 'factLine이 [factLine]과 다릅니다.'
     return { ok: false, reason: `${logReason} 이 문자열을 그대로 넣는다: ${expected}`, logReason }
@@ -169,8 +169,12 @@ function pillarOptions(chart: Chart, label: string): Ganji[] {
   return []
 }
 
-/** 절입 경계 차트는 그 절 이름을 한 번은 말해야 한다(연주·월주가 달라질 수 있다는 안내). */
-export function checkUncertain(reading: Reading, charts: Chart[]): { ok: true } | { ok: false; reason: string } {
+/**
+ * 절입 경계 차트는 그 절 이름을 한 번은 말해야 한다(연주·월주가 달라질 수 있다는 안내).
+ * 안내는 summary나 첫 칸의 일이라, summary가 없는 조각(영역, 열두 달)에는 묻지 않는다.
+ */
+export function checkUncertain(reading: ReadingPart, charts: Chart[]): { ok: true } | { ok: false; reason: string } {
+  if (reading.summary === undefined) return { ok: true }
   const text = collectText(reading)
   for (const chart of charts) {
     if (chart.uncertain.length === 0 || !chart.boundary) continue

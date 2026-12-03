@@ -8,6 +8,14 @@ export const THEME_IDS = [
 
 export type ThemeId = (typeof THEME_IDS)[number]
 
+/** 긴 본편의 영역 칸. id는 응답의 section id이자 score key다. title은 서버가 붙인다(모델이 짓지 않는다). */
+export interface Area {
+  id: string
+  title: string
+  /** 프롬프트에 적는, 이 칸이 볼 것. */
+  focus: string
+}
+
 export interface Theme {
   id: ThemeId
   title: string
@@ -15,6 +23,18 @@ export interface Theme {
   priceWon: 990
   months: boolean
   instruction: string
+  /** 있으면 긴 본편이다. 본편을 조각(여는 부분, 영역, 열두 달)으로 나눠 동시에 받는다. 없으면 한 번에 받는 짧은 본편. */
+  areas?: Area[]
+  /** 2027 세는나이 15세 미만일 때의 영역 칸. */
+  childAreas?: Area[]
+  /** 긴 본편의 글자 수 어림. 화면이 "약 N자"라고 적는다. Gemini 실측의 최솟값보다 크게 적지 않는다(신년운세 15건: 최소 5,307 / 중앙값 5,717 / 최대 6,374). */
+  approxChars?: number
+}
+
+const LIVING: Area = {
+  id: 'living',
+  title: '몸과 생활',
+  focus: '표면 오행의 치우침과 세운의 십신으로 본 쉬는 법과 하루의 리듬. 병이나 신체 부위는 말하지 않는다',
 }
 
 export const THEMES: Record<ThemeId, Theme> = {
@@ -24,7 +44,20 @@ export const THEMES: Record<ThemeId, Theme> = {
     priceWon: 990,
     months: true,
     instruction:
-      '2027년 한 해의 중심 풀이다. 일간에서 본 세운의 십신과 그 해의 대운을 sections에서 말한다. 달별 점수는 월운의 십신을 근거로 고르게가 아니라 차이가 나게 준다.',
+      '2027년 한 해의 중심 풀이다. 근거는 일간에서 본 세운의 십신과 그 해의 대운이다. 달별 점수는 월운의 십신을 근거로 고르게가 아니라 차이가 나게 준다.',
+    areas: [
+      { id: 'money', title: '돈', focus: '재성(정재·편재)이 원국, 대운, 세운 어디에 있는지와 2027년에 돈이 들어오고 나가는 모양' },
+      { id: 'work', title: '일', focus: '관성(정관·편관)과 식상(식신·상관)으로 본 맡은 자리와 일을 해내는 방식' },
+      { id: 'relations', title: '관계', focus: '비겁(비견·겁재)과 인성(정인·편인)으로 본 가족, 친구, 가까운 사람과의 거리' },
+      LIVING,
+    ],
+    approxChars: 5000,
+    childAreas: [
+      { id: 'pocket', title: '용돈', focus: '재성(정재·편재)으로 본 용돈을 쓰고 모으는 버릇' },
+      { id: 'study', title: '공부', focus: '인성(정인·편인)과 식상(식신·상관)으로 본 배우는 방식과 집중이 잘 되는 때' },
+      { id: 'relations', title: '친구와 가족', focus: '비겁(비견·겁재)과 인성으로 본 친구, 가족과의 거리' },
+      LIVING,
+    ],
   },
   'christmas-love': {
     id: 'christmas-love',
@@ -69,6 +102,44 @@ export function hasMonths(theme: ThemeId | 'compatibility'): boolean {
   return theme !== 'compatibility' && THEMES[theme].months
 }
 
+/**
+ * 본편을 받는 조각. whole은 한 번에 받는 풀이(미리보기, 궁합, 짧은 본편)다.
+ * 긴 본편은 opening(여는 말·총평·타고난 결·행운), areas(영역 칸), months(열두 달·좋은 때)로 나눠 동시에 부른다.
+ * 한 번에 받으면 시한(45초)에 닿고, 나누면 조각마다 지금의 본편 한 건과 비슷한 시간이 든다.
+ */
+export type PartId = 'whole' | 'opening' | 'areas' | 'months'
+
+export function partsOf(theme: ThemeId | 'compatibility', preview: boolean): PartId[] {
+  if (preview || theme === 'compatibility' || !THEMES[theme].areas) return ['whole']
+  return hasMonths(theme) ? ['opening', 'areas', 'months'] : ['opening', 'areas']
+}
+
+export function areasOf(theme: ThemeId, minor: boolean): Area[] {
+  const found = THEMES[theme]
+  return (minor ? found.childAreas : undefined) ?? found.areas ?? []
+}
+
+/** 서버가 id와 제목을 붙이는 칸. */
+export const NATAL_SECTION = { id: 'natal', title: '타고난 결' } as const
+export const TIMING_SECTION = { id: 'timing', title: '좋은 때와 조심할 때' } as const
+
+/** 긴 본편의 차례와 글자 수 어림. 미리보기 화면이 무엇이 잠겨 있는지 보여 줄 때 쓴다. 긴 본편이 아니면 null. */
+export function outlineOf(theme: ThemeId | 'compatibility', minor: boolean): { sections: string[]; approxChars: number } | null {
+  if (theme === 'compatibility') return null
+  const found = THEMES[theme]
+  if (!found.areas || !found.approxChars) return null
+  return {
+    sections: [
+      '총평',
+      NATAL_SECTION.title,
+      ...areasOf(theme, minor).map((area) => area.title),
+      ...(hasMonths(theme) ? ['열두 달', TIMING_SECTION.title] : []),
+      '행운과 습관',
+    ],
+    approxChars: found.approxChars,
+  }
+}
+
 /** 크리스마스 줄(그해 세운과 12월 월운)을 [사실]에 싣는 주제. */
 export function hasChristmas(theme: ThemeId | 'compatibility'): boolean {
   return theme === 'christmas-love'
@@ -90,9 +161,13 @@ export const CHILD_INSTRUCTIONS: Partial<Record<ThemeId, string>> = {
  * gemini-4-hydrogen 실측(2026-12-03, 160건, thinkingLevel low)의 출력+생각 토큰:
  *   미리보기 중앙값 1,735 / 최대 2,657. 상한이 2,048일 때는 첫 호출의 29%가 넘었다.
  *   달 표 없는 본편 2,839 / 3,461. 달 표 있는 본편 3,859 / 5,248.
+ * 긴 본편의 조각(2026-12-03, 신년운세 15건): opening 2,971 / 3,874, areas 3,862 / 5,904, months 3,654 / 5,621.
  */
-export function outputTokenLimit(theme: ThemeId | 'compatibility', preview: boolean): number {
+export function outputTokenLimit(theme: ThemeId | 'compatibility', preview: boolean, part: PartId = 'whole'): number {
   if (preview) return 4096
+  if (part === 'opening') return 6144
+  if (part === 'areas') return 10240
+  if (part === 'months') return 10240
   if (hasMonths(theme)) return 8192
   return 6144
 }

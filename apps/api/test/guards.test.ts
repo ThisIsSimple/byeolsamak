@@ -171,7 +171,7 @@ describe('tone', () => {
     const scary = JSON.stringify(withSummary('가을에 큰 사고가 나요.'))
     let calls = 0
     const outcome = await generateReading({
-      theme: 'new-year-2027',
+      theme: 'money-work-2027',
       preview: false,
       charts: [adult],
       provider: {

@@ -1,6 +1,6 @@
 import { FORTUNE_YEAR, factLine, type Chart, type PillarJson } from '@byeolsamak/saju-engine'
 import type { Reading } from './schema.js'
-import { hasChristmas, hasMonths, type ThemeId } from './themes.js'
+import { hasChristmas, hasMonths, type PartId, type ThemeId } from './themes.js'
 
 /**
  * 모델에는 닉네임을 주지 않는다. 한 사람이면 '손님', 궁합이면 '첫째 손님'·'둘째 손님'으로 부르게 하고,
@@ -44,12 +44,19 @@ export function renderForGuests(reading: Reading, charts: Chart[]): Reading {
     ...reading,
     intro: swap(reading.intro),
     summary: swap(reading.summary),
-    sections: reading.sections.map((section) => ({ ...section, title: swap(section.title), body: swap(section.body) })),
+    ...(reading.keywords === undefined ? {} : { keywords: reading.keywords.map(swap) }),
+    sections: reading.sections.map((section) => ({
+      ...section,
+      title: swap(section.title),
+      ...(section.basis === undefined ? {} : { basis: swap(section.basis) }),
+      body: swap(section.body),
+    })),
     scores: reading.scores.map((score) => ({
       ...score,
       label: swap(score.label),
       ...(score.note === undefined ? {} : { note: swap(score.note) }),
     })),
+    lucky: { ...reading.lucky, ...(reading.lucky.note === undefined ? {} : { note: swap(reading.lucky.note) }) },
     months: reading.months?.map((month) => ({ ...month, keyword: swap(month.keyword), body: swap(month.body) })),
     outro: swap(reading.outro),
     factLine: expectedFactLine(charts),
@@ -59,6 +66,8 @@ export function renderForGuests(reading: Reading, charts: Chart[]): Reading {
 export interface FactsOptions {
   theme: ThemeId | 'compatibility'
   preview: boolean
+  /** 긴 본편의 조각. 없으면 whole. 월운 줄은 열두 달 조각에만, 행운 기준은 lucky를 쓰는 조각에만 싣는다. */
+  part?: PartId
 }
 
 /**
@@ -67,6 +76,7 @@ export interface FactsOptions {
  */
 export function chartFacts(chart: Chart, label: string, options: FactsOptions): string {
   const active = chart.daeun.activeIn2027
+  const piece = options.part ?? 'whole'
   const lines: string[] = []
   lines.push(
     `[${label}] ${chart.gender === 'male' ? '남성' : '여성'}. 2027년에 만 ${active.age}세(세는나이 ${active.koreanAge}).`,
@@ -117,7 +127,7 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
     )
   }
 
-  lines.push(luckyLine(chart))
+  if (piece === 'whole' || piece === 'opening') lines.push(luckyLine(chart))
 
   // 전제는 차트의 caveats를 옮기지 않고 프롬프트에 맞는 문장으로 따로 적는다.
   if (chart.clock.dayShift !== 0 && chart.timeKnown) {
@@ -136,7 +146,9 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
     const names = chart.uncertain.map((key) => ({ year: '연주', month: '월주', daeun: '대운' })[key]).join('·')
     lines.push(
       `불확실: ${names}. ${boundary.reason === 'unknown-time' ? `태어난 날에 ${boundary.term} 절입이 있는데 시간을 모른다` : `태어난 시각이 ${boundary.term} 절입과 2분 안이다`}. 위 값은 ${boundary.term} ${boundary.used === 'before' ? '전' : '후'} 기준(${side(used)})이고, ${boundary.term} ${boundary.used === 'before' ? '후' : '전'}라면 ${side(other)}이며 대운도 달라진다.`,
-      `단정하지 않는다. summary나 첫 section에서 "${boundary.term}을 사이에 두고 ${names} 값이 달라질 수 있어요"라는 뜻을 한 번 밝히고, 이 값에 기대는 풀이는 "~일 수 있어요"로 쓴다.`,
+      piece === 'whole' || piece === 'opening'
+        ? `단정하지 않는다. summary나 첫 section에서 "${boundary.term}을 사이에 두고 ${names} 값이 달라질 수 있어요"라는 뜻을 한 번 밝히고, 이 값에 기대는 풀이는 "~일 수 있어요"로 쓴다.`
+        : `단정하지 않는다. 값이 달라질 수 있다는 안내는 여는 부분에서 한다. 여기서는 되풀이하지 않고, 이 값에 기대는 풀이만 "~일 수 있어요"로 쓴다.`,
     )
   }
   return lines.join('\n')
@@ -155,7 +167,8 @@ function christmasLine(chart: Chart): string {
 }
 
 export function wantsMonths(options: FactsOptions): boolean {
-  return !options.preview && hasMonths(options.theme)
+  const part = options.part ?? 'whole'
+  return !options.preview && hasMonths(options.theme) && (part === 'whole' || part === 'months')
 }
 
 const LUCKY_BY_ELEMENT = {

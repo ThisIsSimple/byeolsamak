@@ -2,8 +2,8 @@ import type { Chart } from '@byeolsamak/saju-engine'
 import { readingIsMinor } from '../reading/age.js'
 import { weakestElement } from '../reading/facts.js'
 import type { PromptContext } from '../reading/prompts.js'
-import type { Reading } from '../reading/schema.js'
-import { THEMES, hasMonths } from '../reading/themes.js'
+import type { AreaBlock, MonthsPart, OpeningPart, Reading } from '../reading/schema.js'
+import { THEMES, areasOf, hasMonths } from '../reading/themes.js'
 import type { LlmProvider, LlmRequest, LlmResponse } from './types.js'
 
 const LUCKY: Record<string, { color: string; direction: string; item: string }> = {
@@ -32,8 +32,7 @@ export class MockProvider implements LlmProvider {
   async complete(request: LlmRequest): Promise<LlmResponse> {
     const context = request.context as PromptContext | undefined
     if (!context || !Array.isArray(context.charts)) throw new Error('mock provider: request.context가 없습니다.')
-    const reading = renderMockReading(context)
-    const text = JSON.stringify(reading)
+    const text = JSON.stringify(renderMockPart(context))
     const inputText = request.messages.map((message) => message.content).join('\n')
     return {
       text,
@@ -52,6 +51,89 @@ export function estimateTokens(text: string): number {
 }
 
 type Envelope = PromptContext
+
+/** 조각에 맞는 JSON. whole이면 풀이 한 건, 긴 본편이면 그 조각의 모양이다(schema.ts의 partSchema). */
+export function renderMockPart(input: Envelope): unknown {
+  if (input.part === 'opening') return openingPart(input)
+  if (input.part === 'areas') return areasPart(input)
+  if (input.part === 'months') return monthsPart(input)
+  return renderMockReading(input)
+}
+
+const FILLERS = [
+  '예시 풀이라 이 칸의 문장은 고정되어 있어요.',
+  '실제 풀이에서는 계산된 값이 서로 어떻게 기대는지를 길게 읽어 드려요.',
+  '오늘은 모래 위에 적힌 값만 차례로 옮겨 두었어요.',
+  '천천히 읽고 마음에 남는 한 줄만 챙겨도 충분해요.',
+]
+
+/** 긴 본편의 칸은 길이의 아래쪽을 본다. 스텁 문장을 그 길이까지 잇는다. */
+function pad(text: string, min: number): string {
+  let out = text
+  for (let i = 0; out.length < min; i++) out += ` ${FILLERS[i % FILLERS.length]}`
+  return out
+}
+
+function basisOf(chart: Chart): string {
+  return `일간 ${chart.pillars.day.stem.hanja}, 2027 세운 ${chart.fortune2027.pillarHanja}`
+}
+
+function openingPart(input: Envelope): OpeningPart {
+  const primary = input.charts[0]
+  const names = primary.nickname
+  const weakest = weakestElement(primary)
+  const title = displayTitle(input.theme, readingIsMinor(input.charts))
+  const caveat = primary.boundary && primary.uncertain.length > 0 ? ` ${primary.boundary.term} 전후로 연주나 월주가 달라질 수 있어요.` : ''
+  return {
+    intro: paidIntro(names, `${primary.pillars.day.ko}${primary.pillars.month.ko}`),
+    keywords: ['숨 고르기', '등불', '다음 걸음'],
+    summary: pad(`${names}의 ${title}을 계산된 사주만 보고 정리했어요.${caveat} ${flowBody(input)}`, 260),
+    natal: { basis: basisOf(primary), body: pad(coreBody(input), 230) },
+    lucky: {
+      ...LUCKY[weakest],
+      number: LUCKY_NUMBER[weakest],
+      note: `표면 오행에서 가장 적은 ${weakest} 기운을 보태는 쪽이에요. 가까이 두고 자주 보면 마음이 가라앉아요.`,
+    },
+    outro: '내일 밤에도 같은 자리에서 귀를 열어 둘게요.',
+    factLine: input.factLine,
+  }
+}
+
+function areasPart(input: Envelope): Record<string, AreaBlock> {
+  const primary = input.charts[0]
+  if (input.theme === 'compatibility') throw new Error('mock provider: 궁합에는 영역 조각이 없습니다.')
+  const areas = areasOf(input.theme, readingIsMinor(input.charts))
+  const base = 42 + primary.elements.화 * 6 + primary.elements.목 * 3
+  return Object.fromEntries(
+    areas.map((area, index) => [
+      area.id,
+      {
+        basis: basisOf(primary),
+        body: pad(`${area.title} 칸은 일간 ${primary.pillars.day.stem.ko}와 2027 세운 ${primary.fortune2027.pillarHanja}를 근거로 봐요.`, 230),
+        score: Math.max(0, Math.min(100, base + index * 7 - 6)),
+        note: `${area.title} 칸의 점수는 표면 오행 개수로 정한 예시예요.`,
+      },
+    ]),
+  )
+}
+
+function monthsPart(input: Envelope): MonthsPart {
+  const primary = input.charts[0]
+  const months = monthsFor(primary).map((month) => ({
+    ...month,
+    body: pad(`${month.month}월은 ${month.body}`, 90),
+  }))
+  const ranked = [...months].sort((a, b) => b.score - a.score || a.month - b.month)
+  const high = ranked.slice(0, 3).map((month) => `${month.month}월`).join(', ')
+  const low = ranked.slice(-2).map((month) => `${month.month}월`).join(', ')
+  return {
+    months,
+    timing: {
+      basis: `2027 세운 ${primary.fortune2027.pillarHanja}`,
+      body: pad(`별이 가장 많은 달은 ${high}이에요. 별이 적은 달은 ${low}이에요. 적은 달에는 일을 벌이기보다 하던 것을 갈무리해요.`, 170),
+    },
+  }
+}
 
 export function renderMockReading(input: Envelope): Reading {
   const primary = input.charts[0]

@@ -1,5 +1,5 @@
 import type { Chart } from '@byeolsamak/saju-engine'
-import type { Reading } from './schema.js'
+import type { ReadingPart } from './schema.js'
 import { bodyParts } from './text.js'
 
 /**
@@ -24,9 +24,9 @@ const FEAR_PATTERNS: Array<{ pattern: RegExp; label: string }> = [
 const FORMAL_ENDING_LIMIT = 3
 const FORMAL_ENDING = /니다(?=[.!?…"'\s]|$)/g
 
-export function checkTone(reading: Reading, _charts: Chart[]): { ok: true } | { ok: false; reason: string } {
+export function checkTone(reading: ReadingPart, _charts: Chart[]): { ok: true } | { ok: false; reason: string } {
   const body = bodyParts(reading).join('\n')
-  const text = [reading.intro, body, reading.outro, reading.lucky.item].join('\n')
+  const text = [reading.intro ?? '', body, reading.outro ?? '', reading.lucky?.item ?? ''].join('\n')
   for (const { pattern, label } of FEAR_PATTERNS) {
     const found = pattern.exec(text)
     if (found) {
@@ -40,7 +40,7 @@ export function checkTone(reading: Reading, _charts: Chart[]): { ok: true } | { 
   if (formal >= FORMAL_ENDING_LIMIT) {
     return {
       ok: false,
-      reason: `본문에 '~니다'로 끝나는 문장이 ${formal}개 있다. summary, sections, months, scores의 note를 모두 해요체(~해요, ~예요, ~돼요)로 쓴다.`,
+      reason: `본문에 '~니다'로 끝나는 문장이 ${formal}개 있다. intro와 outro를 뺀 모든 칸을 해요체(~해요, ~예요, ~돼요)로 쓴다.`,
     }
   }
   return { ok: true }
