@@ -9,6 +9,8 @@ import { displayTitle, luckyFor, scoresFor } from '../reading/sample.js'
 import { draftSarakReading } from '../reading/sarak-sample.js'
 import type { AreaBlock, MonthsPart, OpeningPart, Reading } from '../reading/schema.js'
 import { areasOf, areasOfPart, hasMonths, isAreasPart, type AreasPartId } from '../reading/themes.js'
+import { TODAY_SCORE_THEME, draftTodayScore } from '../today-score/today-score.js'
+import type { TodayScorePromptContext } from '../today-score/today-score-prompts.js'
 import type { LlmProvider, LlmRequest, LlmResponse } from './types.js'
 
 const MONTH_KEYWORDS = [
@@ -25,7 +27,7 @@ export class MockProvider implements LlmProvider {
   readonly model = 'mock'
 
   async complete(request: LlmRequest): Promise<LlmResponse> {
-    const context = request.context as PromptContext | DailyPromptContext | undefined
+    const context = request.context as PromptContext | DailyPromptContext | TodayScorePromptContext | undefined
     const text = JSON.stringify(mockOutput(context))
     const inputText = request.messages.map((message) => message.content).join('\n')
     return {
@@ -40,7 +42,9 @@ export class MockProvider implements LlmProvider {
   }
 }
 
-function mockOutput(context: PromptContext | DailyPromptContext | undefined): unknown {
+function mockOutput(context: PromptContext | DailyPromptContext | TodayScorePromptContext | undefined): unknown {
+  // 오늘의 운세 점수는 점수 띠로 고른 문장 틀이다(샌드박스와 같은 틀, 칸마다 첫 문장).
+  if (context?.theme === TODAY_SCORE_THEME) return draftTodayScore(context.facts, () => 0)
   // 일일 풀이는 line·body만 낸다. 스테이징 샌드박스와 같은 문장 틀이고 칸마다 첫 문장을 고른다.
   if (context?.theme === DAILY_THEME) return draftDaily({ chart: context.chart, today: context.today }, context.persona, () => 0)
   if (!context || !Array.isArray(context.charts)) throw new Error('mock provider: request.context가 없습니다.')

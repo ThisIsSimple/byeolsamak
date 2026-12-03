@@ -14,6 +14,8 @@
 4. 웹 화면은 `apps/web`이다(Vite, Worker `byeolsamak`, https://byeolsamak.com). Worker는 정적 자산을 내고 `/v1/*`만 받아 서버 쪽에서 토큰을 붙여 Reading API로 넘긴다(`apps/web/worker/index.ts`). 디자인 규칙은 `.claude/skills/byeolsamak-design` 스킬과 [docs/design/DESIGN_BRIEF.md](docs/design/DESIGN_BRIEF.md). 결제와 로그인은 화면에 UI 상태로만 있다.
 5. 일일 풀이(`POST /v1/readings/daily`)와 페르소나(기본 `yeoul`, 허용된 클라이언트만 쓰는 private 페르소나)가 있다. [docs/personas.md](docs/personas.md).
 6. 스테이징 샌드박스(Worker `byeolsamak-api-staging`, https://api-staging.byeolsamak.com)는 다른 서비스가 연동을 시험하는 자리다. 같은 계산에 모델 없는 문장 틀로 답한다. [docs/staging-sandbox.md](docs/staging-sandbox.md).
+7. 만세력(`POST /v1/manse`, 모델 없음)과 용어 풀이(`GET /v1/glossary`, 고정 글). 원국 위에 지장간, 12운성, 12신살, 공망, 합충형파해, 신살, 오행·십성 비율, 신강신약, 대운·세운·월운을 얹는다. 화면은 `apps/web/manse.html`. [docs/manse.md](docs/manse.md).
+8. 오늘의 운세 점수(`POST /v1/readings/today-score`). 점수·시간대·닷새 흐름·행운 항목은 엔진이, 문장만 모델이 쓴다. 미리보기는 모델을 부르지 않는다. [docs/today-score.md](docs/today-score.md).
 
 로그인, 결제, 대추야자 원장, 추천, 토스 미니앱은 [docs/ROADMAP.md](docs/ROADMAP.md)에만 있다. 지금 만들지 않는다.
 
@@ -58,6 +60,9 @@ SHA-256 캐시 키           계산 버전 + 프롬프트 버전 + 엔진 + 제�
 | `apps/api/src/cache/` | 메모리 캐시, Cloudflare KV 어댑터, 해시 키 |
 | `apps/api/src/api/app.ts` | Hono 앱. 런타임 의존 없음. `/v1`, 전환용 `/api/v1`, CORS |
 | `apps/api/src/api/auth.ts`, `apps/api/src/auth/live.ts` | 프로덕션 인증. API 키(`bsk_live_<clientId>_<서명>`) → `POST /v1/auth/token` → 1시간 토큰 → `Authorization: Bearer`. DB 없이 Worker 시크릿 `API_KEY_SIGNING_SECRET` 하나로 서명·검증한다 |
+| `packages/saju-engine/src/manse.ts`, `today-score.ts`, `tables.ts` | 만세력(`calculateManse()`), 오늘의 운세 점수(`calculateTodayScore()`), 지장간·12운성·신살·관계 표. 간지는 만들지 않고 표만 찾는다 |
+| `apps/api/src/today-score/` | 오늘의 운세 점수의 행운 표(`lucky.ts`), 문장 스키마·검사·문장 틀(`today-score.ts`, 샌드박스도 쓴다), 프롬프트, 서비스 |
+| `apps/api/src/content/` | 용어 풀이 114편. 손님마다 바뀌지 않는 고정 글 |
 | `apps/api/src/reading/personas.ts` | 페르소나 등록부. 말투는 `persona-voice.ts`, 전용 검사는 `persona-checks.ts`. 일일 풀이는 `daily*.ts` |
 | `apps/api/src/sandbox/`, `apps/api/src/staging.ts` | 스테이징 샌드박스 앱과 그 Worker 엔트리. 모델 코드(`llm/`, `reading/service.ts`)를 import하지 않는다 |
 | `apps/api/src/node.ts` | Node 서버. `.env`를 읽는다 |
@@ -121,6 +126,8 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 
 일일 풀이도 주제가 아니라 `POST /v1/readings/daily`다. `THEME_IDS`와 `GET /v1/themes`에 넣지 않는다(화면이 버튼으로 그리지 않는다). 이 경로에서만 `gender`, `birthplace`, `nickname`이 선택이고 `time` 대신 시진(`hourBranch`)을 받는다. 그날의 일진과 오행(`today`)은 `calculateToday()`가, 원국은 `calculateDailyChart()`가 만든다. 대운은 계산하지 않는다. `line` 60자, `body` 200자를 넘으면 자르지 않고 한 번 다시 받고, 또 넘으면 502다. 프롬프트를 고치면 `DAILY_PROMPT_VERSION`(`apps/api/src/version.ts`)만 올린다. 모양은 [docs/reading-schema.md](docs/reading-schema.md).
 
+오늘의 운세 점수(`POST /v1/readings/today-score`)와 만세력(`POST /v1/manse`)도 주제가 아니다. 오늘의 운세 점수의 프롬프트·검사·행운 표·문장 틀을 고치면 `TODAY_SCORE_PROMPT_VERSION`만 올린다. 점수 함수나 만세력 표를 고치면 `CALC_VERSION`을 올린다. 모델에게 점수를 매기거나 행운 항목을 고르게 하지 않는다.
+
 ## 테스트
 
 - `packages/saju-engine/test/calc.test.ts`는 `fixtures/golden.json`과 기둥, 대운 방향, 대운수, 양력 날짜를 비교한다. 진태양시를 끈 경우와 야자시 세 관법도 본다.
@@ -128,6 +135,7 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 - `apps/api/test/parts.test.ts`는 긴 본편을 본다: 주제마다 조각이 셋인지 넷인지, 영역 칸이 두 조각에 절반씩 가는지, 조각을 동시에 부르는지, 칸의 순서와 제목, 조각별 재시도, 한 조각이 실패했을 때 나머지가 캐시에 남는지, 어린 손님의 영역 칸과 그 제목에 어른 낱말이 없는지, 주제별 문구, 응답의 `outline`. 다섯 주제 × 어른·어린 손님의 mock 조각이 스키마와 검사를 통과하는지도 여기서 본다.
 - `apps/api/test/http.test.ts`는 `/v1`과 `/api/v1` 별칭, 응답이 contracts 스키마와 맞는지, CORS 허용 출처와 거부 출처를 본다. 응답·오류·로그·캐시에 받은 개인 정보가 없는지도 여기서 본다(`personal data`). 응답에 필드를 더하면 이 테스트가 먼저 막는다.
 - `apps/api/test/daily.test.ts`와 `packages/saju-engine/test/daily.test.ts`는 일일 풀이(프로덕션 앱과 샌드박스), 시진으로 세운 시주, 없는 음력 날짜의 400, 일일 풀이의 캐시 키와 골든(`apps/api/fixtures/sandbox-golden-daily.json`)을 본다.
+- `packages/saju-engine/test/manse.test.ts`는 만세력과 오늘의 운세 점수를, `apps/api/test/today-score.test.ts`는 `/v1/manse`·`/v1/readings/today-score`·`/v1/glossary`(응답 모양, 개인 정보, 재시도, 캐시, 인증, 샌드박스, 용어 풀이의 길이·말투·빠진 낱말)를 본다.
 - `apps/api/test/live-auth.test.ts`는 프로덕션의 키 → 토큰 → Bearer 인증을, `apps/api/test/personas.test.ts`는 페르소나 등록부·권한·사락 검사와 기본 풀이의 프롬프트 해시를, `apps/api/test/sandbox.test.ts`는 스테이징 샌드박스와 그 골든을 본다. `apps/web/test/worker.test.ts`는 화면 Worker가 `/v1/*`을 넘기는 방식을 본다.
 - 샌드박스 골든(`apps/api/fixtures/sandbox-golden*.json`)의 `expect`는 손으로 고치지 않는다. 응답 모양이나 계산 버전을 일부러 바꿨을 때 `UPDATE_GOLDEN=1 npx vitest run test/sandbox.test.ts test/personas.test.ts`, `UPDATE_GOLDEN_DAILY=1 npx vitest run test/daily.test.ts`로 다시 만들고, `daily.test.ts`가 적어 둔 두 파일의 해시를 같이 고친다.
 - 화면은 스크린샷으로 본다. 방법은 `byeolsamak-design` 스킬의 검증 절.

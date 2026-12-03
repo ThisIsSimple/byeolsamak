@@ -5,7 +5,8 @@
   "description": "생년월일시 → 사주 JSON. manseryeok 위의 순수 함수. 네트워크 없음.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./places": "./src/places.ts"
   },
   "scripts": {
     "test": "vitest run",

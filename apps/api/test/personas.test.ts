@@ -37,10 +37,11 @@ const child = { ...person, nickname: '콩', date: '2016-07-02' } as const
 
 /**
  * 기본 풀이(여울이)의 프롬프트 묶음의 해시. 프롬프트 v8(긴 본편의 조각 포함. 영역 칸은 두 조각)의 buildMessages·promptContext 출력이다.
+ * promptContext는 차트를 통째로 담으므로 차트 JSON의 모양이 바뀌어도(계산 v4의 meanSolar와 기둥의 12운성 stage) 다시 적는다. 그때 buildMessages는 그대로여야 한다.
  * 페르소나 코드를 고치다가 기본 풀이의 프롬프트가 한 글자라도 바뀌면 여기서 걸린다.
  * 기본 풀이의 프롬프트를 일부러 고칠 때만(PROMPT_VERSION을 올리면서) 다시 적는다.
  */
-const BASELINE_PROMPTS_SHA256 = 'a9bfc686a5e121437e596419594b97cffc03aa7c69301073daa8ab58455a4cce'
+const BASELINE_PROMPTS_SHA256 = 'cd0dfe91ebe73bd3b6b6d4149e9842eeb3b6ee82965d8d107dffb1a4e5a6fd9a'
 
 function promptCorpus(persona?: 'yeoul'): unknown[] {
   const extra = persona ? { persona } : {}

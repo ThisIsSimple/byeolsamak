@@ -30,6 +30,7 @@ import {
 } from 'manseryeok'
 import { ENGINE, FORTUNE_YEAR } from './version.js'
 import { resolveLongitude, type LongitudeSource } from './places.js'
+import { stageOf, type Branch, type Stage, type Stem } from './tables.js'
 import {
   STANDARD_TIME_START,
   addMinutes,
@@ -111,6 +112,8 @@ export interface PillarJson {
   stem: GanjiPart
   branch: GanjiPart
   tenGod: { stem: string; branch: string }
+  /** 일간이 이 기둥의 지지에서 맞는 12운성(일간 기준, 화토동법). */
+  stage: Stage
 }
 
 export interface MonthSegment {
@@ -141,6 +144,16 @@ export interface BoundaryNote {
   after: { year: { ko: string; hanja: string }; month: { ko: string; hanja: string } }
 }
 
+/**
+ * 균시차를 빼고 출생지 경도만 보정한 시각(지방평균시)으로 읽으면 달라지는 기둥.
+ * 시진 경계 가까이 태어나면 균시차(±16분 안팎) 하나로 시주가, 자정 가까이면 일주도 갈린다.
+ * 경도만 보정하는 만세력과 기둥이 다른 까닭이다. 같은 기둥은 null이고, 둘 다 같으면 차트의 값이 null이다.
+ */
+export interface MeanSolarSplit {
+  day: { ko: string; hanja: string } | null
+  hour: { ko: string; hanja: string } | null
+}
+
 export interface Chart {
   engine: typeof ENGINE
   nickname: string
@@ -167,9 +180,14 @@ export interface Chart {
    * API 응답과 화면에 그대로 나간다. 받은 날짜와 시각을 적지 않는다. 그 값은 clock, boundary.at, solarDate에 있다.
    */
   caveats: string[]
-  /** 단정할 수 없는 값. 비어 있으면 없다. 풀이는 여기 든 기둥을 '~일 수 있다'로만 말한다. */
-  uncertain: Array<'year' | 'month' | 'daeun'>
+  /**
+   * 단정할 수 없는 값. 비어 있으면 없다. year·month·daeun은 절입 경계(boundary)라 풀이가 '~일 수 있다'로만 말한다.
+   * day·hour는 보정 방식(진태양시와 지방평균시)에 따라 갈리는 기둥이다(meanSolar). 차트는 진태양시 값이다.
+   */
+  uncertain: Array<'year' | 'month' | 'day' | 'hour' | 'daeun'>
   boundary: BoundaryNote | null
+  /** 진태양시로 계산했을 때만 있다. 경도만 보정하면 달라지는 기둥. */
+  meanSolar: MeanSolarSplit | null
   solarDate: string
   lunarDate: string
   /** 입력 벽시계를 어떤 순간과 어떤 지방시로 읽었는지. 연·월주는 instant, 일·시주는 solarTime으로 정한다. */
@@ -205,7 +223,7 @@ export interface Chart {
      * age는 만 나이다. 대운수는 출생에서 절입까지의 날수 ÷ 3(년)이라, 출생 뒤 그만큼 지난 해에 대운이 든다.
      * 세는나이로 읽으면 한 해 이르다.
      */
-    pillars: Array<{ age: number; ko: string; hanja: string; tenGodStem: string; tenGodBranch: string }>
+    pillars: Array<{ age: number; ko: string; hanja: string; tenGodStem: string; tenGodBranch: string; stage: Stage }>
     activeIn2027: {
       year: number
       /** 2027 세는나이 = 2027 − 양력 출생연도 + 1. 미성년 판정에만 쓴다. */
@@ -346,18 +364,21 @@ function computeCore(request: CoreRequest, options: CalcOptions, daily: boolean)
       86_400_000,
   ) as -1 | 0 | 1
 
-  const year = toPillar(raw.year, raw.yearString, raw.yearHanja, raw.yearElement, raw.yearYinYang, raw.tenGods.year)
-  const month = toPillar(raw.month, raw.monthString, raw.monthHanja, raw.monthElement, raw.monthYinYang, raw.tenGods.month)
-  const day = toPillar(raw.day, raw.dayString, raw.dayHanja, raw.dayElement, raw.dayYinYang, raw.tenGods.day)
+  const dayStemKo = raw.day.heavenlyStem
+  const year = toPillar(raw.year, raw.yearString, raw.yearHanja, raw.yearElement, raw.yearYinYang, raw.tenGods.year, dayStemKo)
+  const month = toPillar(raw.month, raw.monthString, raw.monthHanja, raw.monthElement, raw.monthYinYang, raw.tenGods.month, dayStemKo)
+  const day = toPillar(raw.day, raw.dayString, raw.dayHanja, raw.dayElement, raw.dayYinYang, raw.tenGods.day, dayStemKo)
   const hour =
     branch !== null
       ? hourPillarOf(raw.day.heavenlyStem, branch)
       : clockKnown
-        ? toPillar(raw.hour, raw.hourString, raw.hourHanja, raw.hourElement, raw.hourYinYang, raw.tenGods.hour)
+        ? toPillar(raw.hour, raw.hourString, raw.hourHanja, raw.hourElement, raw.hourYinYang, raw.tenGods.hour, dayStemKo)
         : null
 
   const elements = emptyElements()
   for (const pillar of [year, month, day, hour]) addElements(elements, pillar)
+
+  const meanSolar = trueSolarTime && clockKnown ? findMeanSolarSplit(birth, raw) : null
 
   const caveats: string[] = []
   const assumptions = [
@@ -401,7 +422,12 @@ function computeCore(request: CoreRequest, options: CalcOptions, daily: boolean)
     const yearToo = boundary.before.year.hanja !== boundary.after.year.hanja
     if (yearToo) uncertain.push('year')
     uncertain.push('month')
-    if (!daily) uncertain.push('daeun')
+  }
+  if (meanSolar?.day) uncertain.push('day')
+  if (meanSolar?.hour) uncertain.push('hour')
+  if (boundary && !daily) uncertain.push('daeun')
+  if (boundary) {
+    const yearToo = uncertain.includes('year')
     const side = (value: BoundaryNote['before']) =>
       `${yearToo ? `연주 ${value.year.hanja}(${value.year.ko})·` : ''}월주 ${value.month.hanja}(${value.month.ko})`
     const usedSide = boundary.used === 'before' ? boundary.before : boundary.after
@@ -413,6 +439,17 @@ function computeCore(request: CoreRequest, options: CalcOptions, daily: boolean)
       boundary.reason === 'unknown-time'
         ? `태어난 날에 ${boundary.term} 절입이 있다. ${branch !== null ? '시진만 받아' : '시간을 몰라'} 12:00으로 잡았다. ${values}`
         : `출생 시각이 ${boundary.term} 절입과 ${TERM_TOLERANCE_MINUTES}분 안이라 절입표의 오차 범위다. ${values}`,
+    )
+  }
+  if (meanSolar) {
+    const split = [
+      ...(meanSolar.day ? [['일주', meanSolar.day] as const] : []),
+      ...(meanSolar.hour ? [['시주', meanSolar.hour] as const] : []),
+    ]
+    const names = split.map(([label]) => label).join('·')
+    const values = split.map(([label, value]) => `${label} ${value.hanja}(${value.ko})`).join('·')
+    caveats.push(
+      `${names}는 균시차까지 보정한 진태양시로 잡았다. 균시차 없이 출생지 경도만 보정하는 만세력에서는 ${values}이다.`,
     )
   }
 
@@ -439,12 +476,13 @@ function computeCore(request: CoreRequest, options: CalcOptions, daily: boolean)
     caveats,
     uncertain,
     boundary,
+    meanSolar,
   }
 }
 
 export function calculateChart(request: BirthRequest, options: CalcOptions = {}): Chart {
   const core = computeCore(request, options, false)
-  const { place, raw, solar, wall, trueSolarTime, dayBoundary, assumptions, caveats, uncertain, boundary } = core
+  const { place, raw, solar, wall, trueSolarTime, dayBoundary, assumptions, caveats, uncertain, boundary, meanSolar } = core
   const { solarDate, lunarDate, instantMs, solarTime, dayShift, resolved, elements } = core
   const { year, month, day, hour } = core.pillars
   const timeKnown = request.time !== null
@@ -461,6 +499,7 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
       hanja: hanjaOfPillar(item.pillar),
       tenGodStem: getTenGod(dayStem, item.pillar.heavenlyStem),
       tenGodBranch: getBranchTenGod(dayStem, item.pillar.earthlyBranch),
+      stage: stageOf(hanjaStem(dayStem) as Stem, hanjaBranch(item.pillar.earthlyBranch) as Branch),
     }
   })
   const fortune2027 = getFortune2027()
@@ -505,6 +544,7 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
     caveats,
     uncertain,
     boundary,
+    meanSolar,
     solarDate,
     lunarDate,
     clock: {
@@ -584,8 +624,9 @@ export interface DailyChart {
   options: Chart['options']
   assumptions: string[]
   caveats: string[]
-  uncertain: Array<'year' | 'month'>
+  uncertain: Array<'year' | 'month' | 'day' | 'hour'>
   boundary: BoundaryNote | null
+  meanSolar: MeanSolarSplit | null
   solarDate: string
   lunarDate: string
   clock: Chart['clock']
@@ -623,8 +664,9 @@ export function calculateDailyChart(request: DailyBirthRequest, options: CalcOpt
     },
     assumptions: core.assumptions,
     caveats: core.caveats,
-    uncertain: core.uncertain.filter((key): key is 'year' | 'month' => key !== 'daeun'),
+    uncertain: core.uncertain.filter((key): key is DailyChart['uncertain'][number] => key !== 'daeun'),
     boundary: core.boundary,
+    meanSolar: core.meanSolar,
     solarDate: core.solarDate,
     lunarDate: core.lunarDate,
     clock: {
@@ -657,6 +699,7 @@ function hourPillarOf(dayStem: HeavenlyStem, branchHanja: HourBranch): PillarJso
     { stem: getHeavenlyStemElement(stem), branch: getEarthlyBranchElement(branch) },
     { stem: getHeavenlyStemYinYang(stem), branch: getEarthlyBranchYinYang(branch) },
     { stem: getTenGod(dayStem, stem), branch: getBranchTenGod(dayStem, branch) },
+    dayStem,
   )
 }
 
@@ -701,7 +744,7 @@ export function calculateToday(on: string): Today {
   } catch (error) {
     throw new ChartError(error instanceof Error ? error.message : '일진을 계산하지 못했습니다.', '일진을 계산하지 못했습니다.')
   }
-  const { stem, branch } = toPillar(raw.day, raw.dayString, raw.dayHanja, raw.dayElement, raw.dayYinYang, raw.tenGods.day)
+  const { stem, branch } = toPillar(raw.day, raw.dayString, raw.dayHanja, raw.dayElement, raw.dayYinYang, raw.tenGods.day, raw.day.heavenlyStem)
   return {
     pillar: {
       hanja: raw.dayHanja,
@@ -809,6 +852,21 @@ function findBoundary(wall: WallClock, timeKnown: boolean, birth: BirthInfo, ins
   }
 }
 
+/**
+ * 같은 순간을 균시차 없이(출생지 경도만 보정) 다시 읽어 일주·시주를 견준다. 간지는 manseryeok이 만든다.
+ * 대운은 출생 순간으로 정하므로 보정 방식과 상관없다. gender를 빼 대운을 계산하지 않는다.
+ */
+function findMeanSolarSplit(birth: BirthInfo, raw: ReturnType<typeof calculateFourPillars>): MeanSolarSplit | null {
+  const mean = calculateFourPillars({
+    ...birth,
+    gender: undefined,
+    trueSolarTime: { ...birth.trueSolarTime!, applyEquationOfTime: false },
+  })
+  const day = mean.dayHanja === raw.dayHanja ? null : { ko: mean.dayString, hanja: mean.dayHanja }
+  const hour = mean.hourHanja === raw.hourHanja ? null : { ko: mean.hourString, hanja: mean.hourHanja }
+  return day || hour ? { day, hour } : null
+}
+
 let fortuneCache: Chart['fortune2027'] | null = null
 
 function getFortune2027(): Chart['fortune2027'] {
@@ -913,6 +971,7 @@ function toPillar(
   element: { stem: FiveElement; branch: FiveElement },
   yinYang: { stem: '양' | '음'; branch: '양' | '음' },
   tenGod: { stem: string; branch: string },
+  dayStem: HeavenlyStem,
 ): PillarJson {
   return {
     ko,
@@ -930,6 +989,7 @@ function toPillar(
       yinYang: yinYang.branch,
     },
     tenGod: { stem: tenGod.stem, branch: tenGod.branch },
+    stage: stageOf(hanjaStem(dayStem) as Stem, hanjaBranch(pillar.earthlyBranch) as Branch),
   }
 }
 

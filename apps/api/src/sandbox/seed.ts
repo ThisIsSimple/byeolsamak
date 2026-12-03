@@ -70,6 +70,8 @@ export interface DailySeedMaterial {
   options: ReadingOptions
   /** 기본 페르소나가 아닐 때만 넣는다. */
   persona?: string
+  /** 오늘의 운세 점수면 'today-score'. 없으면 일일 풀이('daily')이고 시드는 이 칸이 생기기 전과 같다. */
+  theme?: 'daily' | 'today-score'
 }
 
 /** 일일 풀이의 시드. 주제 풀이와 같이 닉네임은 뺀다. 빠진 값은 null로 채운다. */
@@ -81,7 +83,7 @@ export function dailySandboxSeed(material: DailySeedMaterial): Promise<string> {
       calcVersion: CALC_VERSION,
       sandboxTemplateVersion: SANDBOX_TEMPLATE_VERSION,
       dailyTemplateVersion: DAILY_SANDBOX_TEMPLATE_VERSION,
-      theme: 'daily',
+      theme: material.theme ?? 'daily',
       on: material.on,
       preview: material.preview,
       normalizedInput: {

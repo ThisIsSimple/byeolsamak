@@ -3,17 +3,23 @@ import {
   LEGACY_API_PREFIX,
   compatibilityBodySchema,
   dailyBodySchema,
+  manseBodySchema,
   readingBodySchema,
+  todayScoreBodySchema,
   type ChartView,
   type DailyChartView,
   type DailyReadingResponse,
   type ErrorResponse,
+  type GlossaryResponse,
+  type ManseResponse,
   type ReadingResponse,
+  type TodayScoreResponse,
 } from '@byeolsamak/contracts'
 import {
   ChartError,
   calculateChart,
   calculateDailyChart,
+  calculateManse,
   calculateToday,
   type BirthRequest,
   type CalcOptions,
@@ -32,9 +38,13 @@ import { generateDailyReading, type DailyInflightMap } from '../reading/daily-se
 import { UNKNOWN_PERSONA, listPersonas, personaWritesLong, resolvePersona } from '../reading/personas.js'
 import { ReadingError, defaultLog, generateReading, type GenerateArgs, type InflightMap, type LogFn, type ReadingOutcome } from '../reading/service.js'
 import { THEMES, isThemeId, outlineOf } from '../reading/themes.js'
+import { GLOSSARY, GLOSSARY_GROUPS, GLOSSARY_GROUP_TITLES, GLOSSARY_VERSION } from '../content/glossary.js'
+import { TODAY_SCORE_THEME, TODAY_SCORE_TITLE, todayScoreFactsOf } from '../today-score/today-score.js'
+import { generateTodayScoreReading, type TodayScoreInflightMap } from '../today-score/today-score-service.js'
 import { installLiveAuth, type LiveAuthOptions } from './auth.js'
 import { DEFAULT_CORS_ORIGINS } from './cors.js'
 import { inputError } from './input.js'
+import { fortuneView, koreanToday, manseView } from './views.js'
 
 export interface AppDeps {
   provider: LlmProvider
@@ -68,6 +78,7 @@ export function createApp(deps: AppDeps) {
   // 같은 키로 동시에 들어온 요청은 이 isolate 안에서 한 번만 생성한다.
   const inflight: InflightMap = new Map()
   const dailyInflight: DailyInflightMap = new Map()
+  const todayScoreInflight: TodayScoreInflightMap = new Map()
   const shared: Pick<GenerateArgs, 'provider' | 'cache' | 'ttlSeconds' | 'rates' | 'deadlineMs' | 'inflight'> = {
     provider: deps.provider,
     cache: deps.cache,
@@ -225,6 +236,74 @@ export function createApp(deps: AppDeps) {
     } catch (error) {
       return fail(c, error)
     }
+  })
+
+  // 오늘의 운세 점수. 점수·시간대·흐름·행운 항목은 엔진이, 문장은 모델이 쓴다. 미리보기는 모델을 부르지 않는다.
+  api.post(`/readings/${TODAY_SCORE_THEME}`, async (c) => {
+    const json = await readJson(c)
+    if (!json.ok) return errorJson(c, 400, 'invalid_json', 'JSON 본문이 아닙니다.')
+    const parsed = todayScoreBodySchema.safeParse(json.value)
+    if (!parsed.success) return errorJson(c, 400, 'invalid_input', inputError(parsed.error))
+    try {
+      const { on } = parsed.data
+      const today = calculateToday(on)
+      const chart = calculateDailyChart(dailyBirthRequest(parsed.data.person), parsed.data.options ?? {})
+      const facts = todayScoreFactsOf(chart, on)
+      const outcome = await generateTodayScoreReading({
+        ...shared,
+        log: logFor(c),
+        inflight: todayScoreInflight,
+        on,
+        preview: parsed.data.preview === true,
+        facts,
+      })
+      const body: TodayScoreResponse = {
+        requestId: c.get('requestId'),
+        theme: TODAY_SCORE_THEME,
+        title: TODAY_SCORE_TITLE,
+        on,
+        preview: parsed.data.preview === true,
+        cache: outcome.cache,
+        attempts: outcome.attempts,
+        provider: outcome.provider,
+        model: outcome.model,
+        sample: outcome.provider === 'mock',
+        charts: [dailyChartView(chart)],
+        today,
+        fortune: fortuneView(facts.fortune),
+        lucky: facts.lucky,
+        ...(outcome.reading ? { reading: outcome.reading } : {}),
+        usage: outcome.usage,
+      }
+      return c.json(body)
+    } catch (error) {
+      return fail(c, error)
+    }
+  })
+
+  // 만세력. 계산만 한다(모델 없음). 대운은 나이만 싣는다.
+  api.post('/manse', async (c) => {
+    const json = await readJson(c)
+    if (!json.ok) return errorJson(c, 400, 'invalid_json', 'JSON 본문이 아닙니다.')
+    const parsed = manseBodySchema.safeParse(json.value)
+    if (!parsed.success) return errorJson(c, 400, 'invalid_input', inputError(parsed.error))
+    try {
+      const on = parsed.data.on ?? koreanToday()
+      const chart = chartFrom({ ...parsed.data.person, nickname: parsed.data.person.nickname ?? '' }, parsed.data.options)
+      const body: ManseResponse = { requestId: c.get('requestId'), on, charts: [chartView(chart)], manse: manseView(calculateManse(chart, on)) }
+      return c.json(body)
+    } catch (error) {
+      return fail(c, error)
+    }
+  })
+
+  api.get('/glossary', (c) => {
+    const body: GlossaryResponse = {
+      version: GLOSSARY_VERSION,
+      groups: GLOSSARY_GROUPS.map((id) => ({ id, title: GLOSSARY_GROUP_TITLES[id] })),
+      entries: GLOSSARY,
+    }
+    return c.json(body)
   })
 
   api.post('/readings/:theme', async (c) => {

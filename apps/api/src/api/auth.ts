@@ -58,6 +58,8 @@ export function installLiveAuth(api: Hono<AuthEnv>, options: LiveAuthOptions): {
   api.use('/themes', requireToken)
   api.use('/personas', requireToken)
   api.use('/readings/*', requireToken)
+  api.use('/manse', requireToken)
+  api.use('/glossary', requireToken)
 
   api.post(TOKEN_ENDPOINT, async (c) => {
     c.header('Cache-Control', 'no-store')

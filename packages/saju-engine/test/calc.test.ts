@@ -126,8 +126,46 @@ describe('calculateChart', () => {
     const after = calculateChart({ ...base, time: '17:28' })
     expect(after.boundary).toMatchObject({ reason: 'near-term', used: 'after' })
     expect(calculateChart({ ...base, time: '17:29' }).uncertain).toEqual([])
-    // saju-verify의 절입 경계 페르소나(절입 ±3분 이상)는 걸리지 않는다.
-    for (const persona of personas) expect(calculateChart(toRequest(persona)).uncertain, persona.id).toEqual([])
+    // saju-verify의 절입 경계 페르소나(절입 ±3분 이상)는 걸리지 않는다. 시주가 균시차로 갈리는 페르소나(T02 등)는 hour만 단다.
+    for (const persona of personas) {
+      const chart = calculateChart(toRequest(persona))
+      expect(chart.boundary, persona.id).toBeNull()
+      expect(chart.uncertain.filter((key) => key !== 'hour'), persona.id).toEqual([])
+    }
+  })
+
+  it('flags the 시주 when the equation of time alone moves it across a 시진', () => {
+    // 울산(129.361°E) 양력 2000-03-01 15:26. 경도만 보정하면 15:03(申시), 균시차(약 −12분)까지 넣으면 14:51(未시).
+    const base = {
+      nickname: '손님',
+      gender: 'male' as const,
+      calendar: 'lunar' as const,
+      date: '2000-01-26',
+      time: '15:26',
+      birthplace: { name: '울산 북구', longitude: 129.361 },
+    }
+    const chart = calculateChart(base)
+    expect(chart.clock.solarTime).toBe('2000-03-01 14:51')
+    expect(chart.pillars.hour?.hanja).toBe('己未')
+    expect(chart.uncertain).toEqual(['hour'])
+    expect(chart.meanSolar).toEqual({ day: null, hour: { ko: '경신', hanja: '庚申' } })
+    expect(chart.caveats).toEqual([
+      '시주는 균시차까지 보정한 진태양시로 잡았다. 균시차 없이 출생지 경도만 보정하는 만세력에서는 시주 庚申(경신)이다.',
+    ])
+    expect(chart.caveats.join(' ')).not.toMatch(/2000|15:26|15:03|14:51|울산/)
+    // 진태양시를 끄면 견줄 것이 없다. 시진 한가운데이거나 시간을 모르면 깃발이 없다.
+    expect(calculateChart(base, { trueSolarTime: false }).meanSolar).toBeNull()
+    expect(calculateChart({ ...base, time: '15:40' }).meanSolar).toBeNull()
+    expect(calculateChart({ ...base, time: null }).meanSolar).toBeNull()
+  })
+
+  it('flags the 일주 too when the equation of time alone crosses midnight', () => {
+    // 서울 양력 1995-11-03 00:20. 균시차가 +16분 남짓이라 진태양시는 그날 00:04, 경도만 보정하면 전날 23:48이다.
+    const chart = calculateChart({ ...toRequest(personas[0]), calendar: 'solar', date: '1995-11-03', time: '00:20', birthplace: { name: '서울' } })
+    expect(chart.clock.dayShift).toBe(0)
+    expect(chart.uncertain).toEqual(['day', 'hour'])
+    expect(chart.meanSolar).toEqual({ day: { ko: '정유', hanja: '丁酉' }, hour: { ko: '경자', hanja: '庚子' } })
+    expect(chart.caveats.at(-1)).toMatch(/^일주·시주는 .*일주 丁酉\(정유\)·시주 庚子\(경자\)이다\.$/)
   })
 
   it('runs daeun forward for yang-year men and yin-year women, backward otherwise', () => {

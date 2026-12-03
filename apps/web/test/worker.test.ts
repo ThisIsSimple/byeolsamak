@@ -80,9 +80,20 @@ describe('web worker proxy', () => {
     expect((await worker.fetch(post('/v1/auth/token', '{}'), env)).status).toBe(404)
   })
 
+  it('forwards the 만세력 POST with the token, and nothing else outside the list', async () => {
+    const { env, calls } = fakeEnv()
+    const response = await worker.fetch(post('/v1/manse', JSON.stringify({ person: {}, on: '2026-12-04' })), env)
+    expect(response.status).toBe(200)
+    const call = calls.find((item) => item.path === '/v1/manse')
+    expect(call?.authorization).toBe(`Bearer ${TOKEN}`)
+    expect(JSON.parse(call?.body ?? '{}').on).toBe('2026-12-04')
+    expect((await worker.fetch(new Request('https://byeolsamak.com/v1/manse'), env)).status).toBe(404)
+    expect((await worker.fetch(post('/v1/glossary', '{}'), env)).status).toBe(404)
+  })
+
   it('does not touch GET paths, and still refuses other origins and oversized bodies', async () => {
     const { env, calls } = fakeEnv()
-    for (const path of ['/v1/health', '/v1/themes', '/v1/personas']) {
+    for (const path of ['/v1/health', '/v1/themes', '/v1/personas', '/v1/glossary']) {
       expect((await worker.fetch(new Request(`https://byeolsamak.com${path}`), env)).status).toBe(200)
     }
     expect(calls.filter((call) => call.method === 'GET').every((call) => call.body === '')).toBe(true)

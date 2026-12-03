@@ -58,6 +58,7 @@ export default defineConfig({
         main: here('index.html'),
         read: here('read.html'),
         compatibility: here('compatibility.html'),
+        manse: here('manse.html'),
       },
     },
   },

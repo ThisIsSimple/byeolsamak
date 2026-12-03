@@ -138,6 +138,10 @@ curl -s https://api-staging.byeolsamak.com/v1/readings/natal \
 - `X-Saju-Simulate`는 아래 표대로 이 경로에서도 같다.
 - 스테이징의 문장은 날짜와 명식이 같으면 늘 같다. 프로덕션은 모델이 쓰고 캐시 `hit`이 보장되지 않으므로 같은 요청에도 문장이 달라질 수 있다.
 
+## 오늘의 운세 점수와 만세력
+
+`POST /v1/readings/today-score`, `POST /v1/manse`, `GET /v1/glossary`도 프로덕션과 같은 경로·입력·계산이다. 점수, 시간대, 흐름, 행운 항목, 만세력은 프로덕션과 바이트까지 같고, 오늘의 운세 점수 문장만 점수 띠로 고른 문장 틀이다(시드는 일일 풀이와 같은 재료에 `theme: "today"`). 오늘의 운세 점수는 ETag·`X-Saju-Sandbox-Seed`를 싣는다. 모양은 [today-score.md](today-score.md), [manse.md](manse.md).
+
 ## 오류 흉내: `X-Saju-Simulate`
 
 스테이징에만 있다. 풀이 경로(`POST /v1/readings/...`)에서만 본다. health, themes, 토큰 발급 경로는 이 헤더를 무시한다. 토큰 인증을 통과한 뒤에만 적용한다. 토큰이 없거나 틀리면 흉내 값이 있어도 401이다.

@@ -91,3 +91,28 @@ export type PersonInput =z.infer<typeof personSchema>
 export type ReadingOptions = z.infer<typeof optionsSchema>
 export type ReadingBody = z.infer<typeof readingBodySchema>
 export type CompatibilityBody = z.infer<typeof compatibilityBodySchema>
+
+/**
+ * 오늘의 운세 점수(`POST /v1/readings/today-score`). 사람은 일일 풀이와 같은 모양이다(성별·출생지·닉네임은 선택, 시진을 받는다).
+ * 성별이 있으면 연애운이 이성의 자리(남성 재성, 여성 관성)만 본다. 없으면 둘 다 본다.
+ * preview가 true면 점수·시간대·흐름·행운 항목만 돌려주고 문장(reading)은 없다(모델을 부르지 않는다).
+ */
+export const todayScoreBodySchema = z.object({
+  on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '날짜는 YYYY-MM-DD'),
+  person: dailyPersonSchema,
+  preview: z.boolean().optional(),
+  options: optionsSchema,
+})
+
+/**
+ * 만세력(`POST /v1/manse`). 계산만 한다(모델 없음). 닉네임은 선택이다. 대운 방향 때문에 성별은 필수다.
+ * `on`은 세운 10년과 월운 12달의 기준 날짜다. 없으면 서버의 오늘(한국 날짜)이다.
+ */
+export const manseBodySchema = z.object({
+  person: personSchema.partial({ nickname: true }),
+  on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '날짜는 YYYY-MM-DD').optional(),
+  options: optionsSchema,
+})
+
+export type TodayScoreBody = z.infer<typeof todayScoreBodySchema>
+export type ManseBody = z.infer<typeof manseBodySchema>

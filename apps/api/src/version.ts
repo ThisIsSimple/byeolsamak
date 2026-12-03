@@ -12,3 +12,9 @@ export const PROMPT_VERSION = '8'
  * 일일 풀이의 프롬프트를 고치면 이 값만 올린다. PROMPT_VERSION을 올리지 않아도 되고, 주제 풀이의 캐시 키는 그대로다.
  */
 export const DAILY_PROMPT_VERSION = 'daily-1'
+
+/**
+ * 오늘의 운세 점수(POST /v1/readings/today-score)의 프롬프트·검사 버전. 오늘의 운세 점수 캐시 키에만 들어간다.
+ * 점수 함수(엔진)를 바꾸면 CALC_VERSION이, 문장 틀·프롬프트·행운 표를 바꾸면 이 값이 오른다.
+ */
+export const TODAY_SCORE_PROMPT_VERSION = 'today-score-1'

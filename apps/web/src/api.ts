@@ -1,6 +1,6 @@
-import type { ChartView, PersonInput, ReadingResponse, ReadingView } from '@byeolsamak/contracts'
+import type { ChartView, GlossaryResponse, ManseResponse, PersonInput, ReadingResponse, ReadingView } from '@byeolsamak/contracts'
 
-export type { ChartView, PersonInput, ReadingResponse, ReadingView }
+export type { ChartView, GlossaryResponse, ManseResponse, PersonInput, ReadingResponse, ReadingView }
 
 /**
  * Reading API의 주소. 빌드할 때 VITE_API_BASE_URL로 정한다(프로덕션은 .env.production).
@@ -24,12 +24,41 @@ export class ReadingRequestError extends Error {
 const TRY_AGAIN = '풀이를 받지 못했어요. 잠시 뒤에 다시 눌러 주세요.'
 
 export async function postReading(path: string, body: unknown): Promise<ReadingResponse> {
+  const payload = await callApi(path, { method: 'POST', body })
+  if (!isRecord(payload.reading)) throw new ReadingRequestError(TRY_AGAIN)
+  return payload as unknown as ReadingResponse
+}
+
+/** 만세력. 계산만 하므로 모델을 부르지 않는다. on은 세운·월운의 기준 날짜(손님 기기의 오늘). */
+export async function postManse(person: PersonInput, on: string): Promise<ManseResponse> {
+  const payload = await callApi('/manse', { method: 'POST', body: { person, on } })
+  if (!isRecord(payload.manse)) throw new ReadingRequestError(TRY_AGAIN)
+  return payload as unknown as ManseResponse
+}
+
+let glossary: Promise<GlossaryResponse> | null = null
+
+/** 용어 풀이. 한 번만 받아 둔다. 실패하면 다음에 다시 받는다. */
+export function getGlossary(): Promise<GlossaryResponse> {
+  glossary ??= callApi('/glossary', { method: 'GET' })
+    .then((payload) => {
+      if (!Array.isArray(payload.entries)) throw new ReadingRequestError(TRY_AGAIN)
+      return payload as unknown as GlossaryResponse
+    })
+    .catch((error: unknown) => {
+      glossary = null
+      throw error
+    })
+  return glossary
+}
+
+async function callApi(path: string, init: { method: 'GET' | 'POST'; body?: unknown }): Promise<Record<string, unknown>> {
   let response: Response
   try {
     response = await fetch(apiUrl(path), {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
+      method: init.method,
+      headers: init.body === undefined ? {} : { 'content-type': 'application/json' },
+      ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
     })
   } catch {
     throw new ReadingRequestError('별사막에 닿지 못했어요. 연결을 확인하고 다시 눌러 주세요.')
@@ -41,8 +70,8 @@ export async function postReading(path: string, body: unknown): Promise<ReadingR
     // 5xx의 문장은 다음에 할 일까지 담고 있다. 덧붙이지 않는다.
     throw new ReadingRequestError(error && typeof error.message === 'string' && error.message ? error.message : TRY_AGAIN)
   }
-  if (!isRecord(payload) || !isRecord(payload.reading)) throw new ReadingRequestError(TRY_AGAIN)
-  return payload as unknown as ReadingResponse
+  if (!isRecord(payload)) throw new ReadingRequestError(TRY_AGAIN)
+  return payload
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
