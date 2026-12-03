@@ -8,7 +8,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 8,
+      "latencyMs": 7,
       "inputTokens": 5333,
       "outputTokens": 2145,
       "thoughtsTokens": 0,
@@ -20,28 +20,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 8,
+          "ms": 6,
           "outputTokens": 481,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 8,
+          "ms": 6,
           "outputTokens": 344,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 8,
+          "ms": 6,
           "outputTokens": 352,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 8,
+          "ms": 6,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -53,7 +53,7 @@
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 3,
+      "latencyMs": 2,
       "inputTokens": 929,
       "outputTokens": 242,
       "thoughtsTokens": 0,
@@ -161,7 +161,7 @@
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 928,
       "outputTokens": 236,
       "thoughtsTokens": 0,
@@ -177,7 +177,7 @@
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5362,
       "outputTokens": 2157,
       "thoughtsTokens": 0,
@@ -189,28 +189,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 481,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 353,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -222,7 +222,7 @@
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 929,
       "outputTokens": 237,
       "thoughtsTokens": 0,
@@ -250,28 +250,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 481,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 353,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -299,7 +299,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5362,
       "outputTokens": 2140,
       "thoughtsTokens": 0,
@@ -311,28 +311,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 476,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 344,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 352,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -452,7 +452,7 @@
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 928,
       "outputTokens": 235,
       "thoughtsTokens": 0,
@@ -865,7 +865,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 968,
       "outputTokens": 241,
       "thoughtsTokens": 0,
@@ -881,7 +881,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5475,
       "outputTokens": 2151,
       "thoughtsTokens": 0,
@@ -893,28 +893,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 480,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 356,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -942,7 +942,7 @@
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 4336,
       "outputTokens": 1194,
       "thoughtsTokens": 0,
@@ -954,21 +954,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 480,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 357,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 357,
           "thoughtsTokens": 0
         }
@@ -996,7 +996,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 4132,
       "outputTokens": 1356,
       "thoughtsTokens": 0,
@@ -1008,21 +1008,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 478,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 521,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 357,
           "thoughtsTokens": 0
         }
@@ -1034,7 +1034,7 @@
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 970,
       "outputTokens": 235,
       "thoughtsTokens": 0,
@@ -1172,7 +1172,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5419,
       "outputTokens": 2140,
       "thoughtsTokens": 0,
@@ -1184,28 +1184,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 476,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 344,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 352,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -1217,7 +1217,7 @@
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 951,
       "outputTokens": 240,
       "thoughtsTokens": 0,
@@ -1341,7 +1341,7 @@
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5444,
       "outputTokens": 2151,
       "thoughtsTokens": 0,
@@ -1353,28 +1353,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 475,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 353,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -1386,7 +1386,7 @@
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 950,
       "outputTokens": 235,
       "thoughtsTokens": 0,
@@ -1508,7 +1508,7 @@
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 929,
       "outputTokens": 242,
       "thoughtsTokens": 0,
@@ -1524,7 +1524,7 @@
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 4385,
       "outputTokens": 1191,
       "thoughtsTokens": 0,
@@ -1536,21 +1536,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 478,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 358,
           "thoughtsTokens": 0
         }
@@ -1590,21 +1590,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 476,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 525,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 356,
           "thoughtsTokens": 0
         }
@@ -1632,7 +1632,7 @@
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 5388,
       "outputTokens": 2153,
       "thoughtsTokens": 0,
@@ -1644,28 +1644,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 477,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 353,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -1693,7 +1693,7 @@
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5433,
       "outputTokens": 2153,
       "thoughtsTokens": 0,
@@ -1705,28 +1705,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 477,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 353,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -1738,7 +1738,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 930,
       "outputTokens": 240,
       "thoughtsTokens": 0,
@@ -1754,7 +1754,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5476,
       "outputTokens": 2151,
       "thoughtsTokens": 0,
@@ -1766,28 +1766,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 480,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 356,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -1815,7 +1815,7 @@
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 4335,
       "outputTokens": 1194,
       "thoughtsTokens": 0,
@@ -1827,21 +1827,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 480,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 357,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 357,
           "thoughtsTokens": 0
         }
@@ -1869,7 +1869,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 4128,
       "outputTokens": 1356,
       "thoughtsTokens": 0,
@@ -1881,21 +1881,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 478,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 521,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 357,
           "thoughtsTokens": 0
         }
@@ -1907,7 +1907,7 @@
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 966,
       "outputTokens": 235,
       "thoughtsTokens": 0,
@@ -1923,7 +1923,7 @@
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5393,
       "outputTokens": 2131,
       "thoughtsTokens": 0,
@@ -1935,28 +1935,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 462,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 354,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -1984,7 +1984,7 @@
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 5424,
       "outputTokens": 2150,
       "thoughtsTokens": 0,
@@ -1996,28 +1996,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 480,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 348,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 354,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -2029,7 +2029,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 965,
       "outputTokens": 241,
       "thoughtsTokens": 0,
@@ -2045,7 +2045,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 5362,
       "outputTokens": 2140,
       "thoughtsTokens": 0,
@@ -2057,28 +2057,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 476,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 344,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 352,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -2090,7 +2090,7 @@
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 930,
       "outputTokens": 240,
       "thoughtsTokens": 0,
@@ -2144,7 +2144,7 @@
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 983,
       "outputTokens": 241,
       "thoughtsTokens": 0,
@@ -2160,7 +2160,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 4051,
       "outputTokens": 1355,
       "thoughtsTokens": 0,
@@ -2172,21 +2172,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 474,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 525,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 356,
           "thoughtsTokens": 0
         }
@@ -2214,7 +2214,7 @@
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 5388,
       "outputTokens": 2151,
       "thoughtsTokens": 0,
@@ -2226,28 +2226,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 475,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 353,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -2275,7 +2275,7 @@
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5433,
       "outputTokens": 2151,
       "thoughtsTokens": 0,
@@ -2287,28 +2287,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 475,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 353,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -2320,7 +2320,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 930,
       "outputTokens": 239,
       "thoughtsTokens": 0,
@@ -2336,7 +2336,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5417,
       "outputTokens": 2140,
       "thoughtsTokens": 0,
@@ -2348,28 +2348,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 476,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 344,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 352,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -2397,7 +2397,7 @@
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 4426,
       "outputTokens": 1189,
       "thoughtsTokens": 0,
@@ -2409,21 +2409,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 476,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 358,
           "thoughtsTokens": 0
         }
@@ -2451,7 +2451,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 4096,
       "outputTokens": 1355,
       "thoughtsTokens": 0,
@@ -2463,21 +2463,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 474,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 525,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 356,
           "thoughtsTokens": 0
         }
@@ -2566,7 +2566,7 @@
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 5489,
       "outputTokens": 2151,
       "thoughtsTokens": 0,
@@ -2578,28 +2578,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 475,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 353,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -2611,7 +2611,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 952,
       "outputTokens": 239,
       "thoughtsTokens": 0,
@@ -2627,7 +2627,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 5483,
       "outputTokens": 2153,
       "thoughtsTokens": 0,
@@ -2639,28 +2639,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 482,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 356,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -2688,7 +2688,7 @@
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 4340,
       "outputTokens": 1196,
       "thoughtsTokens": 0,
@@ -2700,21 +2700,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 482,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 357,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 357,
           "thoughtsTokens": 0
         }
@@ -2742,7 +2742,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 4133,
       "outputTokens": 1358,
       "thoughtsTokens": 0,
@@ -2754,21 +2754,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 480,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 521,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 357,
           "thoughtsTokens": 0
         }
@@ -2857,7 +2857,7 @@
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5430,
       "outputTokens": 2152,
       "thoughtsTokens": 0,
@@ -2869,28 +2869,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 482,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 348,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 354,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -2902,7 +2902,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 969,
       "outputTokens": 243,
       "thoughtsTokens": 0,
@@ -3231,7 +3231,7 @@
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 929,
       "outputTokens": 236,
       "thoughtsTokens": 0,
@@ -3247,7 +3247,7 @@
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5374,
       "outputTokens": 2156,
       "thoughtsTokens": 0,
@@ -3259,28 +3259,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 480,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 353,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -3308,7 +3308,7 @@
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 5420,
       "outputTokens": 2156,
       "thoughtsTokens": 0,
@@ -3320,28 +3320,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 480,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 353,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -3353,7 +3353,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 930,
       "outputTokens": 240,
       "thoughtsTokens": 0,
@@ -3583,7 +3583,7 @@
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 929,
       "outputTokens": 235,
       "thoughtsTokens": 0,
@@ -3599,7 +3599,7 @@
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5405,
       "outputTokens": 2148,
       "thoughtsTokens": 0,
@@ -3611,28 +3611,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 472,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 353,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -3721,7 +3721,7 @@
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 4363,
       "outputTokens": 1189,
       "thoughtsTokens": 0,
@@ -3733,21 +3733,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 476,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 358,
           "thoughtsTokens": 0
         }
@@ -3775,7 +3775,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 4031,
       "outputTokens": 1355,
       "thoughtsTokens": 0,
@@ -3787,21 +3787,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 474,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 525,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 356,
           "thoughtsTokens": 0
         }
@@ -3829,7 +3829,7 @@
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 5360,
       "outputTokens": 2151,
       "thoughtsTokens": 0,
@@ -3841,28 +3841,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 475,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 353,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -3874,7 +3874,7 @@
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 930,
       "outputTokens": 235,
       "thoughtsTokens": 0,
@@ -3935,7 +3935,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 930,
       "outputTokens": 239,
       "thoughtsTokens": 0,
@@ -3951,7 +3951,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5335,
       "outputTokens": 2137,
       "thoughtsTokens": 0,
@@ -3963,28 +3963,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 473,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 344,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 352,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 968,
           "thoughtsTokens": 0
         }
@@ -3996,7 +3996,7 @@
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 931,
       "outputTokens": 241,
       "thoughtsTokens": 0,
@@ -4012,7 +4012,7 @@
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 4367,
       "outputTokens": 1187,
       "thoughtsTokens": 0,
@@ -4024,21 +4024,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 474,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 355,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 358,
           "thoughtsTokens": 0
         }
@@ -4066,7 +4066,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 4032,
       "outputTokens": 1353,
       "thoughtsTokens": 0,
@@ -4104,7 +4104,7 @@
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 929,
       "outputTokens": 235,
       "thoughtsTokens": 0,
@@ -4165,7 +4165,7 @@
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 930,
       "outputTokens": 236,
       "thoughtsTokens": 0,
@@ -4181,7 +4181,7 @@
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 5407,
       "outputTokens": 2149,
       "thoughtsTokens": 0,
@@ -4193,8 +4193,299 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 473,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 353,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 355,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "title": "2005-04-20 11:10 강릉 (시 경계)",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 930,
+      "outputTokens": 239,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.46,
+      "attempts": 1,
+      "chars": 143,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P01",
+      "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 5334,
+      "outputTokens": 2144,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 33.71,
+      "attempts": 1,
+      "chars": 3253,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 480,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 344,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 352,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "P01",
+      "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 931,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.49,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P01",
+      "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4368,
+      "outputTokens": 1194,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 21.71,
+      "attempts": 1,
+      "chars": 1971,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 481,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 355,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 358,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "P01",
+      "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 982,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.59,
+      "attempts": 1,
+      "chars": 147,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P01",
+      "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4034,
+      "outputTokens": 1360,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 22.75,
+      "attempts": 1,
+      "chars": 2245,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 479,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 525,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 356,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "P01",
+      "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 930,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.42,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P01",
+      "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 5362,
+      "outputTokens": 2156,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 33.9,
+      "attempts": 1,
+      "chars": 3304,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 480,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 355,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 353,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "P01",
+      "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 931,
+      "outputTokens": 236,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.43,
+      "attempts": 1,
+      "chars": 140,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P01",
+      "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 5407,
+      "outputTokens": 2156,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 33.99,
+      "attempts": 1,
+      "chars": 3296,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 480,
           "thoughtsTokens": 0
         },
         {
@@ -4221,13 +4512,595 @@
       ]
     },
     {
-      "id": "R04",
-      "title": "2005-04-20 11:10 강릉 (시 경계)",
+      "id": "P01",
+      "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 932,
+      "outputTokens": 239,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.47,
+      "attempts": 1,
+      "chars": 143,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P02",
+      "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 5333,
+      "outputTokens": 2140,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 33.67,
+      "attempts": 1,
+      "chars": 3245,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 476,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 344,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 352,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 930,
+      "outputTokens": 240,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.47,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P02",
+      "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4364,
+      "outputTokens": 1189,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 21.65,
+      "attempts": 1,
+      "chars": 1963,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 476,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 355,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 358,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 983,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.59,
+      "attempts": 1,
+      "chars": 147,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P02",
+      "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4030,
+      "outputTokens": 1355,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 22.69,
+      "attempts": 1,
+      "chars": 2237,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 474,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 525,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 356,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 929,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.42,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P02",
+      "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 5361,
+      "outputTokens": 2151,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 33.84,
+      "attempts": 1,
+      "chars": 3296,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 475,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 355,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 353,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 932,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.42,
+      "attempts": 1,
+      "chars": 140,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P02",
+      "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 5406,
+      "outputTokens": 2151,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 33.94,
+      "attempts": 1,
+      "chars": 3288,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 475,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 353,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 355,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
       "theme": "love-2027",
       "preview": true,
       "ok": true,
       "latencyMs": 0,
+      "inputTokens": 929,
+      "outputTokens": 239,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.46,
+      "attempts": 1,
+      "chars": 143,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P03",
+      "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 5335,
+      "outputTokens": 2137,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 33.64,
+      "attempts": 1,
+      "chars": 3239,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 473,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 344,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 352,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 929,
+      "outputTokens": 240,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.47,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P03",
+      "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4363,
+      "outputTokens": 1186,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 21.62,
+      "attempts": 1,
+      "chars": 1957,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 473,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 355,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 358,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 983,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.59,
+      "attempts": 1,
+      "chars": 147,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P03",
+      "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4030,
+      "outputTokens": 1352,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 22.66,
+      "attempts": 1,
+      "chars": 2231,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 471,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 525,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 356,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 929,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.42,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P03",
+      "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 5360,
+      "outputTokens": 2148,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 33.81,
+      "attempts": 1,
+      "chars": 3290,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 472,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 355,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 353,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
       "inputTokens": 930,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.42,
+      "attempts": 1,
+      "chars": 140,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "P03",
+      "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 5406,
+      "outputTokens": 2148,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 33.91,
+      "attempts": 1,
+      "chars": 3282,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 472,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-a",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 353,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas-b",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 355,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 929,
       "outputTokens": 239,
       "thoughtsTokens": 0,
       "estimatedKrw": 4.46,

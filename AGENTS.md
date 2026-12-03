@@ -64,7 +64,7 @@ SHA-256 캐시 키           계산 버전 + 프롬프트 버전 + 엔진 + 제�
 | `apps/api/src/index.ts` | Workers `fetch` 핸들러 |
 | `apps/api/src/eval/run.ts` | `npm run eval`. 리포트는 `apps/api/reports/` |
 | `apps/web/` | 화면. `index.html`, `read.html`, `compatibility.html`, `src/`, `public/`. `worker/`는 `/v1/*`을 API로 넘기는 Worker |
-| `fixtures/` | 페르소나 15명과 manseryeok 기대 기둥, 그 로더 `load.ts` |
+| `fixtures/` | 페르소나 18명과 manseryeok 기대 기둥, 그 로더 `load.ts` |
 | `docs/` | 상품, 계산 규칙, 스키마, 배포, 디자인, 로드맵 |
 
 패키지는 빌드 단계 없이 TS 소스를 그대로 export한다. Vite, wrangler, tsx, vitest가 바로 읽는다. pnpm으로 바꾸지 않는다.

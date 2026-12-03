@@ -49,7 +49,15 @@ if (providerFlag) process.env.LLM_PROVIDER = providerFlag
 
 const provider = createProvider()
 const rates = priceRatesFromEnv(process.env)
-const personas = loadPersonas().slice(0, limit ?? undefined)
+// --personas P01,G01: 그 ID의 페르소나만 돌린다. --limit보다 먼저 거른다.
+const only = flag(args, '--personas')?.split(',').map((item) => item.trim()).filter(Boolean)
+const known = loadPersonas()
+const missing = (only ?? []).filter((id) => !known.some((persona) => persona.id === id))
+if (missing.length > 0) {
+  console.error(`없는 페르소나: ${missing.join(', ')}`)
+  process.exit(1)
+}
+const personas = (only ? known.filter((persona) => only.includes(persona.id)) : known).slice(0, limit ?? undefined)
 if (personas.length === 0) {
   console.error('픽스처 페르소나가 없습니다.')
   process.exit(1)
