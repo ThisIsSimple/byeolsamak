@@ -31,6 +31,72 @@ describe('calculateChart', () => {
     }
   })
 
+  it('moves the hour pillar of P01 from 申 to 未 under true solar time, from a lunar date', () => {
+    // 음력 2000-01-26 15:26, 울산 북구(동경 129.361). 경도 -22.6분과 균시차 -12.8분으로 14:51이 되어 未시에 든다.
+    const persona = personas.find((item) => item.id === 'P01')!
+    const chart = calculateChart(toRequest(persona))
+    expect(chart.solarDate).toBe('2000-03-01')
+    expect(chart.lunarDate).toBe('2000-01-26')
+    expect(chart.clock.wall).toBe('2000-03-01 15:26')
+    expect(chart.clock.solarTime).toBe('2000-03-01 14:51')
+    expect(pillarMap(chart)).toEqual({ year: '庚辰', month: '戊寅', day: '戊午', hour: '己未' })
+    expect(chart.daeun.forward).toBe(true)
+    expect(chart.daeun.startAge).toBe(1)
+    expect(chart.elements).toEqual({ 목: 1, 화: 1, 토: 5, 금: 1, 수: 0 })
+    expect(chart.caveats).toEqual([])
+    expect(chart.uncertain).toEqual([])
+    // 진태양시를 끄면 시계 그대로 申시다. 연·월·일주는 그대로다.
+    const legal = calculateChart(toRequest(persona), { trueSolarTime: false })
+    expect(pillarMap(legal)).toEqual({ year: '庚辰', month: '戊寅', day: '戊午', hour: '庚申' })
+    expect(legal.clock.solarTime).toBe('2000-03-01 15:26')
+  })
+
+  it('moves the hour pillar of P02 from 申 to 未 under true solar time, from a solar date', () => {
+    // 양력 2000-07-21 15:15, 경주(동경 129.225). 경도 -23.1분과 균시차 -6.4분으로 14:45가 되어 未시에 든다.
+    const persona = personas.find((item) => item.id === 'P02')!
+    const chart = calculateChart(toRequest(persona))
+    expect(chart.solarDate).toBe('2000-07-21')
+    expect(chart.lunarDate).toBe('2000-06-20')
+    expect(chart.clock.wall).toBe('2000-07-21 15:15')
+    expect(chart.clock.solarTime).toBe('2000-07-21 14:45')
+    expect(pillarMap(chart)).toEqual({ year: '庚辰', month: '癸未', day: '庚辰', hour: '癸未' })
+    expect(chart.daeun.forward).toBe(true)
+    expect(chart.daeun.startAge).toBe(6)
+    // 목과 화가 모두 0개다. 가장 적은 오행이 둘인 손님이다.
+    expect(chart.elements).toEqual({ 목: 0, 화: 0, 토: 4, 금: 2, 수: 2 })
+    expect(chart.caveats).toEqual([])
+    expect(chart.uncertain).toEqual([])
+    // 진태양시를 끄면 시계 그대로 申시다. 연·월·일주는 그대로다.
+    const legal = calculateChart(toRequest(persona), { trueSolarTime: false })
+    expect(pillarMap(legal)).toEqual({ year: '庚辰', month: '癸未', day: '庚辰', hour: '甲申' })
+    expect(legal.clock.solarTime).toBe('2000-07-21 15:15')
+  })
+
+  it('keeps the hour pillar of P03 at 未 anywhere in 경상도, a day after 입하 with a backward 대운', () => {
+    // 양력 2000-05-06 14:12. 출생지는 경상도라는 것만 알아 창녕(동경 128.492)으로 어림했다.
+    const persona = personas.find((item) => item.id === 'P03')!
+    const chart = calculateChart(toRequest(persona))
+    expect(chart.solarDate).toBe('2000-05-06')
+    expect(chart.lunarDate).toBe('2000-04-03')
+    expect(chart.clock.wall).toBe('2000-05-06 14:12')
+    expect(chart.clock.solarTime).toBe('2000-05-06 13:49')
+    // 입하(5월 5일)를 하루 지나 월주가 辛巳다. 양년생 여자라 역행이고, 지난 절기까지 하루라 대운수는 최솟값 1이다.
+    expect(pillarMap(chart)).toEqual({ year: '庚辰', month: '辛巳', day: '甲子', hour: '辛未' })
+    expect(chart.daeun.forward).toBe(false)
+    expect(chart.daeun.startAge).toBe(1)
+    // 목·화·수가 모두 1개다. 가장 적은 오행이 셋인 손님이다.
+    expect(chart.elements).toEqual({ 목: 1, 화: 1, 토: 2, 금: 3, 수: 1 })
+    expect(chart.caveats).toEqual([])
+    expect(chart.uncertain).toEqual([])
+    // 경상도의 서쪽 끝과 동쪽 끝 경도에서도 未시다. 출생지를 정확히 몰라도 시주는 같다.
+    for (const longitude of [127.6, 129.6]) {
+      const elsewhere = calculateChart({ ...toRequest(persona), birthplace: { name: '경상도', longitude } })
+      expect(pillarMap(elsewhere), String(longitude)).toEqual(pillarMap(chart))
+    }
+    const legal = calculateChart(toRequest(persona), { trueSolarTime: false })
+    expect(pillarMap(legal)).toEqual(pillarMap(chart))
+  })
+
   it('drops the hour pillar when the time is unknown and still anchors year and month', () => {
     const persona = personas.find((item) => item.id === 'U01')!
     const chart = calculateChart(toRequest(persona))

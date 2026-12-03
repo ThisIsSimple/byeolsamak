@@ -215,14 +215,15 @@ describe('prompt size', () => {
       buildMessages({ theme, preview, charts: [chart] }).reduce((sum, message) => sum + message.content.length, 0)
     // v3 프롬프트는 차트 JSON(약 10,500자)과 예시 JSON, factLine 세 번을 실어 본편이 13,000자를 넘었다.
     expect(JSON.stringify(chart).length).toBeGreaterThan(9000)
-    expect(size('new-year-2027', false)).toBeLessThan(3200)
+    // 쉬운 말 규칙(십신을 사람의 모습으로 옮기는 법)이 시스템 프롬프트에 약 2,000자를 더한다.
+    expect(size('new-year-2027', false)).toBeLessThan(5400)
     expect(size('natal', false)).toBeLessThan(size('new-year-2027', false))
     expect(size('new-year-2027', true)).toBeLessThan(size('natal', false))
     const months = buildMessages({ theme: 'new-year-2027', preview: false, charts: [chart] })[1].content
-    expect(months).toContain('2/4 壬寅 정인·겁재')
-    expect(months).toContain('2028 1/6 癸丑')
-    expect(months).toContain('2027 세운: 丁未(정미) 식신/편재')
-    expect(months).toContain('2027년 대운 壬午(임오, 만 27~36세')
+    expect(months).toContain('2/4 임인 정인·겁재')
+    expect(months).toContain('2028 1/6 계축')
+    expect(months).toContain('2027 세운: 정미 식신/편재')
+    expect(months).toContain('2027년 대운 임오(만 27~36세')
     expect(buildMessages({ theme: 'natal', preview: false, charts: [chart] })[1].content).not.toContain('월운')
     const preview = buildMessages({ theme: 'new-year-2027', preview: true, charts: [chart] })[1].content
     expect(preview).not.toContain('대운')
@@ -236,7 +237,7 @@ describe('uncertain charts', () => {
   it('tells the model not to assert the year and month pillars', () => {
     const prompt = buildMessages({ theme: 'natal', preview: false, charts: [uncertain] })[1].content
     expect(prompt).toContain('불확실: 연주·월주·대운. 태어난 날에 입춘 절입이 있는데 시간을 모른다.')
-    expect(prompt).toContain('입춘 후라면 연주 甲辰(갑진)·월주 丙寅(병인)')
+    expect(prompt).toContain('입춘 후라면 연주 갑진·월주 병인')
     expect(prompt).toContain('단정하지 않는다.')
     // 생일 날짜는 프롬프트에 없다.
     expect(prompt).not.toContain('2024-02-04')

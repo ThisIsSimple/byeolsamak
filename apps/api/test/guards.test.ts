@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { caseLatencies, percentile } from '../src/eval/stats.js'
-import { calculateChart } from '@byeolsamak/saju-engine'
+import { calculateChart, type Chart } from '@byeolsamak/saju-engine'
 import { MemoryCache } from '../src/cache/memory.js'
 import { MockProvider, renderMockReading } from '../src/llm/mock.js'
 import { checkMinorReading } from '../src/reading/age.js'
@@ -12,6 +12,7 @@ import { buildMessages, promptContext } from '../src/reading/prompts.js'
 import { checkTone } from '../src/reading/tone.js'
 import { generateReading } from '../src/reading/service.js'
 import { readingSchema } from '../src/reading/schema.js'
+import type { PartId, ThemeId } from '../src/reading/themes.js'
 
 const child = calculateChart({
   nickname: '별',
@@ -212,8 +213,8 @@ describe('prompt contract', () => {
     buildMessages({ theme, preview, charts: [adult] })[1].content
 
   it('grounds the Christmas reading on the year and month those two days fall in, not on 2027', () => {
-    // 2026-12-24·25는 2027 입춘 전이라 세운은 丙午, 월운은 대설에 시작한 庚子다.
-    const line = '크리스마스(2026년 12월 24일·25일): 세운 丙午(병오) 상관/식신, 월운 庚子(경자) 정관/편인. 이 월운은 12/7부터 1/5 전까지다.'
+    // 2026-12-24·25는 2027 입춘 전이라 세운은 丙午, 월운은 대설에 시작한 庚子다. 프롬프트에는 한글 읽기로만 적는다.
+    const line = '크리스마스(2026년 12월 24일·25일): 세운 병오 상관/식신, 월운 경자 정관/편인. 이 월운은 12/7부터 1/5 전까지다.'
     for (const preview of [false, true]) {
       const text = user('christmas-love', preview)
       expect(text, String(preview)).toContain(line)
@@ -226,7 +227,7 @@ describe('prompt contract', () => {
     expect(young).toContain('크리스마스(2026년 12월 24일·25일)')
     expect(young).toContain('연애 예보가 아니다')
     // 달 표가 있는 주제는 1월(입춘 전)의 월운에도 십신을 받는다.
-    expect(user('new-year-2027')).toContain('1월은 5일까지 庚子 정관·편인, 그 뒤 입춘 전까지 辛丑 편관·편재.')
+    expect(user('new-year-2027')).toContain('1월은 5일까지 경자 정관·편인, 그 뒤 입춘 전까지 신축 편관·편재.')
     // 다른 주제에는 이 줄이 없다.
     for (const theme of ['new-year-2027', 'natal', 'love-2027'] as const) expect(user(theme), theme).not.toContain('크리스마스(')
   })
@@ -251,5 +252,26 @@ describe('prompt contract', () => {
     expect(system).toContain("'~습니다', '~입니다'로 끝내지 않는다")
     expect(system).toContain('40~95')
     expect(system).toContain('병명이나 신체 부위')
+  })
+
+  it('hands each guest a different set of everyday moments, and each part of a reading a different slice', () => {
+    const moments = (text: string) => text.split('[자리]\n')[1]?.split('\n')[0].split(' / ') ?? []
+    const part = (chart: Chart, id: PartId, theme: ThemeId = 'natal') => moments(buildMessages({ theme, preview: false, charts: [chart], part: id })[1].content)
+    const [opening, a, b] = (['opening', 'areas-a', 'areas-b'] as const).map((id) => part(adult, id))
+    expect([opening.length, a.length, b.length]).toEqual([4, 5, 5])
+    // 한 풀이의 조각끼리는 자리가 겹치지 않는다.
+    expect(new Set([...opening, ...a, ...b]).size).toBe(14)
+    // 같은 요청이면 같은 묶음이다(프롬프트가 흔들리지 않는다). 손님이나 주제가 다르면 달라진다.
+    expect(part(adult, 'opening')).toEqual(opening)
+    expect(part(child, 'opening')).not.toEqual(opening)
+    expect(part(adult, 'opening', 'love-2027')).not.toEqual(opening)
+    // 달별 조각은 장면으로 열지 않는다. 한 번에 받는 풀이(미리보기)는 넷을 받는다.
+    expect(buildMessages({ theme: 'new-year-2027', preview: false, charts: [adult], part: 'months' })[1].content).not.toContain('[자리]')
+    expect(moments(user('natal', true))).toHaveLength(4)
+    // 규칙에 보기를 적으면 모델이 그 보기로만 연다. 자리의 보기는 [자리]에만 있다.
+    const system = buildMessages({ theme: 'natal', preview: false, charts: [adult] })[0].content
+    for (const moment of [...opening, ...a, ...b]) expect(system, moment).not.toContain(moment)
+    // 사락은 받지 않는다.
+    expect(buildMessages({ theme: 'natal', preview: true, charts: [adult], persona: 'sarak' })[1].content).not.toContain('[자리]')
   })
 })

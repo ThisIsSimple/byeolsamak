@@ -1,8 +1,8 @@
 {
   "schema": "byeolsamak/fixtures/personas@1",
-  "source": "Subset of saju-verify personas/personas.json. The full cross-check pipeline is a separate tool and is not vendored.",
-  "note": "절입 경계 시각은 saju-verify가 manseryeok 절기표를 그 시대 한국 법정시로 옮긴 값이다.",
-  "count": 15,
+  "source": "Subset of saju-verify personas/personas.json, plus P01, P02 and P03 added here. The full cross-check pipeline is a separate tool and is not vendored.",
+  "note": "절입 경계 시각은 saju-verify가 manseryeok 절기표를 그 시대 한국 법정시로 옮긴 값이다. P01·P02·P03은 saju-verify의 59명에 없는 입력이고, 2026-12-04에 그 도구에 넣어 돌린 결과(libs 단계, 전 계통 기둥 일치)를 golden.json에 옮겼다. P03의 출생지는 경상도라는 것만 알아 창녕으로 어림했다. 경상도 어느 경도에서도 진태양시가 未시 안이다.",
+  "count": 18,
   "personas": [
     {
       "id": "G01",
@@ -268,6 +268,57 @@
           "key": "gangneung",
           "name": "강릉",
           "lon": 128.876
+        }
+      }
+    },
+    {
+      "id": "P01",
+      "category": "longitude",
+      "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
+      "input": {
+        "calendar": "lunar",
+        "isLeapMonth": false,
+        "gender": "M",
+        "date": "2000-01-26",
+        "time": "15:26",
+        "place": {
+          "key": "ulsan-bukgu",
+          "name": "울산 북구",
+          "lon": 129.361
+        }
+      }
+    },
+    {
+      "id": "P02",
+      "category": "longitude",
+      "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
+      "input": {
+        "calendar": "solar",
+        "isLeapMonth": false,
+        "gender": "M",
+        "date": "2000-07-21",
+        "time": "15:15",
+        "place": {
+          "key": "gyeongju",
+          "name": "경주",
+          "lon": 129.225
+        }
+      }
+    },
+    {
+      "id": "P03",
+      "category": "longitude",
+      "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
+      "input": {
+        "calendar": "solar",
+        "isLeapMonth": false,
+        "gender": "F",
+        "date": "2000-05-06",
+        "time": "14:12",
+        "place": {
+          "key": "changnyeong",
+          "name": "창녕",
+          "lon": 128.492
         }
       }
     }

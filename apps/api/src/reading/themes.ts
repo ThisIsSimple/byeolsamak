@@ -34,7 +34,7 @@ export interface Theme {
   /** 2027 세는나이 15세 미만일 때의 영역 칸. */
   childAreas?: Area[]
   /** 긴 본편의 글자 수 어림. 화면이 "약 N자"라고 적는다. Gemini 실측의 최솟값보다 크게 적지 않는다.
-   * 2026-12-03 실측의 최솟값: 신년운세 5,307, 연애운 5,309, 돈·일 5,303, 타고난 사주 3,636, 이브 연애 3,180. docs/reading-schema.md의 '긴 본편'.
+   * 지금까지 실측(2026-12-03, 2026-12-04)의 최솟값: 신년운세 5,307, 연애운 5,214, 돈·일 5,303, 타고난 사주 3,636, 이브 연애 3,062. docs/reading-schema.md의 '긴 본편'.
    */
   approxChars?: number
   /** 긴 본편의 프롬프트에 끼우는 주제별 말. 없는 칸은 2027년 한 해 기준의 기본값(LONG_DEFAULT)을 쓴다. */
@@ -44,22 +44,28 @@ export interface Theme {
 export interface LongWording {
   /** 열쇠말이 무엇의 열쇠말인지. */
   keywords: string
-  /** 총평이 차례로 쓸 것. */
+  /** 총평이 손님에게 말해 줄 것. */
+  about: string
+  /** 총평이 읽는 재료. 본문에는 용어로 옮기지 않는다. */
   summary: string
-  /** '타고난 결' 칸이 쓸 것. */
+  /** '타고난 결' 칸이 읽는 재료. */
   natal: string
+  /** 영역 칸의 가운데에 적는, 그때 생기기 쉬운 일. */
+  happens: string
   /** 영역 칸의 끝에 적는 해 볼 일. */
   todo: string
-  /** basis 한 줄의 보기. ○ 자리에 [사실]의 글자가 들어간다. */
+  /** basis 한 줄의 보기. ○ 자리에 [사실]의 한글이 들어간다. */
   basis: string
 }
 
 const LONG_DEFAULT: LongWording = {
   keywords: '한 해의 열쇠말',
+  about: '손님이 어떤 사람이고 2027년이 손님에게 어떤 해인지',
   summary: '세운의 십신과 그 해의 대운이 원국의 무엇을 건드리는지',
   natal: '일간이 어떤 기운인지, 표면 오행이 어디로 치우쳤는지, 지금 대운이 어떤 십신인지',
+  happens: '2027년에 생기기 쉬운 일',
   todo: '2027년에 해 볼 일',
-  basis: '일간 ○ ○행, 2027 세운 ○○ 식신, 대운 ○○ 정재',
+  basis: '일간 ○○ · 세운 ○○ 식신 · 대운 ○○ 정재',
 }
 
 export function longWording(theme: ThemeId): LongWording {
@@ -125,9 +131,11 @@ export const THEMES: Record<ThemeId, Theme> = {
     approxChars: 3000,
     long: {
       keywords: '이번 크리스마스의 열쇠말',
+      about: '손님이 연말에 어떤 사람이 되고 이번 크리스마스가 어떤 공기인지',
       summary: "'크리스마스' 줄의 세운·월운 십신이 일간에게 어떤 공기인지",
+      happens: '이번 연말에 생기기 쉬운 일',
       todo: '이번 크리스마스 무렵에 해 볼 일',
-      basis: '일간 ○ ○행, 세운 ○○ 식신, 월운 ○○ 정재',
+      basis: '일간 ○○ · 세운 ○○ 식신 · 월운 ○○ 정재',
     },
   },
   natal: {
@@ -136,7 +144,7 @@ export const THEMES: Record<ThemeId, Theme> = {
     priceWon: 990,
     months: false,
     instruction:
-      "원국 풀이다. 일간, 오행 개수, 십신, 공망, 대운의 방향과 시작 나이를 다룬다. 대운과 2027년은 '대운의 흐름' 칸에서 말하고 다른 칸에서는 꺼내지 않는다. 2027년은 그 칸에서 한 줄로 끝낸다.",
+      "원국 풀이다. 손님이 타고난 사람됨을 읽는다. 재료는 일간, 오행 개수, 십신 분포, 대운의 방향과 시작 나이다. 대운과 2027년은 '대운의 흐름' 칸에서 말하고 다른 칸에서는 꺼내지 않는다. 2027년은 그 칸에서 한 줄로 끝낸다.",
     areas: [
       { id: 'talent', title: '재능', focus: '식상(식신·상관)과 인성(정인·편인)으로 본 타고난 재주와 배우는 방식' },
       { id: 'work', title: '일과 자리', focus: '관성(정관·편관)으로 본 맞는 일의 모양과 조직 안에서의 자리' },
@@ -162,10 +170,12 @@ export const THEMES: Record<ThemeId, Theme> = {
     approxChars: 3500,
     long: {
       keywords: '타고난 결의 열쇠말',
+      about: '손님이 어떤 사람인지',
       summary: '일간과 표면 오행, 원국의 십신이 어떤 사람을 그리는지',
-      natal: '일간이 어떤 기운인지, 표면 오행이 어디로 치우쳤는지, 공망이 어느 글자인지',
+      natal: '일간이 어떤 기운인지, 표면 오행이 어디로 치우쳤는지',
+      happens: '살면서 되풀이되기 쉬운 일',
       todo: '평소에 해 볼 일',
-      basis: '일간 ○ ○행, 월주 ○○ 정관, 대운 ○○ 정재',
+      basis: '일간 ○○ · 월주 ○○ 정관 · 대운 ○○ 정재',
     },
   },
   'money-work-2027': {

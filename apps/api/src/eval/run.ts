@@ -52,7 +52,15 @@ if (providerFlag) process.env.LLM_PROVIDER = providerFlag
 
 const { providerForTheme } = createProviders()
 const rates = priceRatesFromEnv(process.env)
-const personas = loadPersonas().slice(0, limit ?? undefined)
+// --personas P01,G01: 그 ID의 페르소나만 돌린다. --limit보다 먼저 거른다.
+const only = flag(args, '--personas')?.split(',').map((item) => item.trim()).filter(Boolean)
+const known = loadPersonas()
+const missing = (only ?? []).filter((id) => !known.some((persona) => persona.id === id))
+if (missing.length > 0) {
+  console.error(`없는 페르소나: ${missing.join(', ')}`)
+  process.exit(1)
+}
+const personas = (only ? known.filter((persona) => only.includes(persona.id)) : known).slice(0, limit ?? undefined)
 if (personas.length === 0) {
   console.error('픽스처 페르소나가 없습니다.')
   process.exit(1)
@@ -279,7 +287,7 @@ function renderReport(input: {
     `- 추정 원화: ${krw} KRW`,
     `- 기본 단가(테마 지정 단가는 JSON의 케이스별 rates): 입력 $${input.rates.inputUsdPerMtok}/1M, 출력 $${input.rates.outputUsdPerMtok}/1M, 1 USD = ${input.rates.usdKrw} KRW`,
     '',
-    '검사: 출력 JSON 스키마, factLine이 계산값과 일치, 본문의 한자 간지가 차트 허용 목록 안, `오행 목 N 화 N 토 N 금 N 수 N` 개수 일치, 미성년 표현, 절입 경계 안내, 겁주는 예언·단정과 해요체. 기둥은 모델이 계산하지 않고 만세력 결과만 전달합니다.',
+    '검사: 출력 JSON 스키마, factLine이 계산값과 일치, 본문의 한자 간지가 차트 허용 목록 안, `오행 목 N 화 N 토 N 금 N 수 N` 개수 일치, 미성년 표현, 절입 경계 안내, 겁주는 예언·단정과 해요체, 기본 풀이의 쉬운 말(본문의 한자와 사주 용어, 근거 줄의 간지). 기둥은 모델이 계산하지 않고 만세력 결과만 전달합니다.',
     '',
     '## 실패',
     '',

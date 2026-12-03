@@ -101,6 +101,7 @@ GEMINI_API_KEY="여기에_키" GEMINI_MODEL="gemini-4-hydrogen" LLM_PROVIDER="ge
 
 ```bash
 GEMINI_API_KEY="여기에_키" LLM_PROVIDER="gemini" npm run eval -- --limit 3 --themes new-year-2027,natal
+# 페르소나를 골라서: --personas P01,G01
 ```
 
 `LLM_PROVIDER=gemini`인데 키가 없으면 스크립트는 종료한다. 없는 호출의 토큰이나 원화를 만들지 않는다.

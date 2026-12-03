@@ -137,4 +137,4 @@ Worker마다 따로 한다. 각 앱 폴더에서 `npx wrangler deployments list`
 
 ## 결제 가맹
 
-결제는 여담(yeodam.ai)의 기존 토스페이먼츠 가맹 계약을 쓴다. 가맹을 새로 신청하지 않는다. 다만 `byeolsamak.com`은 yeodam.ai와 다른 도메인이다. 그 계약에 이 도메인을 결제 사이트로 더할 수 있는지, 사이트 심사를 따로 받아야 하는지는 **아직 확인하지 않았다.** 결제를 붙이기 전에 토스에 상품 범위와 함께 확인한다. 성공·실패 URL은 `APP_BASE_URL`만 쓴다. 결제 코드는 Reading API에 넣지 않는다.
+결제는 여담(yeodam.ai)의 기존 토스페이먼츠 가맹 계약을 쓴다. 가맹을 새로 신청하지 않는다. `byeolsamak.com`은 yeodam.ai와 다른 도메인이지만, 이 계약으로 `byeolsamak.com`에서 결제를 받는 데 문제가 없음을 운영자가 확인했다(2026-12-04). 성공·실패 URL은 `APP_BASE_URL`만 쓴다. 결제 코드는 Reading API에 넣지 않는다.
