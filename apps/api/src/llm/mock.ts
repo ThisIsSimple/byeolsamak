@@ -1,3 +1,5 @@
+import { TODAY_FORTUNE } from '@byeolsamak/contracts'
+import { sampleToday, type TodayContext } from '../reading/today-fortune.js'
 import type { Chart } from '@byeolsamak/saju-engine'
 import { readingIsMinor } from '../reading/age.js'
 import { DAILY_THEME } from '../reading/daily.js'
@@ -5,7 +7,7 @@ import type { DailyPromptContext } from '../reading/daily-prompts.js'
 import { draftDaily } from '../reading/daily-sample.js'
 import { weakestElement } from '../reading/facts.js'
 import type { PromptContext } from '../reading/prompts.js'
-import { displayTitle, luckyFor, scoresFor } from '../reading/sample.js'
+import { displayTitle, luckyFor, sampleSections, scoresFor } from '../reading/sample.js'
 import { draftSarakReading } from '../reading/sarak-sample.js'
 import type { AreaBlock, MonthsPart, OpeningPart, Reading } from '../reading/schema.js'
 import { areasOf, areasOfPart, hasMonths, isAreasPart, type AreasPartId } from '../reading/themes.js'
@@ -25,7 +27,7 @@ export class MockProvider implements LlmProvider {
   readonly model = 'mock'
 
   async complete(request: LlmRequest): Promise<LlmResponse> {
-    const context = request.context as PromptContext | DailyPromptContext | undefined
+    const context = request.context as PromptContext | DailyPromptContext | TodayContext | undefined
     const text = JSON.stringify(mockOutput(context))
     const inputText = request.messages.map((message) => message.content).join('\n')
     return {
@@ -40,8 +42,9 @@ export class MockProvider implements LlmProvider {
   }
 }
 
-function mockOutput(context: PromptContext | DailyPromptContext | undefined): unknown {
+function mockOutput(context: PromptContext | DailyPromptContext | TodayContext | undefined): unknown {
   // 일일 풀이는 line·body만 낸다. 스테이징 샌드박스와 같은 문장 틀이고 칸마다 첫 문장을 고른다.
+  if (context?.theme === TODAY_FORTUNE.id) return sampleToday(context)
   if (context?.theme === DAILY_THEME) return draftDaily({ chart: context.chart, today: context.today }, context.persona, () => 0)
   if (!context || !Array.isArray(context.charts)) throw new Error('mock provider: request.context가 없습니다.')
   return renderMockPart(context)
@@ -58,7 +61,8 @@ export function renderMockPart(input: Envelope): unknown {
   if (input.part === 'opening') return openingPart(input)
   if (isAreasPart(input.part)) return areasPart(input, input.part)
   if (input.part === 'months') return monthsPart(input)
-  return renderMockReading(input)
+  const reading = renderMockReading(input)
+  return { ...reading, sections: sampleSections(input.theme, input.preview, reading.sections) }
 }
 
 const FILLERS = [

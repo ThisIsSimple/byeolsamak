@@ -1,7 +1,7 @@
 import type { Chart } from '@byeolsamak/saju-engine'
 import { weakestElement } from './facts.js'
 import type { Reading } from './schema.js'
-import { THEMES, type ThemeId } from './themes.js'
+import { THEMES, configuredSections, type ThemeId } from './themes.js'
 
 /**
  * 모델 없이 풀이 모양을 채우는 쪽(mock 제공자, 스테이징 샌드박스)이 같이 쓰는 값.
@@ -80,4 +80,11 @@ export function scoresFor(input: SampleInput, minor: boolean): Reading['scores']
     { key: 'overall', label: '한 해', score: clamp(base) },
     { key: 'caution', label: '조심', score: clamp(55 + chart.elements.수 * 3) },
   ]
+}
+
+/** 모델 없는 예시도 운영 스키마가 요구하는 섹션과 같은 id·제목·순서를 낸다. */
+export function sampleSections(theme: SampleInput['theme'], preview: boolean, fallback: Reading['sections']): Reading['sections'] {
+  const fields = configuredSections(theme, preview)
+  if (!fields) return fallback
+  return fields.map(({ id, title }, index) => ({ id, title, body: fallback[index % fallback.length].body }))
 }

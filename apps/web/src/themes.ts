@@ -1,3 +1,4 @@
+import { TODAY_FORTUNE } from '@byeolsamak/contracts'
 import { art, dateBadge, type Art } from './ui.js'
 
 export type ThemeId =
@@ -7,6 +8,7 @@ export type ThemeId =
   | 'money-work-2027'
   | 'love-2027'
   | 'compatibility'
+  | typeof TODAY_FORTUNE.id
 
 export type Tone = 'newyear' | 'eve' | 'natal' | 'love' | 'money' | 'compat'
 
@@ -34,6 +36,7 @@ export const THEMES: ThemeMeta[] = [
   { id: 'natal', title: '타고난 사주', chip: '타고난 사주', sub: '원국과 오행, 대운', tone: 'natal', sticker: 'sticker-natal-dune', href: '/read.html?theme=natal', months: false },
   { id: 'love-2027', title: '2027 연애운', chip: '연애운', sub: '설렘은 몇 월에 올까', tone: 'love', sticker: 'sticker-love-heart', href: '/read.html?theme=love-2027', months: true },
   { id: 'money-work-2027', title: '2027 돈·일', chip: '돈·일', sub: '그해의 돈과 일', tone: 'money', fox: 'expr-thanks-dates', href: '/read.html?theme=money-work-2027', months: true },
+  { ...TODAY_FORTUNE, chip: TODAY_FORTUNE.title, sub: '내 일정에 맞춘 하루 풀이', tone: 'newyear', fox: 'expr-guide', href: '/read.html?theme=today-fortune' },
   { id: 'compatibility', title: '궁합', chip: '궁합', sub: '두 사람의 별 나란히', tone: 'compat', fox: 'expr-greeting', href: '/compatibility.html', months: false },
 ]
 

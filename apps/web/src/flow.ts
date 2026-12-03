@@ -1,7 +1,7 @@
 /** 입력 → 기다림 → 결과. 세 페이지가 같은 흐름을 쓴다. */
-import { ReadingRequestError, postReading, readPerson } from './api.js'
+import { ReadingRequestError, postReading, postTodayFortune, readBirth, readPerson } from './api.js'
 import { fill, savePerson, validatePerson, type StoredPerson } from './form.js'
-import { renderLoader, renderResult } from './render.js'
+import { renderLoader, renderResult, renderTodayResult } from './render.js'
 import type { ThemeId } from './themes.js'
 import { art } from './ui.js'
 import { line, mood } from './yeoul.js'
@@ -48,24 +48,32 @@ export function startFlow(config: FlowConfig): void {
     let stop = () => {}
     // 입력을 읽는 것도 try 안에 둔다. 밖에서 던지면 busy가 풀리지 않아 버튼이 다시 눌리지 않는다.
     try {
-      const first = readPerson(form, people[0])
-      const second = people.length === 2 ? readPerson(form, people[1]) : null
-      // 둘 다 이름을 비우면 두 번째 사람은 "상대"로 부른다
-      if (second && second.nickname === first.nickname) second.nickname = `${first.nickname === '손님' ? '' : first.nickname + '의 '}상대`
-      const body = second ? { personA: first, personB: second, preview } : { person: first, preview }
       setStage('loading')
       line('별을 잇고 있어요. 잠깐만요!')
       mood('thinking')
       stop = renderLoader(loading)
-      const [payload] = await Promise.all([postReading(`/readings/${theme}`, body), wait(MIN_WAIT_MS)])
+      let bright = true
+      if (theme === 'today-fortune') {
+        const schedule = new FormData(form).get('schedule') ?? 'none'
+        const [payload] = await Promise.all([postTodayFortune({ person: readBirth(form), schedule, preview }), wait(MIN_WAIT_MS)])
+        renderTodayResult(result, payload)
+      } else {
+        const first = readPerson(form, people[0])
+        const second = people.length === 2 ? readPerson(form, people[1]) : null
+        // 둘 다 이름을 비우면 두 번째 사람은 "상대"로 부른다
+        if (second && second.nickname === first.nickname) second.nickname = `${first.nickname === '손님' ? '' : first.nickname + '의 '}상대`
+        const body = second ? { personA: first, personB: second, preview } : { person: first, preview }
+        const [payload] = await Promise.all([postReading(`/readings/${theme}`, body), wait(MIN_WAIT_MS)])
+        bright = renderResult(result, payload, theme, second ? [first.nickname, second.nickname] : [first.nickname])
+      }
       stop()
-      const bright = renderResult(result, payload, theme, second ? [first.nickname, second.nickname] : [first.nickname])
       history.pushState({ stage: 'result' }, '')
       setStage('result')
       // 밝은 결과면 깡충, 평범하면 다독임. 연출이 끝나면 다음 할 일을 한 줄로 안내한다.
-      line(payload.preview ? '전체 풀이는 대추야자 한 알이에요.' : '다 읽었어요. 천천히 봐요.')
+      line(preview ? '전체 풀이는 대추야자 한 알이에요.' : '다 읽었어요. 천천히 봐요.')
       mood('idle')
-      mood(bright ? 'happy' : 'sad', bright ? undefined : '천천히 가도 되는 밤이에요.')
+      if (theme === 'today-fortune') mood('happy', '오늘 해볼 일을 골라 봤어요.')
+      else mood(bright ? 'happy' : 'sad', bright ? undefined : '천천히 가도 되는 밤이에요.')
       result.querySelector<HTMLElement>('[data-summary]')?.focus({ preventScroll: true })
     } catch (caught) {
       stop()
@@ -99,7 +107,7 @@ export function startFlow(config: FlowConfig): void {
         return
       }
     }
-    savePerson(form)
+    if (config.theme() !== 'today-fortune') savePerson(form)
     void run()
   })
 

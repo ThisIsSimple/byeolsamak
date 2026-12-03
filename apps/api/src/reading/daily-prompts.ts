@@ -1,7 +1,7 @@
 import type { DailyChart, PillarJson, Today } from '@byeolsamak/saju-engine'
 import type { LlmMessage } from '../llm/types.js'
 import { DAILY_LIMITS, DAILY_THEME } from './daily.js'
-import { PERSONA_VOICE, SARAK_DAILY_SHAPE } from './persona-voice.js'
+import { PERSONA_VOICE } from './persona-voice.js'
 import { DEFAULT_PERSONA_ID, type PersonaId } from './personas.js'
 import { ELEMENT_WORD, type ElementKey } from './sarak-sample.js'
 
@@ -54,26 +54,6 @@ export function buildDailyMessages(input: DailyPromptInput): LlmMessage[] {
   return messages
 }
 
-const YEOUL_VOICE = [
-  "- 여울이(별사막의 사막여우 점술사)가 건네는 말로 쓴다. 모두 해요체(~해요, ~예요)로 쓰고 '~습니다', '~입니다'로 끝내지 않는다.",
-  '- 다정하고 담백하게 쓴다. 느낌표와 이모지를 쓰지 않는다.',
-].join('\n')
-
-/**
- * 사락. 말투의 둘째·셋째 줄과 규칙 묶음은 주제 풀이와 같은 문장(persona-voice.ts)을 그대로 쓴다. 출처는 docs/personas/sarak.md다.
- * 그 문서가 일일 풀이에 대해 적은 짜임과 길이(SARAK_DAILY_SHAPE)는 여기서 쓴다.
- */
-const SARAK_VOICE = [
-  '- 사락(사주집 「별사막」의 주인, 별 모래를 읽어 주는 이)의 말로 쓴다. line과 body 모두 사락의 말투다. 느리고 낮게, 짧은 문장을 쉼표로 숨을 고르며 잇는다.',
-  PERSONA_VOICE.sarak.toneLines[1],
-  PERSONA_VOICE.sarak.toneLines[2],
-  `- line의 짜임(${SARAK_DAILY_SHAPE.line.sentences}): ${SARAK_DAILY_SHAPE.line.parts.join('. 이어서 ')}.`,
-  `- body의 짜임(${SARAK_DAILY_SHAPE.body.sentences}): ${SARAK_DAILY_SHAPE.body.parts.join(', ')}.`,
-  "- '그날의 기운'은 [사실]의 '그날 힘이 실리는 기운'이다. 문장의 분위기를 그 기운에 맞춘다.",
-  '- 아래 사락 규칙에서 intro, summary, sections, months, scores, lucky, outro, factLine을 말하는 줄은 line과 body로 바꿔 읽는다. 이 풀이에는 그 칸이 없다. 절입 경계 안내는 문장에 넣지 않는다.',
-  PERSONA_VOICE.sarak.rules ?? '',
-].join('\n')
-
 const systemPrompt = (persona: PersonaId) => `너는 별사막의 일일 풀이를 한국어로 쓴다. 타고난 사주와 그날의 일진, 그날 힘이 실리는 기운은 이미 계산되어 [사실]에 있다.
 사실:
 - [사실]에 적힌 간지와 오행만 쓴다. 일진과 오행을 다시 계산하거나 새로 만들지 않는다. 한자 간지 두 글자는 [사실]에 있는 것만 쓴다.
@@ -85,7 +65,7 @@ const systemPrompt = (persona: PersonaId) => `너는 별사막의 일일 풀이�
 - 값, 결제, 유료 풀이, 더 자세한 풀이로 이끄는 말을 쓰지 않는다.
 - 읽는 사람을 이름으로 부르지 않는다. 성별과 나이를 짐작해 말하지 않는다.
 말투:
-${persona === 'sarak' ? SARAK_VOICE : YEOUL_VOICE}
+${PERSONA_VOICE[persona].daily}
 형식:
 - JSON 하나만 출력한다. 코드 펜스와 설명을 붙이지 않는다. 칸은 line과 body 둘이다.
 - line: 한두 문장. 공백과 부호를 포함해 ${DAILY_LIMITS.line}자 이내다. 넘으면 내보내지 못한다. 40자 안팎으로 쓴다.

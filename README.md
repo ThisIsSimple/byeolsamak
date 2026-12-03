@@ -32,7 +32,7 @@ API는 `apps/api/.env`와 저장소 루트의 `.env`를 읽는다. `.env`의 `GE
 | 변수 | 의미 |
 | --- | --- |
 | `GEMINI_API_KEY` | Gemini 키. 비어 있으면 mock |
-| `GEMINI_MODEL` | 기본 `gemini-4-hydrogen` |
+| `GEMINI_MODEL` | 공통 기본 모델. 생략하면 `gemini-4-hydrogen`이고, 테마의 `ai.model`이 우선한다 |
 | `LLM_PROVIDER` | `mock` 또는 `gemini`. 비우면 키가 있을 때만 gemini |
 | `GEMINI_INPUT_USD_PER_MTOK` | 추정 단가, USD / 100만 입력 토큰. 기본 1.50 (`gemini-4-hydrogen` 유료 단가) |
 | `GEMINI_OUTPUT_USD_PER_MTOK` | 추정 단가, USD / 100만 출력 토큰. 기본 7.50 |
@@ -44,6 +44,8 @@ API는 `apps/api/.env`와 저장소 루트의 `.env`를 읽는다. `.env`의 `GE
 | `VITE_API_BASE_URL` | 화면이 빌드할 때 박는 API 오리진. `apps/web/.env.production`에 `https://api.byeolsamak.com`. 비우면 같은 출처 |
 
 단가는 [Gemini 가격표](https://ai.google.dev/gemini-api/docs/pricing)를 보고 맞춘다. 이 저장소의 원화는 그 단가에 1400을 곱한 추정치다.
+
+테마별 모델과 미리보기·본편의 섹션은 서버 등록부 `READING_SETTINGS`에서 정한다. [모델과 섹션 설정 예시](docs/reading-schema.md#테마별-모델과-섹션-설정)
 
 ## 실행
 

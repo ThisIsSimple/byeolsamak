@@ -1,3 +1,4 @@
+import { todayFortuneResponseSchema } from '@byeolsamak/contracts'
 import type { ChartView, PersonInput, ReadingResponse, ReadingView } from '@byeolsamak/contracts'
 
 export type { ChartView, PersonInput, ReadingResponse, ReadingView }
@@ -23,7 +24,7 @@ export class ReadingRequestError extends Error {
 
 const TRY_AGAIN = '풀이를 받지 못했어요. 잠시 뒤에 다시 눌러 주세요.'
 
-export async function postReading(path: string, body: unknown): Promise<ReadingResponse> {
+async function postJson(path: string, body: unknown): Promise<unknown> {
   let response: Response
   try {
     response = await fetch(apiUrl(path), {
@@ -41,6 +42,17 @@ export async function postReading(path: string, body: unknown): Promise<ReadingR
     // 5xx의 문장은 다음에 할 일까지 담고 있다. 덧붙이지 않는다.
     throw new ReadingRequestError(error && typeof error.message === 'string' && error.message ? error.message : TRY_AGAIN)
   }
+  return payload
+}
+
+export async function postTodayFortune(body: unknown) {
+  const result = todayFortuneResponseSchema.safeParse(await postJson('/readings/today-fortune', body))
+  if (!result.success) throw new ReadingRequestError(TRY_AGAIN)
+  return result.data
+}
+
+export async function postReading(path: string, body: unknown): Promise<ReadingResponse> {
+  const payload = await postJson(path, body)
   if (!isRecord(payload) || !isRecord(payload.reading)) throw new ReadingRequestError(TRY_AGAIN)
   return payload as unknown as ReadingResponse
 }
@@ -50,10 +62,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** 폼 값을 API 입력으로 바꾼다. 이름이 비면 "손님", 출생지가 비면 "서울". 날짜 8자리 → YYYY-MM-DD, 시간 4자리 → HH:MM. */
-export function readPerson(form: HTMLFormElement, prefix = ''): PersonInput {
+export function readBirth(form: HTMLFormElement, prefix = ''): Omit<PersonInput, 'gender' | 'nickname'> {
   const field = (name: string) => form.elements.namedItem(prefix + name) as HTMLInputElement | HTMLSelectElement | null
-  const nickname = field('nickname')?.value.trim() || '손님'
-  const gender = field('gender')?.value === 'male' ? 'male' : 'female'
   const calendar = field('calendar')?.value === 'lunar' ? 'lunar' : 'solar'
   const leap = (form.elements.namedItem(prefix + 'leap') as HTMLInputElement | null)?.checked === true
   const dateDigits = (field('date')?.value ?? '').replace(/\D/g, '')
@@ -70,12 +80,19 @@ export function readPerson(form: HTMLFormElement, prefix = ''): PersonInput {
     birthplace.longitude = longitude
   }
   return {
-    nickname,
-    gender,
     calendar,
     isLeapMonth: calendar === 'lunar' && leap,
     date: `${dateDigits.slice(0, 4)}-${dateDigits.slice(4, 6)}-${dateDigits.slice(6, 8)}`,
     time: unknown ? null : `${timeDigits.slice(0, 2)}:${timeDigits.slice(2, 4)}`,
     birthplace,
+  }
+}
+
+export function readPerson(form: HTMLFormElement, prefix = ''): PersonInput {
+  const fields = new FormData(form)
+  return {
+    ...readBirth(form, prefix),
+    nickname: String(fields.get(prefix + 'nickname') ?? '').trim() || '손님',
+    gender: fields.get(prefix + 'gender') === 'male' ? 'male' : 'female',
   }
 }

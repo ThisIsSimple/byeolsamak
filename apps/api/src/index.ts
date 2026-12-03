@@ -3,7 +3,7 @@ import { createApp } from './api/app.js'
 import { corsOriginsFromEnv } from './api/cors.js'
 import type { KvLike } from './cache/kv.js'
 import { readingCache } from './cache/select.js'
-import { cacheTtlSeconds, createProviderFromEnv } from './llm/index.js'
+import { cacheTtlSeconds, createReadingProviders } from './llm/index.js'
 import { deadlineFromEnv } from './reading/service.js'
 import { priceRatesFromEnv, type EnvLike } from './llm/pricing.js'
 
@@ -22,7 +22,7 @@ let app: ReturnType<typeof createApp> | null = null
 function apiApp(env: WorkerEnv) {
   if (!app) {
     app = createApp({
-      provider: createProviderFromEnv(env),
+      ...createReadingProviders(env),
       cache: readingCache(env),
       ttlSeconds: cacheTtlSeconds(env),
       rates: priceRatesFromEnv(env),

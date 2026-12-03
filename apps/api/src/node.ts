@@ -3,7 +3,7 @@ import { createApp } from './api/app.js'
 import { corsOriginsFromEnv } from './api/cors.js'
 import { MemoryCache } from './cache/memory.js'
 import { loadDotEnv } from './env.js'
-import { cacheTtlSeconds, createProviderFromEnv } from './llm/index.js'
+import { cacheTtlSeconds, createReadingProviders } from './llm/index.js'
 import { deadlineFromEnv } from './reading/service.js'
 import { priceRatesFromEnv } from './llm/pricing.js'
 
@@ -11,7 +11,7 @@ loadDotEnv()
 
 const env = process.env
 const app = createApp({
-  provider: createProviderFromEnv(env),
+  ...createReadingProviders(env),
   cache: new MemoryCache(),
   ttlSeconds: cacheTtlSeconds(env),
   rates: priceRatesFromEnv(env),

@@ -1,11 +1,34 @@
 import { z } from 'zod'
-import { areasOfPart, hasMonths, type PartId, type ThemeId } from './themes.js'
+import { todayFortuneDraftSchema } from '@byeolsamak/contracts'
+import { areasOfPart, configuredSections, hasMonths, todaySections, type Area, type PartId, type ThemeId } from './themes.js'
 
 const sectionSchema = z.object({
   id: z.string().min(1).max(40),
   title: z.string().min(1).max(40),
   body: z.string().min(1).max(900).describe('해요체 본문. 키 이름은 body이며 content가 아니다.'),
 })
+
+/** 모양·개수는 Gemini에도 전달하고, id·제목·순서는 서버에서 다시 대조한다. */
+export function configuredSectionSchema(sections: Area[]) {
+  const order = sections.map(({ id, title }) => `${id} (${title})`).join(', ')
+  return z.array(sectionSchema).length(sections.length).describe(`id와 제목 순서: ${order}`).superRefine((values, ctx) => {
+    values.forEach((value, index) => {
+      const expected = sections[index]
+      if (expected && (value.id !== expected.id || value.title !== expected.title)) {
+        ctx.addIssue({ code: 'custom', path: [index], message: `이 칸의 id는 ${expected.id}, 제목은 ${expected.title}이다.` })
+      }
+    })
+  })
+}
+
+export function extraTodaySections(preview: boolean) {
+  return todaySections(preview).filter(({ id }) => id !== 'body' && id !== 'action')
+}
+
+export function todayModelSchema(preview: boolean) {
+  const extra = extraTodaySections(preview)
+  return extra.length ? todayFortuneDraftSchema.extend({ sections: configuredSectionSchema(extra) }) : todayFortuneDraftSchema
+}
 
 const scoreSchema = z.object({
   key: z.string().min(1).max(40),
@@ -62,10 +85,11 @@ function checkMonths(months: MonthLike[] | undefined, full: boolean, ctx: z.Refi
 /** 한 번에 받는 풀이(미리보기, 궁합, 짧은 본편)의 모양. */
 export const readingSchema = (theme: ThemeId | 'compatibility', preview: boolean) => {
   const needsMonths = !preview && hasMonths(theme)
+  const sections = configuredSections(theme, preview)
   return z
     .object({
       ...baseFields,
-      sections: z.array(sectionSchema).min(preview ? 1 : 2).max(preview ? 2 : 6),
+      sections: sections ? configuredSectionSchema(sections) : z.array(sectionSchema).min(preview ? 1 : 2).max(preview ? 2 : 6),
       months: needsMonths ? z.array(monthSchema).length(12) : z.array(monthSchema).max(1).optional(),
     })
     .superRefine((value, ctx) => checkMonths(value.months, needsMonths, ctx))

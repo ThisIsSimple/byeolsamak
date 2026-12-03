@@ -1,7 +1,7 @@
 import type { PersonInput, ReadingOptions } from '@byeolsamak/contracts'
 import type { DailyBirthRequest } from '@byeolsamak/saju-engine'
 import { sha256Hex, stableStringify } from '../cache/key.js'
-import type { ThemeId } from '../reading/themes.js'
+import { configuredSections, type ThemeId } from '../reading/themes.js'
 import { CALC_VERSION, ENGINE } from '../version.js'
 
 /** 샌드박스 문장 틀의 버전. 문장 묶음이나 고르는 방식을 바꾸면 올린다. 시드와 골든 값이 함께 바뀐다. */
@@ -43,12 +43,14 @@ export function normalizeInput(material: Pick<SeedMaterial, 'persons' | 'options
 
 /** 같은 입력이면 언제 어디서 불러도 같은 64자 16진수. */
 export function sandboxSeed(material: SeedMaterial): Promise<string> {
+  const sections = configuredSections(material.theme, material.preview)
   return sha256Hex(
     stableStringify({
       engine: ENGINE,
       calcVersion: CALC_VERSION,
       sandboxTemplateVersion: SANDBOX_TEMPLATE_VERSION,
       theme: material.theme,
+      ...(sections ? { sections } : {}),
       preview: material.preview,
       normalizedInput: normalizeInput(material),
       ...(material.persona === undefined ? {} : { persona: material.persona }),
