@@ -40,13 +40,16 @@ SHA-256 캐시 키           계산 버전 + 프롬프트 버전 + 엔진 + 제�
              zod 스키마          apps/api/src/reading/schema.ts
              간지·오행 검사       apps/api/src/reading/claims.ts
              실패하면 이유를 붙여 1번 재시도
+
+긴 본편(주제에 areas가 있는 본편)은 조각으로 나눠 동시에 부른다: opening / areas / months.
+조각마다 캐시 키, 스키마, 검사, 재시도가 따로다.   apps/api/src/reading/parts.ts
 ```
 
 | 경로 | 역할 |
 | --- | --- |
 | `packages/saju-engine/` | `@byeolsamak/saju-engine`. 입력 → 사주 JSON. manseryeok 의존, 순수 함수. 여기 이외에서 간지를 만들지 않는다 |
 | `packages/contracts/` | `@byeolsamak/contracts`. API 요청·응답 zod 스키마와 TS 타입. api와 web이 같이 import한다 |
-| `apps/api/src/reading/` | 주제, 프롬프트, 스키마, 사실 검사, 재시도. 검증기들이 보는 글자 범위는 `text.ts`, 달 표가 있는 주제인지는 `themes.ts`의 `hasMonths()` 한 곳 |
+| `apps/api/src/reading/` | 주제, 프롬프트, 스키마, 사실 검사, 재시도. 검증기들이 보는 글자 범위는 `text.ts`, 달 표가 있는 주제인지는 `themes.ts`의 `hasMonths()` 한 곳. 긴 본편을 어떤 조각으로 받는지는 `themes.ts`의 `partsOf()`, 조각을 풀이의 칸으로 옮기고 잇는 일은 `parts.ts` |
 | `apps/api/src/llm/` | `LlmProvider`. Gemini와 mock |
 | `apps/api/src/cache/` | 메모리 캐시, Cloudflare KV 어댑터, 해시 키 |
 | `apps/api/src/api/app.ts` | Hono 앱. 런타임 의존 없음. `/v1`, 전환용 `/api/v1`, CORS |
@@ -90,7 +93,8 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 - Gemini 호출은 `responseMimeType: application/json`과 zod에서 만든 `responseSchema`를 같이 보낸다. 검증 전에 `content`→`body` 같은 별칭을 고친다. 기본 모델은 `gemini-3.8-flash`이고, 2026-12-31까지 소개 단가는 입력 $0.75, 출력 $3.75 / 100만 토큰이다.
 - 2027년 세는나이가 15세 미만이면 연애, 크리스마스 연애, 돈·일의 투자·계약을 친구·가족·공부·용돈으로 바꾼다. 그 표현이 본문에 남으면 재시도한다.
 - `christmas-love`의 근거는 2027 세운이 아니라 2026년 12월 24·25일이 드는 세운(丙午)과 월운(庚子)이다. `facts.ts`의 `크리스마스` 줄이 엔진 값(`fortune2027.previousJeol`, `tenGods2027`)으로 적는다. 이틀의 일진은 싣지 않고, 이틀의 차이를 간지로 설명하지 않게 한다.
-- 2027 달별 칸은 `keyword`, `score`, 조언 한 문장이다. 절기와 간지를 달별 문장에 다시 적지 않는다. 본문은 해요체다. intro는 손님마다 다르게 연다.
+- 2027 달별 칸은 `keyword`, `score`, `body`다. `body`는 짧은 본편에서 조언 한 문장, 긴 본편에서 4문장(흐름 2문장 + 해 볼 일 2문장)이다. 절기와 간지를 달별 문장에 다시 적지 않는다(십신 이름은 쓴다). 본문은 해요체다. intro는 손님마다 다르게 연다.
+- 긴 본편은 길게 읽어 준다는 것이 상품의 약속이다. 지금은 `new-year-2027`만 긴 본편이다(약 5,000자. Gemini 실측 15건 5,307~6,374자, 지연 중앙값 23.5초, 건당 약 122원). 세 조각(`opening`: 여는 말·열쇠말·총평·타고난 결·행운, `areas`: 영역 칸, `months`: 열두 달·좋은 때와 조심할 때)을 동시에 부른다. 한 번에 받으면 시한 45초에 닿는다. 칸의 `id`와 제목은 서버가 붙이고, 칸마다 `basis`(근거 한 줄)를 받는다. 스키마는 칸 길이의 아래쪽도 본다. 한 조각이 실패해도 통과한 조각은 캐시에 남아, 다시 부르면 실패한 조각만 새로 받는다. 미리보기와 궁합은 한 번에 받는다.
 - 여울이 말투는 intro와 outro에만 둔다. 본문은 해요체의 풀이다. 노란 털, 초록 옷으로 여울이를 그리지 않는다. 화면의 앞 이름은 별사막과 여울이. 여담은 푸터의 시리즈 표기이고, 상품 이름이 아니다. 자세한 말은 [docs/product.md](docs/product.md).
 - 화면의 공개 오리진은 `APP_BASE_URL`이다. 프로덕션 값은 https://saju.yeodam.ai. API는 https://api.saju.yeodam.ai 이고, 화면은 빌드할 때의 `VITE_API_BASE_URL`로 그 주소를 부른다. CORS는 `CORS_ALLOW_ORIGINS`(쉼표 구분)에 적힌 출처만 허용한다. 기본값은 `https://saju.yeodam.ai,http://localhost:5173,http://127.0.0.1:5173`. 그 밖의 출처에는 CORS 헤더를 붙이지 않는다. `*`는 쓰지 않는다. byeolsamak.com은 프로덕션 주소가 아니다.
 - 계산 기본값은 진태양시 + 자정 일 경계 + 한국 과거 표준시/서머타임이다. 진태양시를 꺼도 과거 표준시는 유지된다. `raw`(입력을 무조건 UTC+9로 읽는 모드)는 제공하지 않는다. 규칙은 [docs/manseryeok.md](docs/manseryeok.md).
@@ -100,7 +104,7 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 
 ## 주제를 추가하는 법
 
-1. `apps/api/src/reading/themes.ts`의 `THEME_IDS`와 `THEMES`에 id, 제목, `months`, 지시문을 넣는다. 2027년처럼 달력이 필요하면 `months: true`.
+1. `apps/api/src/reading/themes.ts`의 `THEME_IDS`와 `THEMES`에 id, 제목, `months`, 지시문을 넣는다. 2027년처럼 달력이 필요하면 `months: true`. 긴 본편으로 팔려면 `areas`(영역 칸의 id, 제목, 볼 것)와 `childAreas`, Gemini 실측으로 잰 `approxChars`를 넣는다.
 2. 스키마 필드가 늘어나야 하면 `apps/api/src/reading/schema.ts`만 수정한다. 주제마다 스키마 파일을 만들지 않는다. 화면이 읽는 필드가 바뀌면 `packages/contracts`도 맞춘다.
 3. `apps/api/src/llm/mock.ts`가 그 주제의 유효한 JSON을 내는지 맞춘다. mock은 품질 표본이 아니라 키 없이 스키마와 사실 검사를 통과시키는 스텁이다.
 4. 프롬프트에 간지를 새로 만들라는 문장을 넣지 않는다. 원국 라벨(연주·월주·일주·시주)은 그 사람의 원국에만 붙인다.
@@ -112,6 +116,7 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 
 - `packages/saju-engine/test/calc.test.ts`는 `fixtures/golden.json`과 기둥, 대운 방향, 대운수, 양력 날짜를 비교한다. 진태양시를 끈 경우와 야자시 세 관법도 본다.
 - `apps/api/test/reading.test.ts`는 스키마, 거짓 간지 거절, 재시도 한 번, 두 번째 실패, HTTP, 캐시 히트를 본다.
+- `apps/api/test/parts.test.ts`는 긴 본편을 본다: 조각 셋을 동시에 부르는지, 칸의 순서와 제목, 조각별 재시도, 한 조각이 실패했을 때 나머지가 캐시에 남는지, 어린 손님의 영역 칸, 응답의 `outline`.
 - `apps/api/test/http.test.ts`는 `/v1`과 `/api/v1` 별칭, 응답이 contracts 스키마와 맞는지, CORS 허용 출처와 거부 출처를 본다. 응답·오류·로그·캐시에 받은 개인 정보가 없는지도 여기서 본다(`personal data`). 응답에 필드를 더하면 이 테스트가 먼저 막는다.
 - 화면은 스크린샷으로 본다. 방법은 `byeolsamak-design` 스킬의 검증 절.
 - 골든값을 바꿀 때는 saju-verify를 따로 돌린 결과로만 바꾼다. 기억으로 기둥을 고치지 않는다.
