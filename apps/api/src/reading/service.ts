@@ -2,16 +2,19 @@ import type { Chart } from '@byeolsamak/saju-engine'
 import { readingCacheKey } from '../cache/key.js'
 import type { ReadingCache } from '../cache/memory.js'
 import { estimateKrw, type PriceRates } from '../llm/pricing.js'
-import { LlmError, type LlmProvider, type TokenUsage } from '../llm/types.js'
-import { checkMinorReading } from './age.js'
+import { LlmError, type LlmProvider, type LlmResponse, type TokenUsage } from '../llm/types.js'
+import { checkMinorReading, readingIsMinor } from './age.js'
 import { checkClaims, checkUncertain } from './claims.js'
 import { renderForGuests } from './facts.js'
 import { toGeminiSchema } from './gemini-schema.js'
 import { normalizeReading } from './normalize.js'
+import { mergeParts, planParts, type PartPlan } from './parts.js'
+import { personaChecks } from './persona-checks.js'
+import { DEFAULT_PERSONA_ID, personaUsesNicknames, personaWritesLong, type PersonaId } from './personas.js'
 import { buildMessages, promptContext } from './prompts.js'
-import { formatZodError, readingSchema, type Reading } from './schema.js'
+import { formatZodError, type Reading, type ReadingPart } from './schema.js'
 import { checkTone } from './tone.js'
-import { outputTokenLimit, type ThemeId } from './themes.js'
+import type { ThemeId } from './themes.js'
 
 export class ReadingError extends Error {
   constructor(
@@ -27,6 +30,8 @@ export class ReadingError extends Error {
 export interface ReadingOutcome {
   theme: ThemeId | 'compatibility'
   preview: boolean
+  /** 실제로 적용한 페르소나. 요청에 없었으면 기본값(yeoul)이다. */
+  persona: PersonaId
   /** hit: 저장된 풀이, 또는 같은 키로 먼저 들어온 요청의 결과를 같이 받았다. */
   cache: 'hit' | 'miss'
   attempts: number
@@ -41,9 +46,17 @@ export interface ReadingOutcome {
   }
 }
 
-/** 캐시와 진행 중 요청이 나누는 값. 닉네임과 생년월일이 없다(손님 라벨 상태의 풀이). */
+/** 진행 중 요청이 나누는 값. 닉네임과 생년월일이 없다(손님 라벨 상태의 풀이). */
 interface Generated {
   reading: Reading
+  attempts: number
+  usage: TokenUsage
+  estimatedTokens: boolean
+}
+
+/** 조각 하나를 받은 결과. value는 그 조각의 스키마를 통과한 모델 출력이고, 캐시에는 이것이 들어간다. */
+interface PartResult {
+  value: unknown
   attempts: number
   usage: TokenUsage
   estimatedTokens: boolean
@@ -66,6 +79,8 @@ export interface GenerateArgs {
   theme: ThemeId | 'compatibility'
   preview: boolean
   charts: Chart[]
+  /** intro·outro의 목소리. 없으면 기본 페르소나이고 프롬프트와 캐시 키가 persona를 받기 전과 같다. 권한 검사는 부르는 쪽(api/app.ts)이 한다. */
+  persona?: PersonaId
   provider: LlmProvider
   cache: ReadingCache
   ttlSeconds: number
@@ -90,27 +105,41 @@ export const defaultLog: LogFn = (entry) => console.error(JSON.stringify(entry))
 
 export async function generateReading(args: GenerateArgs): Promise<ReadingOutcome> {
   const started = Date.now()
-  const messages = buildMessages({ theme: args.theme, preview: args.preview, charts: args.charts })
+  const persona = args.persona ?? DEFAULT_PERSONA_ID
+  // 한 번에 받는 풀이는 조각이 하나(whole)다. 긴 본편은 조각마다 따로 부르고 따로 캐시한다.
+  // 긴 본편의 모양(근거 줄, 영역 칸)을 쓰지 않는 페르소나의 본편은 한 번에 받는다.
+  const plans = planParts(args.theme, args.preview, readingIsMinor(args.charts), personaWritesLong(persona))
   // 프롬프트에는 닉네임, 생년월일, 출생지가 없다. 같은 명식·주제·preview면 누가 불러도 같은 키다.
-  const key = await readingCacheKey({
-    provider: args.provider.id,
-    model: args.provider.model,
-    theme: args.theme,
-    preview: args.preview,
-    prompt: messages.map((message) => message.content),
-  })
+  // 기본 페르소나는 키 재료에 넣지 않는다(persona 없는 요청과 yeoul 요청이 같은 키를 쓴다). 다른 페르소나는 id를 넣어 섞이지 않게 한다.
+  const keys = await Promise.all(
+    plans.map((plan) =>
+      readingCacheKey({
+        provider: args.provider.id,
+        model: args.provider.model,
+        theme: args.theme,
+        preview: args.preview,
+        prompt: buildMessages({ theme: args.theme, preview: args.preview, charts: args.charts, part: plan.id, persona }).map(
+          (message) => message.content,
+        ),
+        ...(persona === DEFAULT_PERSONA_ID ? {} : { persona }),
+      }),
+    ),
+  )
 
   const outcome = (generated: Generated, cache: 'hit' | 'miss', billed: boolean): ReadingOutcome => {
     const usage: TokenUsage = billed ? generated.usage : ZERO
+    const named = renderForGuests(generated.reading, args.charts)
     return {
       theme: args.theme,
       preview: args.preview,
+      persona,
       cache,
       attempts: billed ? generated.attempts : 0,
       provider: args.provider.id,
       model: args.provider.model,
       charts: args.charts,
-      reading: renderForGuests(generated.reading, args.charts),
+      // 읽는 사람을 부르지 않는 페르소나(사락)는 라벨을 닉네임으로 바꾸지 않는다. 그 풀이에는 라벨도 없다(persona-checks.ts). factLine은 늘 서버가 만든 줄이다.
+      reading: personaUsesNicknames(persona) ? named : { ...generated.reading, factLine: named.factLine },
       usage: {
         ...usage,
         estimatedTokens: billed ? generated.estimatedTokens : false,
@@ -120,20 +149,23 @@ export async function generateReading(args: GenerateArgs): Promise<ReadingOutcom
     }
   }
 
-  const stored = await readCache(args, key)
-  if (stored) return outcome({ reading: stored, attempts: 0, usage: ZERO, estimatedTokens: false }, 'hit', false)
+  const stored = await Promise.all(plans.map((plan, index) => readCache(args, keys[index], plan)))
+  if (stored.every((value) => value !== null)) {
+    return outcome({ reading: assemble(plans, stored), attempts: 0, usage: ZERO, estimatedTokens: false }, 'hit', false)
+  }
 
-  const running = args.inflight?.get(key)
+  const flightKey = keys.join('+')
+  const running = args.inflight?.get(flightKey)
   if (running) return outcome(await running, 'hit', false)
 
-  const work = produce(args, key, started)
+  const work = produce(args, plans, keys, stored, started, persona)
   // 실패는 아래 await가 받는다. keepAlive 쪽에는 거절이 새지 않게 삼킨 것을 넘긴다.
   args.keepAlive?.(work.catch(() => undefined))
   const inflight = args.inflight
   if (inflight) {
-    inflight.set(key, work)
+    inflight.set(flightKey, work)
     // 표에서 지우는 일은 이 요청이 아니라 작업에 건다. 요청이 먼저 끊겨도 작업이 끝나면 지워진다.
-    const forget = () => void inflight.delete(key)
+    const forget = () => void inflight.delete(flightKey)
     work.then(forget, forget)
   }
   return outcome(await work, 'miss', true)
@@ -141,12 +173,109 @@ export async function generateReading(args: GenerateArgs): Promise<ReadingOutcom
 
 const ZERO: TokenUsage = { inputTokens: 0, outputTokens: 0, thoughtsTokens: 0 }
 
-async function produce(args: GenerateArgs, key: string, started: number): Promise<Generated> {
-  const deadlineMs = args.deadlineMs ?? DEFAULT_DEADLINE_MS
-  const log = args.log ?? defaultLog
-  const schema = readingSchema(args.theme, args.preview)
-  const responseSchema = toGeminiSchema(schema)
-  const context = promptContext(args)
+function assemble(plans: PartPlan[], values: unknown[]): Reading {
+  return mergeParts(plans.map((plan, index) => plan.lift(values[index])))
+}
+
+/**
+ * 캐시에 없는 조각만 동시에 받는다. 조각마다 따로 검증하고 따로 다시 부른다.
+ * 한 조각이 끝내 실패해도 나머지는 끝까지 받아 캐시에 둔다. 손님이 다시 누르면 실패한 조각만 새로 받는다.
+ */
+async function produce(
+  args: GenerateArgs,
+  plans: PartPlan[],
+  keys: string[],
+  stored: Array<unknown | null>,
+  started: number,
+  persona: PersonaId,
+): Promise<Generated> {
+  const settled = await Promise.allSettled(
+    plans.map((plan, index): Promise<PartResult> => {
+      const cached = stored[index]
+      if (cached !== null) return Promise.resolve({ value: cached, attempts: 0, usage: ZERO, estimatedTokens: false })
+      return producePart(args, plan, keys[index], started, plans.length > 1, persona)
+    }),
+  )
+  const failed = settled.find((result) => result.status === 'rejected')
+  if (failed) throw failed.reason
+  const parts = settled.map((result) => (result as PromiseFulfilledResult<PartResult>).value)
+  const usage: TokenUsage = { ...ZERO }
+  for (const part of parts) {
+    usage.inputTokens += part.usage.inputTokens
+    usage.outputTokens += part.usage.outputTokens
+    usage.thoughtsTokens += part.usage.thoughtsTokens
+  }
+  return {
+    reading: assemble(plans, parts.map((part) => part.value)),
+    // 조각들은 동시에 돌았다. 가장 여러 번 부른 조각의 횟수가 이 풀이의 시도 횟수다.
+    attempts: Math.max(...parts.map((part) => part.attempts)),
+    usage,
+    estimatedTokens: parts.some((part) => part.estimatedTokens),
+  }
+}
+
+async function producePart(
+  args: GenerateArgs,
+  plan: PartPlan,
+  key: string,
+  started: number,
+  split: boolean,
+  persona: PersonaId,
+): Promise<PartResult> {
+  const base = args.log ?? defaultLog
+  // 나눠 받는 풀이는 어느 조각의 일인지 로그에 적는다.
+  const log: LogFn = split ? (entry) => base({ ...entry, part: plan.id }) : base
+  const responseSchema = toGeminiSchema(plan.schema)
+  const input = { theme: args.theme, preview: args.preview, charts: args.charts, part: plan.id, persona }
+  const context = promptContext(input)
+  const done = await runAttempts<unknown>({
+    started,
+    deadlineMs: args.deadlineMs,
+    log,
+    tags: { theme: args.theme, preview: args.preview },
+    call: (retry, timeoutMs) =>
+      args.provider.complete({
+        messages: buildMessages({ ...input, retry }),
+        temperature: 0.7,
+        responseSchema,
+        maxOutputTokens: plan.maxOutputTokens,
+        timeoutMs,
+        context,
+      }),
+    check: (text, truncated) => validate(text, truncated, plan, args.charts, persona),
+  })
+  await writeCache(args, key, done.value)
+  // 나눠 받는 풀이는 조각마다 걸린 시간과 토큰을 남긴다. 어느 조각이 시한을 끌어당기는지 여기서 본다.
+  if (split) log({ event: 'reading_part', theme: args.theme, attempts: done.attempts, ms: Date.now() - started, ...done.usage })
+  return done
+}
+
+export interface AttemptPlan<T> {
+  /** 요청을 받은 시각(Date.now()). 시한은 여기서부터 잰다. */
+  started: number
+  deadlineMs?: number
+  log?: LogFn
+  /** 로그 줄마다 같이 적는 값(theme, preview). */
+  tags: Record<string, unknown>
+  /** 모델을 한 번 부른다. retry가 있으면 앞 출력이 검증에 실패한 것이다. */
+  call: (retry: { reason: string; previous: string } | undefined, timeoutMs: number) => Promise<LlmResponse>
+  /**
+   * 출력을 검사한다. reason은 재시도 프롬프트에 들어가는 지시문이다. 응답에는 싣지 않는다.
+   * 로그에는 logReason을 쓴다(있으면). reason에 그 사람의 기둥이 들어가는 검사는 logReason을 같이 낸다.
+   */
+  check: (text: string, truncated: boolean) => { ok: true; value: T } | { ok: false; reason: string; logReason?: string }
+}
+
+/**
+ * 모델 호출 → 검사 → 실패하면 이유를 붙여 한 번 재시도. 주제 풀이의 조각과 일일 풀이(daily-service.ts)가 같이 쓴다.
+ * 끝내 실패하면 ReadingError(504 upstream_timeout, 502 upstream_error, 502 invalid_model_output)를 던진다.
+ */
+export async function runAttempts<T>(
+  plan: AttemptPlan<T>,
+): Promise<{ value: T; attempts: number; usage: TokenUsage; estimatedTokens: boolean }> {
+  const { started, tags } = plan
+  const deadlineMs = plan.deadlineMs ?? DEFAULT_DEADLINE_MS
+  const log = plan.log ?? defaultLog
   const total: TokenUsage = { ...ZERO }
   let estimatedTokens = false
   let retry: { reason: string; previous: string } | undefined
@@ -155,7 +284,7 @@ async function produce(args: GenerateArgs, key: string, started: number): Promis
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     const remaining = deadlineMs - (Date.now() - started)
     if (attempt > 1 && remaining < deadlineMs * MIN_RETRY_SHARE) {
-      log({ event: 'reading_retry_skipped', theme: args.theme, preview: args.preview, remainingMs: remaining, reason: last.reason })
+      log({ event: 'reading_retry_skipped', ...tags, remainingMs: remaining, reason: last.reason })
       break
     }
     // 첫 시도가 시한 전부를 쓴다. 시간 초과 뒤에는 다시 부르지 않는다:
@@ -163,22 +292,14 @@ async function produce(args: GenerateArgs, key: string, started: number): Promis
     const timeoutMs = Math.max(1, Math.floor(remaining))
     let response
     try {
-      response = await args.provider.complete({
-        messages: buildMessages({ theme: args.theme, preview: args.preview, charts: args.charts, retry }),
-        temperature: 0.7,
-        responseSchema,
-        maxOutputTokens: outputTokenLimit(args.theme, args.preview),
-        timeoutMs,
-        context,
-      })
+      response = await plan.call(retry, timeoutMs)
     } catch (error) {
       if (!(error instanceof LlmError)) throw error
       last = { kind: error.kind === 'timeout' ? 'timeout' : 'upstream', reason: error.message }
       // 제공자 오류 본문은 로그에만 남긴다.
       log({
         event: 'llm_error',
-        theme: args.theme,
-        preview: args.preview,
+        ...tags,
         attempt,
         kind: error.kind,
         status: error.status,
@@ -195,15 +316,14 @@ async function produce(args: GenerateArgs, key: string, started: number): Promis
     total.thoughtsTokens += response.usage.thoughtsTokens
     estimatedTokens = estimatedTokens || response.estimatedTokens
 
-    const checked = validate(response.text, response.truncated === true, schema, args.charts)
+    const checked = plan.check(response.text, response.truncated === true)
     if (!checked.ok) {
       last = { kind: 'invalid', reason: checked.reason }
-      log({ event: 'reading_invalid', theme: args.theme, preview: args.preview, attempt, reason: checked.logReason ?? checked.reason })
+      log({ event: 'reading_invalid', ...tags, attempt, reason: checked.logReason ?? checked.reason })
       retry = { reason: checked.reason, previous: response.text }
       continue
     }
-    await writeCache(args, key, checked.reading)
-    return { reading: checked.reading, attempts: attempt, usage: total, estimatedTokens }
+    return { value: checked.value, attempts: attempt, usage: total, estimatedTokens }
   }
 
   if (last.kind === 'timeout') {
@@ -223,46 +343,50 @@ function isPermanent(error: LlmError): boolean {
   return error.kind === 'http' && error.status !== undefined && PERMANENT_STATUS.has(error.status)
 }
 
+/** 조각의 스키마를 본 뒤, 풀이의 칸으로 옮겨(lift) 글자 검사를 한다. 검증기는 그 조각에 있는 칸만 본다. */
 function validate(
   text: string,
   truncated: boolean,
-  schema: ReturnType<typeof readingSchema>,
+  plan: PartPlan,
   charts: Chart[],
-): { ok: true; reading: Reading } | { ok: false; reason: string; logReason?: string } {
+  persona: PersonaId,
+): { ok: true; value: unknown } | { ok: false; reason: string; logReason?: string } {
   const parsed = parseModelJson(text)
   if (!parsed.ok) {
     return { ok: false, reason: truncated ? '출력이 길이 상한에서 잘렸습니다. 문장 수를 지키고 더 짧게 쓴다.' : parsed.reason }
   }
-  const shaped = schema.safeParse(normalizeReading(parsed.value))
+  const shaped = plan.schema.safeParse(normalizeReading(parsed.value))
   if (!shaped.success) return { ok: false, reason: formatZodError(shaped.error) }
-  for (const check of [checkMinorReading, checkClaims, checkUncertain, checkTone]) {
-    const result = check(shaped.data, charts)
+  const lifted: ReadingPart = plan.lift(shaped.data)
+  // 페르소나 전용 검사는 그 페르소나의 풀이에만 돈다. 기본 페르소나에는 없다. 어기면 다른 검사와 같이 한 번 다시 쓰게 하고, 또 어기면 502다.
+  for (const check of [checkMinorReading, checkClaims, checkUncertain, checkTone, ...personaChecks(persona)]) {
+    const result = check(lifted, charts)
     if (!result.ok) return result
   }
-  return { ok: true, reading: shaped.data }
+  return { ok: true, value: shaped.data }
 }
 
-/** 캐시가 고장 나도 풀이는 나가야 한다. 읽기 실패는 miss, 쓰기 실패는 버린다. */
-async function readCache(args: GenerateArgs, key: string): Promise<Reading | null> {
+/** 캐시가 고장 나도 풀이는 나가야 한다. 읽기 실패는 miss, 쓰기 실패는 버린다. 캐시에는 조각의 스키마를 통과한 값이 있다. */
+async function readCache(args: GenerateArgs, key: string, plan: PartPlan): Promise<unknown | null> {
   try {
     const cached = await args.cache.get(key)
     if (!cached) return null
-    const parsed = readingSchema(args.theme, args.preview).safeParse(JSON.parse(cached))
+    const parsed = plan.schema.safeParse(JSON.parse(cached))
     return parsed.success ? parsed.data : null
   } catch {
     return null
   }
 }
 
-async function writeCache(args: GenerateArgs, key: string, reading: Reading): Promise<void> {
+async function writeCache(args: GenerateArgs, key: string, value: unknown): Promise<void> {
   try {
-    await args.cache.set(key, JSON.stringify(reading), args.ttlSeconds)
+    await args.cache.set(key, JSON.stringify(value), args.ttlSeconds)
   } catch {
     // 저장 실패는 다음 요청이 다시 만들 뿐이다.
   }
 }
 
-function parseModelJson(text: string): { ok: true; value: unknown } | { ok: false; reason: string } {
+export function parseModelJson(text: string): { ok: true; value: unknown } | { ok: false; reason: string } {
   const stripped = text
     .trim()
     .replace(/^```(?:json)?\s*/i, '')

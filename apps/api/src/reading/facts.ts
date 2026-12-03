@@ -1,6 +1,6 @@
-import { factLine, type Chart, type PillarJson } from '@byeolsamak/saju-engine'
+import { FORTUNE_YEAR, factLine, type Chart, type PillarJson } from '@byeolsamak/saju-engine'
 import type { Reading } from './schema.js'
-import { hasMonths, type ThemeId } from './themes.js'
+import { hasChristmas, hasMonths, type PartId, type ThemeId } from './themes.js'
 
 /**
  * 모델에는 닉네임을 주지 않는다. 한 사람이면 '손님', 궁합이면 '첫째 손님'·'둘째 손님'으로 부르게 하고,
@@ -44,12 +44,19 @@ export function renderForGuests(reading: Reading, charts: Chart[]): Reading {
     ...reading,
     intro: swap(reading.intro),
     summary: swap(reading.summary),
-    sections: reading.sections.map((section) => ({ ...section, title: swap(section.title), body: swap(section.body) })),
+    ...(reading.keywords === undefined ? {} : { keywords: reading.keywords.map(swap) }),
+    sections: reading.sections.map((section) => ({
+      ...section,
+      title: swap(section.title),
+      ...(section.basis === undefined ? {} : { basis: swap(section.basis) }),
+      body: swap(section.body),
+    })),
     scores: reading.scores.map((score) => ({
       ...score,
       label: swap(score.label),
       ...(score.note === undefined ? {} : { note: swap(score.note) }),
     })),
+    lucky: { ...reading.lucky, ...(reading.lucky.note === undefined ? {} : { note: swap(reading.lucky.note) }) },
     months: reading.months?.map((month) => ({ ...month, keyword: swap(month.keyword), body: swap(month.body) })),
     outro: swap(reading.outro),
     factLine: expectedFactLine(charts),
@@ -59,6 +66,8 @@ export function renderForGuests(reading: Reading, charts: Chart[]): Reading {
 export interface FactsOptions {
   theme: ThemeId | 'compatibility'
   preview: boolean
+  /** 긴 본편의 조각. 없으면 whole. 월운 줄은 열두 달 조각에만, 행운 기준은 lucky를 쓰는 조각에만 싣는다. */
+  part?: PartId
 }
 
 /**
@@ -67,6 +76,7 @@ export interface FactsOptions {
  */
 export function chartFacts(chart: Chart, label: string, options: FactsOptions): string {
   const active = chart.daeun.activeIn2027
+  const piece = options.part ?? 'whole'
   const lines: string[] = []
   lines.push(
     `[${label}] ${chart.gender === 'male' ? '남성' : '여성'}. 2027년에 만 ${active.age}세(세는나이 ${active.koreanAge}).`,
@@ -96,6 +106,7 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
   const seun = chart.tenGods2027.seun
   const before = chart.tenGods2027.beforeLichun
   const fortune = chart.fortune2027
+  if (hasChristmas(options.theme)) lines.push(christmasLine(chart))
   lines.push(
     options.preview
       ? `2027 세운: ${fortune.pillarHanja}(${fortune.pillarKo}) ${seun.stem}/${seun.branch}.`
@@ -108,14 +119,17 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
       const date = `${from.startsWith('2028') ? '2028 ' : ''}${Number(from.slice(5, 7))}/${Number(from.slice(8, 10))}`
       return `${date} ${month.hanja} ${month.stem}·${month.branch}`
     })
+    // 1월은 입춘 전이라 위 12절월에 없다. 십신을 같이 적지 않으면 모델이 1월 점수의 근거를 스스로 셈한다.
+    const early = chart.tenGods2027.previousJeol
+    const late = chart.tenGods2027.beforeLichunMonth
     lines.push(
-      `2027 월운(절월이 시작하는 날, 간지, 십신 천간·지지): ${months.join(', ')}. 1월은 ${Number(fortune.previousJeol.until.slice(8, 10))}일까지 ${fortune.previousJeol.pillarHanja}, 그 뒤 입춘 전까지 ${fortune.beforeLichun.pillarHanja}.`,
+      `2027 월운(절월이 시작하는 날, 간지, 십신 천간·지지): ${months.join(', ')}. 1월은 ${Number(fortune.previousJeol.until.slice(8, 10))}일까지 ${fortune.previousJeol.pillarHanja} ${early.stem}·${early.branch}, 그 뒤 입춘 전까지 ${fortune.beforeLichun.pillarHanja} ${late.stem}·${late.branch}.`,
     )
   }
 
-  lines.push(luckyLine(chart))
+  if (piece === 'whole' || piece === 'opening') lines.push(luckyLine(chart))
 
-  // 차트의 caveats 문장에는 생일 날짜가 들어 있다. 프롬프트에는 날짜 없이 같은 뜻만 적는다.
+  // 전제는 차트의 caveats를 옮기지 않고 프롬프트에 맞는 문장으로 따로 적는다.
   if (chart.clock.dayShift !== 0 && chart.timeKnown) {
     lines.push(
       `전제: ${chart.options.trueSolarTime ? '진태양시' : '표준시'} 보정으로 자정을 넘어, 일주는 태어난 날의 ${chart.clock.dayShift < 0 ? '전날' : '다음 날'} 기준이다.`,
@@ -132,14 +146,29 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
     const names = chart.uncertain.map((key) => ({ year: '연주', month: '월주', daeun: '대운' })[key]).join('·')
     lines.push(
       `불확실: ${names}. ${boundary.reason === 'unknown-time' ? `태어난 날에 ${boundary.term} 절입이 있는데 시간을 모른다` : `태어난 시각이 ${boundary.term} 절입과 2분 안이다`}. 위 값은 ${boundary.term} ${boundary.used === 'before' ? '전' : '후'} 기준(${side(used)})이고, ${boundary.term} ${boundary.used === 'before' ? '후' : '전'}라면 ${side(other)}이며 대운도 달라진다.`,
-      `단정하지 않는다. summary나 첫 section에서 "${boundary.term}을 사이에 두고 ${names} 값이 달라질 수 있어요"라는 뜻을 한 번 밝히고, 이 값에 기대는 풀이는 "~일 수 있어요"로 쓴다.`,
+      piece === 'whole' || piece === 'opening'
+        ? `단정하지 않는다. summary나 첫 section에서 "${boundary.term}을 사이에 두고 ${names} 값이 달라질 수 있어요"라는 뜻을 한 번 밝히고, 이 값에 기대는 풀이는 "~일 수 있어요"로 쓴다.`
+        : `단정하지 않는다. 값이 달라질 수 있다는 안내는 여는 부분에서 한다. 여기서는 되풀이하지 않고, 이 값에 기대는 풀이만 "~일 수 있어요"로 쓴다.`,
     )
   }
   return lines.join('\n')
 }
 
+/**
+ * 크리스마스는 2027 입춘 전이라 그날의 세운은 丙午이고, 월운은 대설에 시작한 자월이다.
+ * 이틀의 일진은 계산하지 않는다. 그래서 24일과 25일을 가르는 근거는 싣지 않는다.
+ */
+function christmasLine(chart: Chart): string {
+  const month = chart.fortune2027.previousJeol
+  const year = chart.tenGods2027.beforeLichun
+  const monthGods = chart.tenGods2027.previousJeol
+  const day = (value: string) => `${Number(value.slice(5, 7))}/${Number(value.slice(8, 10))}`
+  return `크리스마스(${FORTUNE_YEAR - 1}년 12월 24일·25일): 세운 ${month.yearHanja}(${month.yearKo}) ${year.stem}/${year.branch}, 월운 ${month.pillarHanja}(${month.pillarKo}) ${monthGods.stem}/${monthGods.branch}. 이 월운은 ${day(month.from)}부터 ${day(month.until)} 전까지다.`
+}
+
 export function wantsMonths(options: FactsOptions): boolean {
-  return !options.preview && hasMonths(options.theme)
+  const part = options.part ?? 'whole'
+  return !options.preview && hasMonths(options.theme) && (part === 'whole' || part === 'months')
 }
 
 const LUCKY_BY_ELEMENT = {

@@ -8,6 +8,7 @@ import { createProviderFromEnv } from '../llm/index.js'
 import { priceRatesFromEnv, type PriceRates } from '../llm/pricing.js'
 import type { LlmProvider } from '../llm/types.js'
 import { deadlineFromEnv, generateReading } from '../reading/service.js'
+import { readingLength } from '../reading/text.js'
 import { caseLatencies, percentile } from './stats.js'
 import { THEME_IDS, type ThemeId } from '../reading/themes.js'
 
@@ -24,9 +25,13 @@ interface CaseResult {
   thoughtsTokens: number
   estimatedKrw: number
   attempts: number
+  /** 손님이 읽는 풀이의 글자 수(intro, 본문, outro). 실패하면 0. */
+  chars: number
   error?: string
   /** 검증 실패나 제공자 오류로 다시 받은 이유. */
   retryReasons: string[]
+  /** 긴 본편의 조각별 시간과 토큰(reading_part 로그). */
+  parts: Array<{ part: string; attempts: number; ms: number; outputTokens: number; thoughtsTokens: number }>
   /** --repeat-cache: 닉네임만 바꿔 다시 불렀을 때의 결과. */
   repeat?: { cache: 'hit' | 'miss' | 'error'; latencyMs: number }
 }
@@ -61,8 +66,18 @@ const deadlineMs = deadlineFromEnv(process.env.READING_DEADLINE_MS)
 for (const item of cases) {
   const caseStarted = Date.now()
   const retryReasons: string[] = []
+  const parts: CaseResult['parts'] = []
   const log = (entry: Record<string, unknown>) => {
-    if (entry.event === 'reading_invalid') retryReasons.push(String(entry.reason))
+    if (entry.event === 'reading_part') {
+      parts.push({
+        part: String(entry.part),
+        attempts: Number(entry.attempts),
+        ms: Number(entry.ms),
+        outputTokens: Number(entry.outputTokens),
+        thoughtsTokens: Number(entry.thoughtsTokens),
+      })
+    }
+    if (entry.event === 'reading_invalid') retryReasons.push(`${entry.part ? `[${entry.part}] ` : ''}${entry.reason}`)
     if (entry.event === 'llm_error') retryReasons.push(`${entry.kind}${entry.status ? ` ${entry.status}` : ''}`)
     if (entry.event === 'reading_retry_skipped') retryReasons.push('남은 시간이 모자라 재시도하지 않음')
   }
@@ -93,7 +108,9 @@ for (const item of cases) {
       thoughtsTokens: outcome.usage.thoughtsTokens,
       estimatedKrw: outcome.usage.estimatedKrw,
       attempts: outcome.attempts,
+      chars: readingLength(outcome.reading),
       retryReasons,
+      parts,
     }
     dump.push({ id: item.id, theme: item.theme, preview: item.preview, outcome })
   } catch (error) {
@@ -110,8 +127,10 @@ for (const item of cases) {
       thoughtsTokens: 0,
       estimatedKrw: 0,
       attempts: 2,
+      chars: 0,
       error: message,
       retryReasons,
+      parts,
     }
     dump.push({ id: item.id, theme: item.theme, preview: item.preview, error: message })
   }
@@ -175,33 +194,23 @@ function buildCases(list: Persona[], selected: ThemeId[]) {
   }
   const cases: Array<{ id: string; title: string; theme: ThemeId | 'compatibility'; preview: boolean; charts: Chart[] }> = []
   for (const persona of list) {
+    // 화면이 먼저 부르는 것은 미리보기다. 주제마다 본편과 미리보기를 둘 다 본다.
     for (const theme of selected) {
-      cases.push({
-        id: persona.id,
-        title: persona.title,
-        theme,
-        preview: false,
-        charts: [chartFor(persona)],
-      })
-    }
-    if (selected.includes('new-year-2027')) {
-      cases.push({
-        id: persona.id,
-        title: persona.title,
-        theme: 'new-year-2027',
-        preview: true,
-        charts: [chartFor(persona)],
-      })
+      for (const preview of [false, true]) {
+        cases.push({ id: persona.id, title: persona.title, theme, preview, charts: [chartFor(persona)] })
+      }
     }
   }
   if (list.length >= 2) {
-    cases.push({
-      id: `${list[0].id}+${list[1].id}`,
-      title: '궁합',
-      theme: 'compatibility',
-      preview: false,
-      charts: [chartFor(list[0]), chartFor(list[1])],
-    })
+    for (const preview of [false, true]) {
+      cases.push({
+        id: `${list[0].id}+${list[1].id}`,
+        title: '궁합',
+        theme: 'compatibility',
+        preview,
+        charts: [chartFor(list[0]), chartFor(list[1])],
+      })
+    }
   }
   return cases
 }
@@ -239,12 +248,14 @@ function renderReport(input: {
     `- model: ${input.provider.model}`,
     `- 페르소나: ${input.personaCount}`,
     `- 주제: ${input.themes.join(', ')}`,
-    `- 케이스: ${input.results.length} (본편 + 2027 신년 preview + 궁합 1쌍)`,
+    `- 케이스: ${input.results.length} (주제마다 본편과 미리보기, 궁합 1쌍의 본편과 미리보기)`,
     `- 통과: ${passed.length} / ${input.results.length}`,
     `- 총 시간: ${input.elapsedMs} ms`,
     `- 지연 p50 / p95 / max: ${percentile(latencies, 0.5)} / ${percentile(latencies, 0.95)} / ${latencies.at(-1) ?? 0} ms (통과와 실패를 모두 포함)`,
     `- 본편 지연 p50 / p95: ${percentile(main, 0.5)} / ${percentile(main, 0.95)} ms (${main.length}건)`,
     `- 미리보기 지연 p50 / p95: ${percentile(previews, 0.5)} / ${percentile(previews, 0.95)} ms (${previews.length}건)`,
+    ...lengthLines(input.results),
+    ...partLines(input.results),
     `- 토큰 입력 / 출력 / 생각: ${inputTokens} / ${outputTokens} / ${thoughtsTokens} (생각 토큰은 출력 단가로 과금, 출력 토큰에는 들어 있지 않음)`,
     `- 재시도한 케이스: ${retried.length} / ${input.results.length}`,
     ...(repeats.length > 0
@@ -280,16 +291,40 @@ function renderReport(input: {
   lines.push(
     '## 케이스',
     '',
-    '| 케이스 | 주제 | preview | 결과 | 시도 | ms | 입력 토큰 | 출력 토큰 | 생각 토큰 | KRW | 캐시 재호출 |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| 케이스 | 주제 | preview | 결과 | 시도 | ms | 글자 수 | 입력 토큰 | 출력 토큰 | 생각 토큰 | KRW | 캐시 재호출 |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   )
   for (const item of input.results) {
     lines.push(
-      `| ${item.id} ${item.title} | ${item.theme} | ${item.preview} | ${item.ok ? '통과' : '실패'} | ${item.attempts} | ${item.latencyMs} | ${item.inputTokens} | ${item.outputTokens} | ${item.thoughtsTokens} | ${item.estimatedKrw} | ${item.repeat ? `${item.repeat.cache} ${item.repeat.latencyMs}ms` : '-'} |`,
+      `| ${item.id} ${item.title} | ${item.theme} | ${item.preview} | ${item.ok ? '통과' : '실패'} | ${item.attempts} | ${item.latencyMs} | ${item.chars} | ${item.inputTokens} | ${item.outputTokens} | ${item.thoughtsTokens} | ${item.estimatedKrw} | ${item.repeat ? `${item.repeat.cache} ${item.repeat.latencyMs}ms` : '-'} |`,
     )
   }
   lines.push('')
   return lines.join('\n')
+}
+
+/** 주제별 본편의 글자 수. 길게 읽어 준다는 약속을 숫자로 본다. */
+function lengthLines(results: CaseResult[]): string[] {
+  const themes = [...new Set(results.map((item) => item.theme))]
+  return themes.flatMap((theme) => {
+    const chars = results
+      .filter((item) => item.theme === theme && !item.preview && item.ok)
+      .map((item) => item.chars)
+      .sort((a, b) => a - b)
+    if (chars.length === 0) return []
+    return [`- 본편 글자 수 ${theme}: 최소 ${chars[0]} / 중앙값 ${percentile(chars, 0.5)} / 최대 ${chars.at(-1)} (${chars.length}건)`]
+  })
+}
+
+/** 긴 본편의 조각별 시간과 출력+생각 토큰. 조각은 동시에 돌므로 가장 느린 조각이 본편의 지연이다. */
+function partLines(results: CaseResult[]): string[] {
+  const all = results.flatMap((item) => item.parts)
+  return [...new Set(all.map((item) => item.part))].map((part) => {
+    const mine = all.filter((item) => item.part === part)
+    const ms = mine.map((item) => item.ms).sort((a, b) => a - b)
+    const tokens = mine.map((item) => item.outputTokens + item.thoughtsTokens).sort((a, b) => a - b)
+    return `- 조각 ${part}: 지연 p50 / max ${percentile(ms, 0.5)} / ${ms.at(-1)} ms, 출력+생각 토큰 p50 / max ${percentile(tokens, 0.5)} / ${tokens.at(-1)}, 재시도 ${mine.filter((item) => item.attempts > 1).length} / ${mine.length}`
+  })
 }
 
 function sum(values: number[]): number {

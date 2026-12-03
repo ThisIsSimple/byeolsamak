@@ -8,1119 +8,3332 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 5,
-      "inputTokens": 1177,
-      "outputTokens": 751,
+      "latencyMs": 7,
+      "inputTokens": 4041,
+      "outputTokens": 2145,
       "thoughtsTokens": 0,
-      "estimatedKrw": 5.18,
+      "estimatedKrw": 31.01,
       "attempts": 1,
-      "retryReasons": []
+      "chars": 3253,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 7,
+          "outputTokens": 481,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 7,
+          "outputTokens": 696,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 7,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
     },
     {
       "id": "G01",
       "title": "기본 예시(기존 조사 기준값)",
-      "theme": "christmas-love",
-      "preview": false,
+      "theme": "new-year-2027",
+      "preview": true,
       "ok": true,
       "latencyMs": 3,
-      "inputTokens": 1028,
-      "outputTokens": 312,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.72,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "G01",
-      "title": "기본 예시(기존 조사 기준값)",
-      "theme": "natal",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1016,
-      "outputTokens": 308,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.68,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "G01",
-      "title": "기본 예시(기존 조사 기준값)",
-      "theme": "money-work-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1179,
-      "outputTokens": 747,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.16,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "G01",
-      "title": "기본 예시(기존 조사 기준값)",
-      "theme": "love-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1167,
-      "outputTokens": 750,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.16,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "G01",
-      "title": "기본 예시(기존 조사 기준값)",
-      "theme": "new-year-2027",
-      "preview": true,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 917,
+      "inputTokens": 929,
       "outputTokens": 242,
       "thoughtsTokens": 0,
-      "estimatedKrw": 2.23,
+      "estimatedKrw": 4.49,
       "attempts": 1,
-      "retryReasons": []
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
     },
     {
-      "id": "G04",
-      "title": "1990년 서울 남성 오후",
-      "theme": "new-year-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1185,
-      "outputTokens": 746,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.16,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "G04",
-      "title": "1990년 서울 남성 오후",
-      "theme": "christmas-love",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1032,
-      "outputTokens": 306,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.69,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "G04",
-      "title": "1990년 서울 남성 오후",
-      "theme": "natal",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1022,
-      "outputTokens": 302,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.66,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "G04",
-      "title": "1990년 서울 남성 오후",
-      "theme": "money-work-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1184,
-      "outputTokens": 741,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.13,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "G04",
-      "title": "1990년 서울 남성 오후",
-      "theme": "love-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1174,
-      "outputTokens": 745,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.14,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "G04",
-      "title": "1990년 서울 남성 오후",
-      "theme": "new-year-2027",
-      "preview": true,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 918,
-      "outputTokens": 240,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.22,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "T01",
-      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
-      "theme": "new-year-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1204,
-      "outputTokens": 739,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.14,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "T01",
-      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
-      "theme": "christmas-love",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1041,
-      "outputTokens": 301,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.67,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "T01",
-      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
-      "theme": "natal",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1042,
-      "outputTokens": 296,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.65,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "T01",
-      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
-      "theme": "money-work-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1184,
-      "outputTokens": 739,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.12,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "T01",
-      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
-      "theme": "love-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1187,
-      "outputTokens": 740,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.13,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "T01",
-      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
-      "theme": "new-year-2027",
-      "preview": true,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 957,
-      "outputTokens": 241,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.27,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "T02",
-      "title": "2024 입춘 10분 후 (연주 甲辰)",
-      "theme": "new-year-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1215,
-      "outputTokens": 750,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.21,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "T02",
-      "title": "2024 입춘 10분 후 (연주 甲辰)",
-      "theme": "christmas-love",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1053,
-      "outputTokens": 311,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.74,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "T02",
-      "title": "2024 입춘 10분 후 (연주 甲辰)",
-      "theme": "natal",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1056,
-      "outputTokens": 306,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.72,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "T02",
-      "title": "2024 입춘 10분 후 (연주 甲辰)",
-      "theme": "money-work-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1195,
-      "outputTokens": 750,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.19,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "T02",
-      "title": "2024 입춘 10분 후 (연주 甲辰)",
-      "theme": "love-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1196,
-      "outputTokens": 750,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.19,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "T02",
-      "title": "2024 입춘 10분 후 (연주 甲辰)",
-      "theme": "new-year-2027",
-      "preview": true,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 958,
-      "outputTokens": 241,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.27,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "D07",
-      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
-      "theme": "new-year-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1200,
-      "outputTokens": 746,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.18,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "D07",
-      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
-      "theme": "christmas-love",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1046,
-      "outputTokens": 306,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.7,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "D07",
-      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
-      "theme": "natal",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1036,
-      "outputTokens": 302,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.67,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "D07",
-      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
-      "theme": "money-work-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1198,
-      "outputTokens": 741,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.15,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "D07",
-      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
-      "theme": "love-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1188,
-      "outputTokens": 745,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.16,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "D07",
-      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
-      "theme": "new-year-2027",
-      "preview": true,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 939,
-      "outputTokens": 240,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.25,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "S02",
-      "title": "1960 UTC+8:30 시대 미시 경계",
-      "theme": "new-year-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1185,
-      "outputTokens": 747,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.17,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "S02",
-      "title": "1960 UTC+8:30 시대 미시 경계",
-      "theme": "christmas-love",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1032,
-      "outputTokens": 308,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.7,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "S02",
-      "title": "1960 UTC+8:30 시대 미시 경계",
-      "theme": "natal",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1022,
-      "outputTokens": 304,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.67,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "S02",
-      "title": "1960 UTC+8:30 시대 미시 경계",
-      "theme": "money-work-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1184,
-      "outputTokens": 743,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.14,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "S02",
-      "title": "1960 UTC+8:30 시대 미시 경계",
-      "theme": "love-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1174,
-      "outputTokens": 746,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.15,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "S02",
-      "title": "1960 UTC+8:30 시대 미시 경계",
-      "theme": "new-year-2027",
-      "preview": true,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 917,
-      "outputTokens": 242,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.23,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J01",
-      "title": "야자시 23:30 (기존 조사 케이스)",
-      "theme": "new-year-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1216,
-      "outputTokens": 750,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.21,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J01",
-      "title": "야자시 23:30 (기존 조사 케이스)",
-      "theme": "christmas-love",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1051,
-      "outputTokens": 311,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.74,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J01",
-      "title": "야자시 23:30 (기존 조사 케이스)",
-      "theme": "natal",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1051,
-      "outputTokens": 306,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.71,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J01",
-      "title": "야자시 23:30 (기존 조사 케이스)",
-      "theme": "money-work-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1191,
-      "outputTokens": 750,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.19,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J01",
-      "title": "야자시 23:30 (기존 조사 케이스)",
-      "theme": "love-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1195,
-      "outputTokens": 750,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.19,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J01",
-      "title": "야자시 23:30 (기존 조사 케이스)",
-      "theme": "new-year-2027",
-      "preview": true,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 955,
-      "outputTokens": 241,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.27,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J02",
-      "title": "야자시 23:31 (k-saju 문서 예시)",
-      "theme": "new-year-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1185,
-      "outputTokens": 746,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.16,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J02",
-      "title": "야자시 23:31 (k-saju 문서 예시)",
-      "theme": "christmas-love",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1032,
-      "outputTokens": 306,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.69,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J02",
-      "title": "야자시 23:31 (k-saju 문서 예시)",
-      "theme": "natal",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1022,
-      "outputTokens": 302,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.66,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J02",
-      "title": "야자시 23:31 (k-saju 문서 예시)",
-      "theme": "money-work-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1184,
-      "outputTokens": 741,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.13,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J02",
-      "title": "야자시 23:31 (k-saju 문서 예시)",
-      "theme": "love-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1174,
-      "outputTokens": 745,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.14,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J02",
-      "title": "야자시 23:31 (k-saju 문서 예시)",
-      "theme": "new-year-2027",
-      "preview": true,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 918,
-      "outputTokens": 240,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.22,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J03",
-      "title": "조자시 00:20",
-      "theme": "new-year-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1198,
-      "outputTokens": 746,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.17,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J03",
-      "title": "조자시 00:20",
-      "theme": "christmas-love",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1046,
-      "outputTokens": 306,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.7,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J03",
-      "title": "조자시 00:20",
-      "theme": "natal",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1038,
-      "outputTokens": 302,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.68,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J03",
-      "title": "조자시 00:20",
-      "theme": "money-work-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1201,
-      "outputTokens": 741,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.15,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J03",
-      "title": "조자시 00:20",
-      "theme": "love-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1188,
-      "outputTokens": 745,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.16,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "J03",
-      "title": "조자시 00:20",
-      "theme": "new-year-2027",
-      "preview": true,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 940,
-      "outputTokens": 240,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.25,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "L01",
-      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
-      "theme": "new-year-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1220,
-      "outputTokens": 752,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.23,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "L01",
-      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
-      "theme": "christmas-love",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1055,
-      "outputTokens": 313,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.75,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "L01",
-      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
-      "theme": "natal",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1055,
-      "outputTokens": 308,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.72,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "L01",
-      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
-      "theme": "money-work-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1194,
-      "outputTokens": 752,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.2,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "L01",
-      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
-      "theme": "love-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1198,
-      "outputTokens": 752,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.21,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "L01",
-      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
-      "theme": "new-year-2027",
-      "preview": true,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 959,
-      "outputTokens": 242,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.28,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "L06",
-      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
-      "theme": "new-year-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 0,
-      "outputTokens": 0,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 0,
-      "attempts": 0,
-      "retryReasons": []
-    },
-    {
-      "id": "L06",
-      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
-      "theme": "christmas-love",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 0,
-      "outputTokens": 0,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 0,
-      "attempts": 0,
-      "retryReasons": []
-    },
-    {
-      "id": "L06",
-      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
-      "theme": "natal",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 0,
-      "outputTokens": 0,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 0,
-      "attempts": 0,
-      "retryReasons": []
-    },
-    {
-      "id": "L06",
-      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
-      "theme": "money-work-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 0,
-      "outputTokens": 0,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 0,
-      "attempts": 0,
-      "retryReasons": []
-    },
-    {
-      "id": "L06",
-      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
-      "theme": "love-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 0,
-      "outputTokens": 0,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 0,
-      "attempts": 0,
-      "retryReasons": []
-    },
-    {
-      "id": "L06",
-      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
-      "theme": "new-year-2027",
-      "preview": true,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 0,
-      "outputTokens": 0,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 0,
-      "attempts": 0,
-      "retryReasons": []
-    },
-    {
-      "id": "U01",
-      "title": "시간 모름 (평범한 날)",
-      "theme": "new-year-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1179,
-      "outputTokens": 751,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.18,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "U01",
-      "title": "시간 모름 (평범한 날)",
-      "theme": "christmas-love",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1029,
-      "outputTokens": 311,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.71,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "U01",
-      "title": "시간 모름 (평범한 날)",
-      "theme": "natal",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1017,
-      "outputTokens": 307,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.68,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "U01",
-      "title": "시간 모름 (평범한 날)",
-      "theme": "money-work-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1179,
-      "outputTokens": 746,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.15,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "U01",
-      "title": "시간 모름 (평범한 날)",
-      "theme": "love-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1169,
-      "outputTokens": 750,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.16,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "U01",
-      "title": "시간 모름 (평범한 날)",
-      "theme": "new-year-2027",
-      "preview": true,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 919,
-      "outputTokens": 241,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.23,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "Y01",
-      "title": "1984 甲子년 남 (양남 순행)",
-      "theme": "new-year-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1177,
-      "outputTokens": 743,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.14,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "Y01",
-      "title": "1984 甲子년 남 (양남 순행)",
-      "theme": "christmas-love",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1025,
-      "outputTokens": 303,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.67,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "Y01",
-      "title": "1984 甲子년 남 (양남 순행)",
-      "theme": "natal",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1017,
-      "outputTokens": 299,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.64,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "Y01",
-      "title": "1984 甲子년 남 (양남 순행)",
-      "theme": "money-work-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1180,
-      "outputTokens": 738,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.11,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "Y01",
-      "title": "1984 甲子년 남 (양남 순행)",
-      "theme": "love-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1167,
-      "outputTokens": 742,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.12,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "Y01",
-      "title": "1984 甲子년 남 (양남 순행)",
-      "theme": "new-year-2027",
-      "preview": true,
-      "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 919,
-      "outputTokens": 240,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 2.22,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "R01",
-      "title": "1990-11-03 13:20 서울",
-      "theme": "new-year-2027",
-      "preview": false,
-      "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1176,
-      "outputTokens": 746,
-      "thoughtsTokens": 0,
-      "estimatedKrw": 5.15,
-      "attempts": 1,
-      "retryReasons": []
-    },
-    {
-      "id": "R01",
-      "title": "1990-11-03 13:20 서울",
+      "id": "G01",
+      "title": "기본 예시(기존 조사 기준값)",
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
       "latencyMs": 2,
-      "inputTokens": 1025,
-      "outputTokens": 306,
+      "inputTokens": 2940,
+      "outputTokens": 1195,
       "thoughtsTokens": 0,
-      "estimatedKrw": 2.68,
+      "estimatedKrw": 18.72,
       "attempts": 1,
-      "retryReasons": []
+      "chars": 1971,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 2,
+          "outputTokens": 482,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 2,
+          "outputTokens": 713,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "G01",
+      "title": "기본 예시(기존 조사 기준값)",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 981,
+      "outputTokens": 242,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.6,
+      "attempts": 1,
+      "chars": 147,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "G01",
+      "title": "기본 예시(기존 조사 기준값)",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 2713,
+      "outputTokens": 1360,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 19.98,
+      "attempts": 1,
+      "chars": 2245,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 480,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 880,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "G01",
+      "title": "기본 예시(기존 조사 기준값)",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 928,
+      "outputTokens": 236,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.43,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "G01",
+      "title": "기본 예시(기존 조사 기준값)",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4050,
+      "outputTokens": 2157,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.15,
+      "attempts": 1,
+      "chars": 3304,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 481,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 708,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "G01",
+      "title": "기본 예시(기존 조사 기준값)",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 929,
+      "outputTokens": 237,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.44,
+      "attempts": 1,
+      "chars": 140,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "G01",
+      "title": "기본 예시(기존 조사 기준값)",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4088,
+      "outputTokens": 2156,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.22,
+      "attempts": 1,
+      "chars": 3296,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 481,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 707,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "G01",
+      "title": "기본 예시(기존 조사 기준값)",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 929,
+      "outputTokens": 240,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.47,
+      "attempts": 1,
+      "chars": 143,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "G04",
+      "title": "1990년 서울 남성 오후",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4063,
+      "outputTokens": 2140,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31,
+      "attempts": 1,
+      "chars": 3245,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 476,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 696,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "G04",
+      "title": "1990년 서울 남성 오후",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 930,
+      "outputTokens": 240,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.47,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "G04",
+      "title": "1990년 서울 남성 오후",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 2952,
+      "outputTokens": 1189,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 18.68,
+      "attempts": 1,
+      "chars": 1963,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 476,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 713,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "G04",
+      "title": "1990년 서울 남성 오후",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 983,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.59,
+      "attempts": 1,
+      "chars": 147,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "G04",
+      "title": "1990년 서울 남성 오후",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 2725,
+      "outputTokens": 1354,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 19.94,
+      "attempts": 1,
+      "chars": 2237,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 474,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 880,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "G04",
+      "title": "1990년 서울 남성 오후",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 928,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.42,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "G04",
+      "title": "1990년 서울 남성 오후",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4069,
+      "outputTokens": 2151,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.13,
+      "attempts": 1,
+      "chars": 3296,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 475,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 708,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "G04",
+      "title": "1990년 서울 남성 오후",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 932,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.42,
+      "attempts": 1,
+      "chars": 140,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "G04",
+      "title": "1990년 서울 남성 오후",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4108,
+      "outputTokens": 2150,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.2,
+      "attempts": 1,
+      "chars": 3288,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 475,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 707,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "G04",
+      "title": "1990년 서울 남성 오후",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 930,
+      "outputTokens": 239,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.46,
+      "attempts": 1,
+      "chars": 143,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "T01",
+      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4107,
+      "outputTokens": 2140,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.09,
+      "attempts": 1,
+      "chars": 3255,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 469,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 703,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "T01",
+      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 969,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.57,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "T01",
+      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2888,
+      "outputTokens": 1184,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 18.5,
+      "attempts": 1,
+      "chars": 1953,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 470,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 714,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "T01",
+      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 1021,
+      "outputTokens": 242,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.69,
+      "attempts": 1,
+      "chars": 146,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "T01",
+      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2759,
+      "outputTokens": 1345,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 19.92,
+      "attempts": 1,
+      "chars": 2207,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 468,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 877,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "T01",
+      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 968,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.5,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "T01",
+      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4047,
+      "outputTokens": 2139,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 30.96,
+      "attempts": 1,
+      "chars": 3255,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 471,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 700,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "T01",
+      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 967,
+      "outputTokens": 243,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.58,
+      "attempts": 1,
+      "chars": 152,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "T01",
+      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4072,
+      "outputTokens": 2139,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.01,
+      "attempts": 1,
+      "chars": 3255,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 469,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 702,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "T01",
+      "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 968,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.56,
+      "attempts": 1,
+      "chars": 144,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "T02",
+      "title": "2024 입춘 10분 후 (연주 甲辰)",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4138,
+      "outputTokens": 2151,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.28,
+      "attempts": 1,
+      "chars": 3276,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 480,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 703,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "title": "2024 입춘 10분 후 (연주 甲辰)",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 970,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.57,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "T02",
+      "title": "2024 입춘 10분 후 (연주 甲辰)",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2909,
+      "outputTokens": 1194,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 18.65,
+      "attempts": 1,
+      "chars": 1974,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 480,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 714,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "title": "2024 입춘 10분 후 (연주 甲辰)",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 1023,
+      "outputTokens": 242,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.69,
+      "attempts": 1,
+      "chars": 146,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "T02",
+      "title": "2024 입춘 10분 후 (연주 甲辰)",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 2782,
+      "outputTokens": 1355,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 20.07,
+      "attempts": 1,
+      "chars": 2228,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 478,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 877,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "title": "2024 입춘 10분 후 (연주 甲辰)",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 970,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.5,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "T02",
+      "title": "2024 입춘 10분 후 (연주 甲辰)",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4078,
+      "outputTokens": 2130,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 30.93,
+      "attempts": 1,
+      "chars": 3236,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 462,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 700,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "title": "2024 입춘 10분 후 (연주 甲辰)",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 968,
+      "outputTokens": 243,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.58,
+      "attempts": 1,
+      "chars": 152,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "T02",
+      "title": "2024 입춘 10분 후 (연주 甲辰)",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4101,
+      "outputTokens": 2150,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.19,
+      "attempts": 1,
+      "chars": 3276,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 480,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 702,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "T02",
+      "title": "2024 입춘 10분 후 (연주 甲辰)",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 968,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.56,
+      "attempts": 1,
+      "chars": 144,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "D07",
+      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4106,
+      "outputTokens": 2140,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.09,
+      "attempts": 1,
+      "chars": 3245,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 476,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 696,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 951,
+      "outputTokens": 240,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.52,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "D07",
+      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2979,
+      "outputTokens": 1189,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 18.74,
+      "attempts": 1,
+      "chars": 1963,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 476,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 713,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 1004,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.64,
+      "attempts": 1,
+      "chars": 147,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "D07",
+      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 2753,
+      "outputTokens": 1354,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 20,
+      "attempts": 1,
+      "chars": 2237,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 474,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 880,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 949,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.46,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "D07",
+      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4111,
+      "outputTokens": 2151,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.22,
+      "attempts": 1,
+      "chars": 3296,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 475,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 708,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 950,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.46,
+      "attempts": 1,
+      "chars": 140,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "D07",
+      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4150,
+      "outputTokens": 2150,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.29,
+      "attempts": 1,
+      "chars": 3288,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 475,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 707,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "D07",
+      "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 951,
+      "outputTokens": 239,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.51,
+      "attempts": 1,
+      "chars": 143,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "S02",
+      "title": "1960 UTC+8:30 시대 미시 경계",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4063,
+      "outputTokens": 2141,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.01,
+      "attempts": 1,
+      "chars": 3245,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 477,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 696,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "1960 UTC+8:30 시대 미시 경계",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 929,
+      "outputTokens": 242,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.49,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "S02",
+      "title": "1960 UTC+8:30 시대 미시 경계",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2952,
+      "outputTokens": 1191,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 18.7,
+      "attempts": 1,
+      "chars": 1963,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 478,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 713,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "1960 UTC+8:30 시대 미시 경계",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 983,
+      "outputTokens": 242,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.61,
+      "attempts": 1,
+      "chars": 147,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "S02",
+      "title": "1960 UTC+8:30 시대 미시 경계",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 2725,
+      "outputTokens": 1356,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 19.96,
+      "attempts": 1,
+      "chars": 2237,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 476,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 880,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "1960 UTC+8:30 시대 미시 경계",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 928,
+      "outputTokens": 236,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.43,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "S02",
+      "title": "1960 UTC+8:30 시대 미시 경계",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4069,
+      "outputTokens": 2153,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.15,
+      "attempts": 1,
+      "chars": 3296,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 477,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 708,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "1960 UTC+8:30 시대 미시 경계",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 932,
+      "outputTokens": 237,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.45,
+      "attempts": 1,
+      "chars": 140,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "S02",
+      "title": "1960 UTC+8:30 시대 미시 경계",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4108,
+      "outputTokens": 2152,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.22,
+      "attempts": 1,
+      "chars": 3288,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 477,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 707,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "title": "1960 UTC+8:30 시대 미시 경계",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 930,
+      "outputTokens": 240,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.47,
+      "attempts": 1,
+      "chars": 143,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J01",
+      "title": "야자시 23:30 (기존 조사 케이스)",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4139,
+      "outputTokens": 2151,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.28,
+      "attempts": 1,
+      "chars": 3276,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 480,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 703,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J01",
+      "title": "야자시 23:30 (기존 조사 케이스)",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 967,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.56,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J01",
+      "title": "야자시 23:30 (기존 조사 케이스)",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2908,
+      "outputTokens": 1194,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 18.64,
+      "attempts": 1,
+      "chars": 1974,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 480,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 714,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J01",
+      "title": "야자시 23:30 (기존 조사 케이스)",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 1024,
+      "outputTokens": 242,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.69,
+      "attempts": 1,
+      "chars": 146,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J01",
+      "title": "야자시 23:30 (기존 조사 케이스)",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2778,
+      "outputTokens": 1355,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 20.06,
+      "attempts": 1,
+      "chars": 2228,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 478,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 877,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J01",
+      "title": "야자시 23:30 (기존 조사 케이스)",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 966,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.5,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J01",
+      "title": "야자시 23:30 (기존 조사 케이스)",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4074,
+      "outputTokens": 2130,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 30.92,
+      "attempts": 1,
+      "chars": 3236,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 462,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 700,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J01",
+      "title": "야자시 23:30 (기존 조사 케이스)",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 968,
+      "outputTokens": 243,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.58,
+      "attempts": 1,
+      "chars": 152,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J01",
+      "title": "야자시 23:30 (기존 조사 케이스)",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4100,
+      "outputTokens": 2150,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.19,
+      "attempts": 1,
+      "chars": 3276,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 480,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 702,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J01",
+      "title": "야자시 23:30 (기존 조사 케이스)",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 965,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.56,
+      "attempts": 1,
+      "chars": 144,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J02",
+      "title": "야자시 23:31 (k-saju 문서 예시)",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4063,
+      "outputTokens": 2140,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31,
+      "attempts": 1,
+      "chars": 3245,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 476,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 696,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J02",
+      "title": "야자시 23:31 (k-saju 문서 예시)",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 930,
+      "outputTokens": 240,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.47,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J02",
+      "title": "야자시 23:31 (k-saju 문서 예시)",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2952,
+      "outputTokens": 1189,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 18.68,
+      "attempts": 1,
+      "chars": 1963,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 476,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 713,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J02",
+      "title": "야자시 23:31 (k-saju 문서 예시)",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 983,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.59,
+      "attempts": 1,
+      "chars": 147,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J02",
+      "title": "야자시 23:31 (k-saju 문서 예시)",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2725,
+      "outputTokens": 1354,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 19.94,
+      "attempts": 1,
+      "chars": 2237,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 474,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 880,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J02",
+      "title": "야자시 23:31 (k-saju 문서 예시)",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 928,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.42,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J02",
+      "title": "야자시 23:31 (k-saju 문서 예시)",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4069,
+      "outputTokens": 2151,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.13,
+      "attempts": 1,
+      "chars": 3296,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 475,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 708,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J02",
+      "title": "야자시 23:31 (k-saju 문서 예시)",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 932,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.42,
+      "attempts": 1,
+      "chars": 140,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J02",
+      "title": "야자시 23:31 (k-saju 문서 예시)",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4108,
+      "outputTokens": 2150,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.2,
+      "attempts": 1,
+      "chars": 3288,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 475,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 707,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J02",
+      "title": "야자시 23:31 (k-saju 문서 예시)",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 930,
+      "outputTokens": 239,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.46,
+      "attempts": 1,
+      "chars": 143,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J03",
+      "title": "조자시 00:20",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4104,
+      "outputTokens": 2140,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.09,
+      "attempts": 1,
+      "chars": 3245,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 476,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 696,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J03",
+      "title": "조자시 00:20",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 952,
+      "outputTokens": 240,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.52,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J03",
+      "title": "조자시 00:20",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 2979,
+      "outputTokens": 1189,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 18.74,
+      "attempts": 1,
+      "chars": 1963,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 476,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 713,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J03",
+      "title": "조자시 00:20",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 1002,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.63,
+      "attempts": 1,
+      "chars": 147,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J03",
+      "title": "조자시 00:20",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2756,
+      "outputTokens": 1354,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 20,
+      "attempts": 1,
+      "chars": 2237,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 474,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 880,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J03",
+      "title": "조자시 00:20",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 950,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.46,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J03",
+      "title": "조자시 00:20",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4114,
+      "outputTokens": 2151,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.22,
+      "attempts": 1,
+      "chars": 3296,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 475,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 708,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J03",
+      "title": "조자시 00:20",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 950,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.46,
+      "attempts": 1,
+      "chars": 140,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "J03",
+      "title": "조자시 00:20",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4150,
+      "outputTokens": 2150,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.29,
+      "attempts": 1,
+      "chars": 3288,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 475,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 707,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "J03",
+      "title": "조자시 00:20",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 952,
+      "outputTokens": 239,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.51,
+      "attempts": 1,
+      "chars": 143,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L01",
+      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4145,
+      "outputTokens": 2153,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.31,
+      "attempts": 1,
+      "chars": 3277,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 482,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 703,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "L01",
+      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 971,
+      "outputTokens": 242,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.58,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L01",
+      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 2912,
+      "outputTokens": 1196,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 18.67,
+      "attempts": 1,
+      "chars": 1975,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 482,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 714,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "L01",
+      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 1025,
+      "outputTokens": 244,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.71,
+      "attempts": 1,
+      "chars": 146,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L01",
+      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2782,
+      "outputTokens": 1357,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 20.09,
+      "attempts": 1,
+      "chars": 2229,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 480,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 877,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "L01",
+      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 969,
+      "outputTokens": 237,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.52,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L01",
+      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4079,
+      "outputTokens": 2132,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 30.95,
+      "attempts": 1,
+      "chars": 3237,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 464,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 700,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "L01",
+      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 971,
+      "outputTokens": 244,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.6,
+      "attempts": 1,
+      "chars": 152,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L01",
+      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4105,
+      "outputTokens": 2152,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.22,
+      "attempts": 1,
+      "chars": 3277,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 482,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 702,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "L01",
+      "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 969,
+      "outputTokens": 243,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.59,
+      "attempts": 1,
+      "chars": 144,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L06",
+      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 0,
+      "attempts": 0,
+      "chars": 3253,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L06",
+      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 0,
+      "attempts": 0,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L06",
+      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 0,
+      "attempts": 0,
+      "chars": 1971,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L06",
+      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 0,
+      "attempts": 0,
+      "chars": 147,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L06",
+      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 0,
+      "attempts": 0,
+      "chars": 2245,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L06",
+      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 0,
+      "attempts": 0,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L06",
+      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 0,
+      "attempts": 0,
+      "chars": 3304,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L06",
+      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 0,
+      "attempts": 0,
+      "chars": 140,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L06",
+      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 0,
+      "attempts": 0,
+      "chars": 3296,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "L06",
+      "title": "음력 평달 1995-02-15 (G01과 같은 날)",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 0,
+      "attempts": 0,
+      "chars": 143,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "U01",
+      "title": "시간 모름 (평범한 날)",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4051,
+      "outputTokens": 2145,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.03,
+      "attempts": 1,
+      "chars": 3258,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 481,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 696,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "U01",
+      "title": "시간 모름 (평범한 날)",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 931,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.49,
+      "attempts": 1,
+      "chars": 150,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "U01",
+      "title": "시간 모름 (평범한 날)",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2945,
+      "outputTokens": 1194,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 18.72,
+      "attempts": 1,
+      "chars": 1976,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 481,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 713,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "U01",
+      "title": "시간 모름 (평범한 날)",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 983,
+      "outputTokens": 242,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.61,
+      "attempts": 1,
+      "chars": 152,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "U01",
+      "title": "시간 모름 (평범한 날)",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2718,
+      "outputTokens": 1359,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 19.98,
+      "attempts": 1,
+      "chars": 2250,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 479,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 880,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "U01",
+      "title": "시간 모름 (평범한 날)",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 929,
+      "outputTokens": 236,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.43,
+      "attempts": 1,
+      "chars": 143,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "U01",
+      "title": "시간 모름 (평범한 날)",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4058,
+      "outputTokens": 2156,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.16,
+      "attempts": 1,
+      "chars": 3309,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 480,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 708,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "U01",
+      "title": "시간 모름 (평범한 날)",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 930,
+      "outputTokens": 236,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.43,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "U01",
+      "title": "시간 모름 (평범한 날)",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4098,
+      "outputTokens": 2155,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.23,
+      "attempts": 1,
+      "chars": 3301,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 480,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 707,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "U01",
+      "title": "시간 모름 (평범한 날)",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 930,
+      "outputTokens": 240,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.47,
+      "attempts": 1,
+      "chars": 148,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "Y01",
+      "title": "1984 甲子년 남 (양남 순행)",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4041,
+      "outputTokens": 2137,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 30.92,
+      "attempts": 1,
+      "chars": 3239,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 473,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 696,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "Y01",
+      "title": "1984 甲子년 남 (양남 순행)",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 931,
+      "outputTokens": 240,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.48,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "Y01",
+      "title": "1984 甲子년 남 (양남 순행)",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2937,
+      "outputTokens": 1186,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 18.62,
+      "attempts": 1,
+      "chars": 1957,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 473,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 713,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "Y01",
+      "title": "1984 甲子년 남 (양남 순행)",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 981,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.59,
+      "attempts": 1,
+      "chars": 147,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "Y01",
+      "title": "1984 甲子년 남 (양남 순행)",
+      "theme": "natal",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 2714,
+      "outputTokens": 1351,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 19.88,
+      "attempts": 1,
+      "chars": 2231,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 471,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 880,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "Y01",
+      "title": "1984 甲子년 남 (양남 순행)",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 929,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.42,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "Y01",
+      "title": "1984 甲子년 남 (양남 순행)",
+      "theme": "money-work-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4051,
+      "outputTokens": 2148,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.06,
+      "attempts": 1,
+      "chars": 3290,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 472,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 708,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "Y01",
+      "title": "1984 甲子년 남 (양남 순행)",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 929,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.42,
+      "attempts": 1,
+      "chars": 140,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "Y01",
+      "title": "1984 甲子년 남 (양남 순행)",
+      "theme": "love-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 4087,
+      "outputTokens": 2147,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 31.13,
+      "attempts": 1,
+      "chars": 3282,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 472,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 707,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "Y01",
+      "title": "1984 甲子년 남 (양남 순행)",
+      "theme": "love-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 931,
+      "outputTokens": 239,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.46,
+      "attempts": 1,
+      "chars": 143,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "R01",
+      "title": "1990-11-03 13:20 서울",
+      "theme": "new-year-2027",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 4040,
+      "outputTokens": 2140,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 30.95,
+      "attempts": 1,
+      "chars": 3245,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 476,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 696,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "R01",
+      "title": "1990-11-03 13:20 서울",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 932,
+      "outputTokens": 240,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.48,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "R01",
+      "title": "1990-11-03 13:20 서울",
+      "theme": "christmas-love",
+      "preview": false,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 2937,
+      "outputTokens": 1189,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 18.65,
+      "attempts": 1,
+      "chars": 1963,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 476,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 713,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "R01",
+      "title": "1990-11-03 13:20 서울",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 981,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.59,
+      "attempts": 1,
+      "chars": 147,
+      "retryReasons": [],
+      "parts": []
     },
     {
       "id": "R01",
@@ -1128,13 +3341,46 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1015,
-      "outputTokens": 302,
+      "latencyMs": 1,
+      "inputTokens": 2712,
+      "outputTokens": 1354,
       "thoughtsTokens": 0,
-      "estimatedKrw": 2.65,
+      "estimatedKrw": 19.91,
       "attempts": 1,
-      "retryReasons": []
+      "chars": 2237,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 474,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 880,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "R01",
+      "title": "1990-11-03 13:20 서울",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 928,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.42,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
     },
     {
       "id": "R01",
@@ -1142,13 +3388,53 @@
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1177,
-      "outputTokens": 741,
+      "latencyMs": 1,
+      "inputTokens": 4048,
+      "outputTokens": 2151,
       "thoughtsTokens": 0,
-      "estimatedKrw": 5.13,
+      "estimatedKrw": 31.09,
       "attempts": 1,
-      "retryReasons": []
+      "chars": 3296,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 475,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 708,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 1,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "R01",
+      "title": "1990-11-03 13:20 서울",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 930,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.42,
+      "attempts": 1,
+      "chars": 140,
+      "retryReasons": [],
+      "parts": []
     },
     {
       "id": "R01",
@@ -1157,26 +3443,52 @@
       "preview": false,
       "ok": true,
       "latencyMs": 0,
-      "inputTokens": 1170,
-      "outputTokens": 745,
+      "inputTokens": 4090,
+      "outputTokens": 2150,
       "thoughtsTokens": 0,
-      "estimatedKrw": 5.14,
+      "estimatedKrw": 31.16,
       "attempts": 1,
-      "retryReasons": []
+      "chars": 3288,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 475,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 707,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
     },
     {
       "id": "R01",
       "title": "1990-11-03 13:20 서울",
-      "theme": "new-year-2027",
+      "theme": "love-2027",
       "preview": true,
       "ok": true,
       "latencyMs": 1,
-      "inputTokens": 920,
-      "outputTokens": 240,
+      "inputTokens": 930,
+      "outputTokens": 239,
       "thoughtsTokens": 0,
-      "estimatedKrw": 2.23,
+      "estimatedKrw": 4.46,
       "attempts": 1,
-      "retryReasons": []
+      "chars": 143,
+      "retryReasons": [],
+      "parts": []
     },
     {
       "id": "R04",
@@ -1185,12 +3497,52 @@
       "preview": false,
       "ok": true,
       "latencyMs": 0,
-      "inputTokens": 1179,
-      "outputTokens": 743,
+      "inputTokens": 4043,
+      "outputTokens": 2137,
       "thoughtsTokens": 0,
-      "estimatedKrw": 5.14,
+      "estimatedKrw": 30.93,
       "attempts": 1,
-      "retryReasons": []
+      "chars": 3239,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 473,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 696,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "title": "2005-04-20 11:10 강릉 (시 경계)",
+      "theme": "new-year-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 931,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.49,
+      "attempts": 1,
+      "chars": 145,
+      "retryReasons": [],
+      "parts": []
     },
     {
       "id": "R04",
@@ -1199,12 +3551,45 @@
       "preview": false,
       "ok": true,
       "latencyMs": 0,
-      "inputTokens": 1028,
-      "outputTokens": 304,
+      "inputTokens": 2941,
+      "outputTokens": 1187,
       "thoughtsTokens": 0,
-      "estimatedKrw": 2.68,
+      "estimatedKrw": 18.64,
       "attempts": 1,
-      "retryReasons": []
+      "chars": 1957,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 474,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 713,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "title": "2005-04-20 11:10 강릉 (시 경계)",
+      "theme": "christmas-love",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 982,
+      "outputTokens": 241,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.59,
+      "attempts": 1,
+      "chars": 147,
+      "retryReasons": [],
+      "parts": []
     },
     {
       "id": "R04",
@@ -1213,12 +3598,45 @@
       "preview": false,
       "ok": true,
       "latencyMs": 0,
-      "inputTokens": 1017,
-      "outputTokens": 300,
+      "inputTokens": 2713,
+      "outputTokens": 1352,
       "thoughtsTokens": 0,
-      "estimatedKrw": 2.64,
+      "estimatedKrw": 19.89,
       "attempts": 1,
-      "retryReasons": []
+      "chars": 2231,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 472,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 880,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "title": "2005-04-20 11:10 강릉 (시 경계)",
+      "theme": "natal",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 929,
+      "outputTokens": 235,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.42,
+      "attempts": 1,
+      "chars": 138,
+      "retryReasons": [],
+      "parts": []
     },
     {
       "id": "R04",
@@ -1226,13 +3644,53 @@
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
-      "inputTokens": 1179,
-      "outputTokens": 739,
+      "latencyMs": 0,
+      "inputTokens": 4050,
+      "outputTokens": 2149,
       "thoughtsTokens": 0,
-      "estimatedKrw": 5.12,
+      "estimatedKrw": 31.07,
       "attempts": 1,
-      "retryReasons": []
+      "chars": 3290,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 473,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 708,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "title": "2005-04-20 11:10 강릉 (시 경계)",
+      "theme": "money-work-2027",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 1,
+      "inputTokens": 930,
+      "outputTokens": 236,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 4.43,
+      "attempts": 1,
+      "chars": 140,
+      "retryReasons": [],
+      "parts": []
     },
     {
       "id": "R04",
@@ -1241,26 +3699,52 @@
       "preview": false,
       "ok": true,
       "latencyMs": 0,
-      "inputTokens": 1169,
-      "outputTokens": 742,
+      "inputTokens": 4089,
+      "outputTokens": 2148,
       "thoughtsTokens": 0,
-      "estimatedKrw": 5.12,
+      "estimatedKrw": 31.14,
       "attempts": 1,
-      "retryReasons": []
+      "chars": 3282,
+      "retryReasons": [],
+      "parts": [
+        {
+          "part": "opening",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 473,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "areas",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 707,
+          "thoughtsTokens": 0
+        },
+        {
+          "part": "months",
+          "attempts": 1,
+          "ms": 0,
+          "outputTokens": 968,
+          "thoughtsTokens": 0
+        }
+      ]
     },
     {
       "id": "R04",
       "title": "2005-04-20 11:10 강릉 (시 경계)",
-      "theme": "new-year-2027",
+      "theme": "love-2027",
       "preview": true,
       "ok": true,
       "latencyMs": 0,
-      "inputTokens": 919,
-      "outputTokens": 241,
+      "inputTokens": 930,
+      "outputTokens": 239,
       "thoughtsTokens": 0,
-      "estimatedKrw": 2.23,
+      "estimatedKrw": 4.46,
       "attempts": 1,
-      "retryReasons": []
+      "chars": 143,
+      "retryReasons": [],
+      "parts": []
     },
     {
       "id": "G01+G04",
@@ -1268,13 +3752,31 @@
       "theme": "compatibility",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 1297,
+      "latencyMs": 1,
+      "inputTokens": 1309,
       "outputTokens": 383,
       "thoughtsTokens": 0,
-      "estimatedKrw": 3.37,
+      "estimatedKrw": 6.77,
       "attempts": 1,
-      "retryReasons": []
+      "chars": 301,
+      "retryReasons": [],
+      "parts": []
+    },
+    {
+      "id": "G01+G04",
+      "title": "궁합",
+      "theme": "compatibility",
+      "preview": true,
+      "ok": true,
+      "latencyMs": 0,
+      "inputTokens": 1105,
+      "outputTokens": 290,
+      "thoughtsTokens": 0,
+      "estimatedKrw": 5.37,
+      "attempts": 1,
+      "chars": 149,
+      "retryReasons": [],
+      "parts": []
     }
   ]
 }

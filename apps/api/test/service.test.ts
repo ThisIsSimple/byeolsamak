@@ -2,6 +2,7 @@ import { calculateChart, type Chart } from '@byeolsamak/saju-engine'
 import { readingResponseSchema } from '@byeolsamak/contracts'
 import { describe, expect, it, vi } from 'vitest'
 import { createApp } from '../src/api/app.js'
+import { signLiveApiKey } from '../src/auth/live.js'
 import { readingCacheKey, sha256Hex, stableStringify } from '../src/cache/key.js'
 import { MemoryCache } from '../src/cache/memory.js'
 import worker from '../src/index.js'
@@ -34,14 +35,15 @@ function mockReading(theme: ThemeId | 'compatibility', preview: boolean, charts:
   return renderMockReading(promptContext({ theme, preview, charts }))
 }
 
-const goodReading = mockReading('natal', false, [chart])
+// 한 번에 받는 풀이(미리보기)로 서비스의 재시도와 검사를 본다. 본편은 조각으로 받고, parts.test.ts가 본다.
+const goodReading = mockReading('natal', true, [chart])
 const good = JSON.stringify(goodReading)
 const withSummary = (extra: string) => JSON.stringify({ ...goodReading, summary: `${goodReading.summary} ${extra}` })
 
 function run(overrides: Partial<Parameters<typeof generateReading>[0]> & { provider: LlmProvider }) {
   return generateReading({
     theme: 'natal',
-    preview: false,
+    preview: true,
     charts: [chart],
     cache: new MemoryCache(),
     ttlSeconds: 60,
@@ -161,7 +163,7 @@ describe('a reading that fails the fact checks', () => {
     for (const prefix of ['/v1', '/api/v1']) {
       logs.length = 0
       const app = createApp({ provider: new Scripted([bad, bad]), cache: new MemoryCache(), log: (entry) => logs.push(entry) })
-      const response = await app.fetch(post(`${prefix}/readings/natal`, { person }))
+      const response = await app.fetch(post(`${prefix}/readings/natal`, { person, preview: true }))
       expect(response.status).toBe(502)
       const text = await response.text()
       expect(JSON.parse(text)).toEqual({ error: { code: 'invalid_model_output', message: INVALID_MESSAGE }, requestId: response.headers.get('x-request-id') })
@@ -169,8 +171,8 @@ describe('a reading that fails the fact checks', () => {
       expect(text).not.toContain('갑자')
       expect(text).not.toContain('계산 결과')
       expect(logs.filter((entry) => entry.event === 'reading_invalid')).toEqual([
-        expect.objectContaining({ theme: 'natal', preview: false, attempt: 1, reason: '일주 갑자가 계산 결과와 다릅니다.' }),
-        expect.objectContaining({ attempt: 2, reason: '일주 갑자가 계산 결과와 다릅니다.' }),
+        expect.objectContaining({ theme: 'natal', preview: true, attempt: 1, reason: '일주 간지가 계산 결과와 다릅니다.' }),
+        expect.objectContaining({ attempt: 2, reason: '일주 간지가 계산 결과와 다릅니다.' }),
       ])
     }
     // 스키마가 틀려도, 빈 답이어도 같은 문장이다.
@@ -191,9 +193,9 @@ describe('a reading that fails the fact checks', () => {
       spy.mockClear()
 
       // createApp과 generateReading 둘 다 log가 없으면 같은 기본 로그를 쓴다.
-      const response = await createApp({ provider: new Scripted(['nope', 'nope']), cache: new MemoryCache() }).fetch(post('/v1/readings/natal', { person }))
+      const response = await createApp({ provider: new Scripted(['nope', 'nope']), cache: new MemoryCache() }).fetch(post('/v1/readings/natal', { person, preview: true }))
       expect(response.status).toBe(502)
-      await generateReading({ theme: 'natal', preview: false, charts: [chart], provider: new Scripted(['nope', good]), cache: new MemoryCache(), ttlSeconds: 60, rates })
+      await generateReading({ theme: 'natal', preview: true, charts: [chart], provider: new Scripted(['nope', good]), cache: new MemoryCache(), ttlSeconds: 60, rates })
       const lines = spy.mock.calls.map((call) => JSON.parse(String(call[0])) as Record<string, unknown>)
       expect(lines).toHaveLength(3)
       for (const line of lines) expect(line).toMatchObject({ event: 'reading_invalid', theme: 'natal', reason: 'JSON으로 읽히지 않습니다.' })
@@ -253,16 +255,27 @@ describe('keeping a generation alive', () => {
   })
 
   it('passes the Workers execution context through the Worker entry', async () => {
-    const env = { LLM_PROVIDER: 'mock' }
+    // Worker 엔트리는 늘 토큰 인증을 건다(시크릿이 없을 때 닫히는 것은 live-auth.test.ts가 본다). 앱은 isolate에서 한 번만 만든다.
+    const secret = 'test-worker-secret-not-real'
+    const env = { LLM_PROVIDER: 'mock', API_KEY_SIGNING_SECRET: secret }
     const { kept, ctx } = workerContext()
-    const first = await worker.fetch(post('/v1/readings/natal', { person, preview: true }), env, ctx)
+    const issued = await worker.fetch(post('/v1/auth/token', { api_key: await signLiveApiKey(secret, 'saju-web') }), env, ctx)
+    const { access_token: token } = (await issued.json()) as { access_token: string }
+    const authed = (path: string, body: unknown) => {
+      const request = post(path, body)
+      request.headers.set('authorization', `Bearer ${token}`)
+      return request
+    }
+    // 토큰 발급은 맡기는 것이 없다.
+    expect(kept).toHaveLength(0)
+    const first = await worker.fetch(authed('/v1/readings/natal', { person, preview: true }), env, ctx)
     expect(first.status).toBe(200)
     expect(readingResponseSchema.parse(await first.json())).toMatchObject({ cache: 'miss', provider: 'mock', sample: true })
     // ctx를 넘기지 않으면 생성이 waitUntil에 걸리지 않는다.
     expect(kept).toHaveLength(1)
     await expect(Promise.all(kept)).resolves.toHaveLength(1)
 
-    const again = await worker.fetch(post('/v1/readings/natal', { person, preview: true }), env, ctx)
+    const again = await worker.fetch(authed('/v1/readings/natal', { person, preview: true }), env, ctx)
     expect(((await again.json()) as { cache: string }).cache).toBe('hit')
     expect(kept).toHaveLength(1)
     // 풀이가 아닌 경로는 맡기는 것이 없다.

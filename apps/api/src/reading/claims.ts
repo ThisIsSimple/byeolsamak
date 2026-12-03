@@ -1,6 +1,6 @@
 import { allowedHanja, type Chart } from '@byeolsamak/saju-engine'
-import { guestFactLine } from './facts.js'
-import type { Reading } from './schema.js'
+import { guestFactLine, guestLabels } from './facts.js'
+import type { ReadingPart } from './schema.js'
 import { collectText } from './text.js'
 
 const HANJA = '[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]'
@@ -54,7 +54,16 @@ function isKoGanji(value: string): boolean {
   return stem >= 0 && branch >= 0 && stem % 2 === branch % 2
 }
 
-type LabeledClaim = { label: string; ganji: string; script: 'hanja' | 'ko' }
+/** owner는 궁합에서 "첫째 손님의 일주 …"처럼 라벨 바로 앞에 손님을 적었을 때 그 손님의 순서다. */
+type LabeledClaim = { label: string; ganji: string; script: 'hanja' | 'ko'; owner?: number }
+
+const PAIR = guestLabels(2)
+/**
+ * "첫째 손님의 일주", "둘째 손님 월주". 라벨에 바로 붙은 것만 본다(2 손님).
+ * "첫째 손님은 일주 庚辰인 둘째 손님과"는 누구의 것인지 가르지 않는다.
+ * "첫째 손님과 둘째 손님의 일주는 乙巳와 庚辰"처럼 둘을 묶어 말하면(1 앞의 손님) 한 사람의 것이 아니다.
+ */
+const OWNER_BEFORE = new RegExp(`(?:(${PAIR.join('|')})(?:과|와|이랑|,|·)?[ \\t]*)?(${PAIR.join('|')})의?[ \\t]*$`)
 
 /**
  * 라벨이 그 간지를 가리키는 자리만 고른다. 틀린 풀이를 놓치는 것보다 맞는 문장을 거절하는 쪽이 비싸다
@@ -69,7 +78,9 @@ function labeledClaims(text: string): LabeledClaim[] {
     const explicit = Boolean(particle || colon)
     const before = text.slice(Math.max(0, match.index - 24), match.index)
     const rest = text.slice(match.index + whole.length, match.index + whole.length + 12)
-    if (isClaim(explicit, before, rest)) claims.push({ label, ganji, script })
+    if (!isClaim(explicit, before, rest)) continue
+    const [, together, named] = before.match(OWNER_BEFORE) ?? []
+    claims.push({ label, ganji, script, ...(named && !together ? { owner: PAIR.indexOf(named) } : {}) })
   }
   return claims
 }
@@ -89,15 +100,15 @@ function isClaim(explicit: boolean, before: string, rest: string): boolean {
 }
 
 /**
- * 모델 출력(손님 라벨이 든 상태)을 차트와 대조한다.
- * factLine은 guestFactLine(charts)와 같아야 한다. 닉네임으로 바꾸는 것은 이 검사 뒤다.
+ * 모델 출력(손님 라벨이 든 상태)을 차트와 대조한다. 조각이면 있는 칸만 본다.
+ * factLine은 guestFactLine(charts)와 같아야 한다(factLine을 싣는 조각에서만). 닉네임으로 바꾸는 것은 이 검사 뒤다.
  */
 export function checkClaims(
-  reading: Reading,
+  reading: ReadingPart,
   charts: Chart[],
 ): { ok: true } | { ok: false; reason: string; logReason?: string } {
   const expected = guestFactLine(charts)
-  if (reading.factLine !== expected) {
+  if (reading.factLine !== undefined && reading.factLine !== expected) {
     // 모델에게는 맞는 문자열을 알려 주지만, 그 문자열은 손님의 기둥 전부라 로그에는 적지 않는다.
     const logReason = 'factLine이 [factLine]과 다릅니다.'
     return { ok: false, reason: `${logReason} 이 문자열을 그대로 넣는다: ${expected}`, logReason }
@@ -108,12 +119,21 @@ export function checkClaims(
   if (unknown.length > 0) {
     return { ok: false, reason: `차트에 없는 간지: ${[...new Set(unknown)].join(', ')}` }
   }
-  for (const { label, ganji, script } of labeledClaims(text)) {
-    if (label === '시주' && charts.every((chart) => chart.pillars.hour === null)) {
-      return { ok: false, reason: '시간을 모르는 차트에 시주를 썼습니다.' }
+  for (const { label, ganji, script, owner } of labeledClaims(text)) {
+    // 궁합에서 손님을 짚어 말했으면 그 손님의 기둥이어야 한다. 짚지 않았으면 둘 중 한 사람의 것이면 된다.
+    const named = charts.length === PAIR.length && owner !== undefined
+    const whose = named ? [charts[owner]] : charts
+    const who = named ? `${PAIR[owner]}의 ` : ''
+    if (label === '시주' && whose.every((chart) => chart.pillars.hour === null)) {
+      return { ok: false, reason: `${who ? `${who}시간을 모르는데 시주를 썼습니다.` : '시간을 모르는 차트에 시주를 썼습니다.'}` }
     }
-    if (!charts.some((chart) => pillarOptions(chart, label).some((pillar) => pillar[script] === ganji))) {
-      return { ok: false, reason: `${label} ${ganji}가 계산 결과와 다릅니다.` }
+    if (!whose.some((chart) => pillarOptions(chart, label).some((pillar) => pillar[script] === ganji))) {
+      // 틀린 자리에 적힌 간지가 그 사람의 다른 기둥(또는 상대의 기둥)일 수 있다. 로그에는 간지를 적지 않는다.
+      return {
+        ok: false,
+        reason: `${who}${label} ${ganji}가 계산 결과와 다릅니다.`,
+        logReason: `${who}${label} 간지가 계산 결과와 다릅니다.`,
+      }
     }
   }
   for (const match of text.matchAll(ELEMENTS)) {
@@ -149,8 +169,12 @@ function pillarOptions(chart: Chart, label: string): Ganji[] {
   return []
 }
 
-/** 절입 경계 차트는 그 절 이름을 한 번은 말해야 한다(연주·월주가 달라질 수 있다는 안내). */
-export function checkUncertain(reading: Reading, charts: Chart[]): { ok: true } | { ok: false; reason: string } {
+/**
+ * 절입 경계 차트는 그 절 이름을 한 번은 말해야 한다(연주·월주가 달라질 수 있다는 안내).
+ * 안내는 summary나 첫 칸의 일이라, summary가 없는 조각(영역, 열두 달)에는 묻지 않는다.
+ */
+export function checkUncertain(reading: ReadingPart, charts: Chart[]): { ok: true } | { ok: false; reason: string } {
+  if (reading.summary === undefined) return { ok: true }
   const text = collectText(reading)
   for (const chart of charts) {
     if (chart.uncertain.length === 0 || !chart.boundary) continue

@@ -1,0 +1,177 @@
+{
+  "note": "스테이징 샌드박스 POST /v1/readings/daily 골든. 다시 만들기: UPDATE_GOLDEN_DAILY=1 npx vitest run test/daily.test.ts (apps/api). 주제 풀이 골든(sandbox-golden.json, sandbox-golden-personas.json)과 따로다.",
+  "cases": [
+    {
+      "id": "daily-tsugumi-sarak-preview",
+      "client": "tsugumi",
+      "body": {
+        "on": "2026-12-01",
+        "persona": "sarak",
+        "preview": true,
+        "person": {
+          "calendar": "lunar",
+          "isLeapMonth": false,
+          "date": "1994-07-11",
+          "hourBranch": "未"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "seed": "04e0b242137b864f2efe2278001b24d14fbd9b65a066a75928a73951340957b8",
+        "bodySha256": "1d7f1ffee07dcd1c8a293f37244c391b852b0ee9053dff142d679804c10d6d20",
+        "pillars": [
+          "甲戌",
+          "壬申",
+          "乙亥",
+          "癸未"
+        ],
+        "today": "己酉",
+        "element": "토",
+        "line": "머무는 기운이 드는 날이에요. 도톰한 질감이 잘 어울려요."
+      }
+    },
+    {
+      "id": "daily-tsugumi-sarak-full-next-day",
+      "client": "tsugumi",
+      "body": {
+        "on": "2026-12-02",
+        "persona": "sarak",
+        "preview": false,
+        "person": {
+          "calendar": "lunar",
+          "isLeapMonth": false,
+          "date": "1994-07-11",
+          "hourBranch": "未"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "seed": "431855f093d4668f10f418dc710071f9be1a9aa274a477f614e2be4f01af1c3d",
+        "bodySha256": "be29ae3fbc4fbdac2f27ac80e4a47a8a59b8ec149724d7c8971a4ee1609c60bf",
+        "pillars": [
+          "甲戌",
+          "壬申",
+          "乙亥",
+          "癸未"
+        ],
+        "today": "庚戌",
+        "element": "금",
+        "line": "맑은 기운이 드는 날이에요. 단정한 선이 잘 어울려요."
+      }
+    },
+    {
+      "id": "daily-default-hour-branch-ja",
+      "client": "demo",
+      "body": {
+        "on": "2026-12-01",
+        "person": {
+          "calendar": "solar",
+          "date": "1994-08-17",
+          "hourBranch": "子"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "seed": "03d4db7d4fda2f606406ab4c4d3d5def2ceefda53e017b1dd2e73d8691accda2",
+        "bodySha256": "d0a058fa841bd91a8e5bb11c0c81d5362be1948d7a83f5b345b813a07a10b3b7",
+        "pillars": [
+          "甲戌",
+          "壬申",
+          "乙亥",
+          "丙子"
+        ],
+        "today": "己酉",
+        "element": "토",
+        "line": "일진 己酉, 토 기운이 실리는 날이에요. 하던 일을 차분히 다지기 좋아요."
+      }
+    },
+    {
+      "id": "daily-default-unknown-time",
+      "client": "demo",
+      "body": {
+        "on": "2027-01-15",
+        "preview": true,
+        "person": {
+          "calendar": "solar",
+          "date": "1994-08-17",
+          "hourBranch": null
+        }
+      },
+      "expect": {
+        "status": 200,
+        "seed": "40c9c2620866f4f72782d4cfc811d4861a77bc0548e8c5a33475a622e88cfe80",
+        "bodySha256": "7b3eae57b0ec8ced8fda7b93e2555cbde4b866c7bba8770ee4099fa9f3300ac6",
+        "pillars": [
+          "甲戌",
+          "壬申",
+          "乙亥",
+          null
+        ],
+        "today": "甲午",
+        "element": "목",
+        "line": "일진 甲午, 목 기운이 실리는 날이에요. 새로운 일을 작게 시작해 보기 좋아요."
+      }
+    },
+    {
+      "id": "daily-yeoul-explicit-full-person",
+      "client": "demo",
+      "body": {
+        "on": "2026-12-25",
+        "persona": "yeoul",
+        "person": {
+          "nickname": "모래",
+          "gender": "female",
+          "calendar": "lunar",
+          "date": "1994-07-11",
+          "time": "14:00",
+          "birthplace": {
+            "name": "서울",
+            "longitude": 126.978
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "seed": "d91b7c4aa455a81195a37f7b93f7a50389abfe9dff67433dc854472ac5da275c",
+        "bodySha256": "1618ec95623e9ebe4b95dd185b11c986f3db51fa7f109f583d023c39029a2805",
+        "pillars": [
+          "甲戌",
+          "壬申",
+          "乙亥",
+          "癸未"
+        ],
+        "today": "癸酉",
+        "element": "수",
+        "line": "이날의 일진 癸酉, 수 기운이 먼저 보여요. 생각을 조용히 흘려보내기 좋아요."
+      }
+    },
+    {
+      "id": "daily-sarak-leap-month-unknown-time",
+      "client": "tsugumi",
+      "body": {
+        "on": "2026-12-05",
+        "persona": "sarak",
+        "preview": true,
+        "person": {
+          "calendar": "lunar",
+          "isLeapMonth": true,
+          "date": "1995-08-01"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "seed": "1afbe41d697d06a1630f7bf87a11bc6e9ba20281c1430edcd895b861969e9544",
+        "bodySha256": "593a3f85af12ef3b2ddce12082fa8709e27082dcbbbe4f4768568365e97b9ef3",
+        "pillars": [
+          "乙亥",
+          "乙酉",
+          "己未",
+          null
+        ],
+        "today": "癸丑",
+        "element": "수",
+        "line": "차분한 기운이 드는 날이에요. 부드러운 옷감이 잘 어울려요."
+      }
+    }
+  ]
+}

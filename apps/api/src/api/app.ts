@@ -2,20 +2,37 @@ import {
   API_PREFIX,
   LEGACY_API_PREFIX,
   compatibilityBodySchema,
+  dailyBodySchema,
   readingBodySchema,
   type ChartView,
+  type DailyChartView,
+  type DailyReadingResponse,
   type ErrorResponse,
   type ReadingResponse,
 } from '@byeolsamak/contracts'
-import { ChartError, calculateChart, type BirthRequest, type CalcOptions, type Chart } from '@byeolsamak/saju-engine'
+import {
+  ChartError,
+  calculateChart,
+  calculateDailyChart,
+  calculateToday,
+  type BirthRequest,
+  type CalcOptions,
+  type Chart,
+  type DailyChart,
+} from '@byeolsamak/saju-engine'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import type { ReadingCache } from '../cache/memory.js'
 import { DEFAULT_CACHE_TTL_SECONDS } from '../llm/index.js'
 import { priceRatesFromEnv, type PriceRates } from '../llm/pricing.js'
 import type { LlmProvider } from '../llm/types.js'
+import { readingIsMinor } from '../reading/age.js'
+import { DAILY_THEME, DAILY_TITLE, dailyBirthRequest } from '../reading/daily.js'
+import { generateDailyReading, type DailyInflightMap } from '../reading/daily-service.js'
+import { UNKNOWN_PERSONA, listPersonas, personaWritesLong, resolvePersona } from '../reading/personas.js'
 import { ReadingError, defaultLog, generateReading, type GenerateArgs, type InflightMap, type LogFn, type ReadingOutcome } from '../reading/service.js'
-import { THEMES, isThemeId } from '../reading/themes.js'
+import { THEMES, isThemeId, outlineOf } from '../reading/themes.js'
+import { installLiveAuth, type LiveAuthOptions } from './auth.js'
 import { DEFAULT_CORS_ORIGINS } from './cors.js'
 import { inputError } from './input.js'
 
@@ -30,6 +47,11 @@ export interface AppDeps {
   deadlineMs?: number
   /** 응답에 싣지 않는 진단 로그. 기본은 console.error. */
   log?: LogFn
+  /**
+   * 키 → 토큰 → Bearer 인증(api/auth.ts). 프로덕션 Worker(index.ts)는 늘 넣는다. 시크릿이 비어 있으면 닫힌다(503).
+   * 빼면 인증 없이 열린다. 로컬 Node 개발 서버(node.ts)에서 시크릿을 두지 않았을 때만 그렇게 쓴다.
+   */
+  auth?: Omit<LiveAuthOptions, 'log'>
 }
 
 /** 요청마다 서버가 만드는 ID. 응답 본문과 x-request-id 헤더, 로그에 같은 값이 들어간다. */
@@ -45,6 +67,7 @@ export function createApp(deps: AppDeps) {
   const log = deps.log ?? defaultLog
   // 같은 키로 동시에 들어온 요청은 이 isolate 안에서 한 번만 생성한다.
   const inflight: InflightMap = new Map()
+  const dailyInflight: DailyInflightMap = new Map()
   const shared: Pick<GenerateArgs, 'provider' | 'cache' | 'ttlSeconds' | 'rates' | 'deadlineMs' | 'inflight'> = {
     provider: deps.provider,
     cache: deps.cache,
@@ -90,7 +113,7 @@ export function createApp(deps: AppDeps) {
   const allowCors = cors({
     origin: (origin) => (allowed.has(origin) ? origin : null),
     allowMethods: ['GET', 'POST', 'OPTIONS'],
-    allowHeaders: ['content-type'],
+    allowHeaders: ['content-type', 'authorization'],
     exposeHeaders: ['x-request-id'],
     maxAge: 86400,
   })
@@ -100,6 +123,10 @@ export function createApp(deps: AppDeps) {
     return allowCors(c, next)
   })
 
+  // 인증 미들웨어는 라우트보다 먼저 걸어야 앞에 선다. health는 열어 둔다.
+  // 인증이 없는 로컬 개발 서버에서는 clientId가 없다. 공개 페르소나만 쓸 수 있다.
+  const clientIdOf = deps.auth ? installLiveAuth(api, { ...deps.auth, log: (entry) => log(entry) }).clientIdOf : () => null
+
   api.get('/health', (c) =>
     c.json({
       ok: true,
@@ -107,6 +134,7 @@ export function createApp(deps: AppDeps) {
       provider: deps.provider.id,
       model: deps.provider.model,
       sample,
+      ...(deps.auth ? { auth: { tokenEndpoint: `${API_PREFIX}/auth/token` } } : {}),
     }),
   )
 
@@ -123,11 +151,16 @@ export function createApp(deps: AppDeps) {
     }),
   )
 
+  // 부른 클라이언트가 쓸 수 있는 페르소나만 돌려준다. 인증은 /themes와 같다.
+  api.get('/personas', (c) => c.json({ personas: listPersonas(clientIdOf(c)) }))
+
   api.post('/readings/compatibility', async (c) => {
     const json = await readJson(c)
     if (!json.ok) return errorJson(c, 400, 'invalid_json', 'JSON 본문이 아닙니다.')
     const parsed = compatibilityBodySchema.safeParse(json.value)
     if (!parsed.success) return errorJson(c, 400, 'invalid_input', inputError(parsed.error))
+    const persona = resolvePersona(parsed.data.persona, clientIdOf(c))
+    if (!persona.ok) return errorJson(c, 400, UNKNOWN_PERSONA.code, UNKNOWN_PERSONA.message)
     try {
       const options = parsed.data.options
       const charts = [
@@ -141,8 +174,54 @@ export function createApp(deps: AppDeps) {
         theme: 'compatibility',
         preview: parsed.data.preview === true,
         charts,
+        persona: persona.id,
       })
-      return c.json(toResponse(outcome, c.get('requestId')))
+      return c.json(toResponse(outcome, c.get('requestId'), persona.requested))
+    } catch (error) {
+      return fail(c, error)
+    }
+  })
+
+  // 일일 풀이. 주제가 아니라 따로 둔 경로다(THEME_IDS와 GET /themes에 없다). `/readings/:theme`보다 먼저 등록한다.
+  api.post(`/readings/${DAILY_THEME}`, async (c) => {
+    const json = await readJson(c)
+    if (!json.ok) return errorJson(c, 400, 'invalid_json', 'JSON 본문이 아닙니다.')
+    const parsed = dailyBodySchema.safeParse(json.value)
+    if (!parsed.success) return errorJson(c, 400, 'invalid_input', inputError(parsed.error))
+    const persona = resolvePersona(parsed.data.persona, clientIdOf(c))
+    if (!persona.ok) return errorJson(c, 400, UNKNOWN_PERSONA.code, UNKNOWN_PERSONA.message)
+    try {
+      // 그날의 일진과 원국은 여기서 계산한다. 없는 날짜, 범위 밖, 없는 음력 날짜는 모델을 부르기 전에 400 invalid_chart다.
+      const today = calculateToday(parsed.data.on)
+      const chart = calculateDailyChart(dailyBirthRequest(parsed.data.person), parsed.data.options ?? {})
+      const outcome = await generateDailyReading({
+        ...shared,
+        log: logFor(c),
+        inflight: dailyInflight,
+        on: parsed.data.on,
+        preview: parsed.data.preview === true,
+        chart,
+        today,
+        persona: persona.id,
+      })
+      const body: DailyReadingResponse = {
+        requestId: c.get('requestId'),
+        theme: outcome.theme,
+        title: DAILY_TITLE,
+        on: outcome.on,
+        preview: outcome.preview,
+        ...(persona.requested ? { persona: outcome.persona } : {}),
+        cache: outcome.cache,
+        attempts: outcome.attempts,
+        provider: outcome.provider,
+        model: outcome.model,
+        sample: outcome.provider === 'mock',
+        charts: [dailyChartView(outcome.chart)],
+        today: outcome.today,
+        reading: outcome.reading,
+        usage: outcome.usage,
+      }
+      return c.json(body)
     } catch (error) {
       return fail(c, error)
     }
@@ -157,6 +236,8 @@ export function createApp(deps: AppDeps) {
     if (!json.ok) return errorJson(c, 400, 'invalid_json', 'JSON 본문이 아닙니다.')
     const parsed = readingBodySchema.safeParse(json.value)
     if (!parsed.success) return errorJson(c, 400, 'invalid_input', inputError(parsed.error))
+    const persona = resolvePersona(parsed.data.persona, clientIdOf(c))
+    if (!persona.ok) return errorJson(c, 400, UNKNOWN_PERSONA.code, UNKNOWN_PERSONA.message)
     try {
       const charts = [chartFrom(parsed.data.person, parsed.data.options)]
       const outcome = await generateReading({
@@ -166,8 +247,9 @@ export function createApp(deps: AppDeps) {
         theme,
         preview: parsed.data.preview === true,
         charts,
+        persona: persona.id,
       })
-      return c.json(toResponse(outcome, c.get('requestId')))
+      return c.json(toResponse(outcome, c.get('requestId'), persona.requested))
     } catch (error) {
       return fail(c, error)
     }
@@ -202,19 +284,29 @@ function chartView(chart: Chart): ChartView {
   return { pillars: chart.pillars, elements: chart.elements, caveats: chart.caveats, uncertain: chart.uncertain }
 }
 
-function toResponse(outcome: ReadingOutcome, requestId: string): ReadingResponse {
+/** 일일 풀이의 차트도 같은 네 칸만 싣는다. */
+function dailyChartView(chart: DailyChart): DailyChartView {
+  return { pillars: chart.pillars, elements: chart.elements, caveats: chart.caveats, uncertain: chart.uncertain }
+}
+
+/** echoPersona: 요청에 persona가 있었을 때만 응답에 적는다. */
+function toResponse(outcome: ReadingOutcome, requestId: string, echoPersona: boolean): ReadingResponse {
   const title = outcome.theme === 'compatibility' ? '궁합' : THEMES[outcome.theme].title
+  // 차례는 긴 본편의 것이다. 본편을 짧게 받는 페르소나의 응답에는 싣지 않는다.
+  const outline = personaWritesLong(outcome.persona) ? outlineOf(outcome.theme, readingIsMinor(outcome.charts)) : null
   return {
     requestId,
     theme: outcome.theme,
     title,
     preview: outcome.preview,
+    ...(echoPersona ? { persona: outcome.persona } : {}),
     cache: outcome.cache,
     attempts: outcome.attempts,
     provider: outcome.provider,
     model: outcome.model,
     sample: outcome.provider === 'mock',
     charts: outcome.charts.map(chartView),
+    ...(outline ? { outline } : {}),
     reading: outcome.reading,
     usage: outcome.usage,
   }

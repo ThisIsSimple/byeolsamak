@@ -17,6 +17,7 @@ const LOADER_STEPS: Array<[number, string]> = [
   [0, '귀 쫑긋, 듣는 중이에요'],
   [3500, '모래 위에 별을 잇는 중'],
   [10000, '등불 켜는 중'],
+  [20000, '긴 풀이를 다듬는 중'],
 ]
 
 /** 여울이가 별 여덟 개를 잇는다. 돌려주는 함수로 문구 타이머를 멈춘다. */
@@ -38,7 +39,7 @@ export function renderLoader(target: HTMLElement): () => void {
         ${art('expr-thinking', { height: 140, cls: 'loader__yeoul', alt: '턱을 괴고 별을 읽는 여울이' })}
       </div>
       <p class="loader__msg" data-loader-msg>${LOADER_STEPS[0]![1]}</p>
-      <p class="loader__hint">보통 20초쯤 걸려요. 화면을 켜 둔 채로 기다려 주세요.</p>
+      <p class="loader__hint">보통 20~30초 걸려요. 화면을 켜 둔 채로 기다려 주세요.</p>
     </div>`
   const msg = target.querySelector('[data-loader-msg]')
   const timers = LOADER_STEPS.slice(1).map(([at, text]) =>
@@ -116,24 +117,41 @@ function scoreCard(scores: ReadingView['scores']): string {
         </li>`
     })
     .join('')
-  return `<section class="glass" aria-label="점수"><ul class="gauges">${gauges}</ul></section>`
+  return `<section class="glass" aria-label="점수"><ul class="gauges${scores.length === 5 ? ' gauges--five' : ''}">${gauges}</ul></section>`
 }
 
 const SECTION_ICONS = [icon.star, icon.moon, icon.dune, icon.lamp, icon.star4, icon.compass]
 
-function sectionCards(sections: ReadingView['sections']): string {
+/** 긴 본편의 칸에는 근거 줄이 있다. 본문과 따로 떼어 어떤 계산값을 보고 읽었는지 먼저 보여 준다. */
+function sectionCards(sections: ReadingView['sections'], from = 0): string {
   return sections
     .map(
       (section, i) => `
         <article class="paper">
-          <h2 class="paper__title"><span class="paper__icon">${SECTION_ICONS[i % SECTION_ICONS.length]}</span>${esc(section.title)}</h2>
+          <h2 class="paper__title"><span class="paper__icon">${SECTION_ICONS[(from + i) % SECTION_ICONS.length]}</span>${esc(section.title)}</h2>
+          ${section.basis ? `<p class="paper__basis"><b>근거</b><span lang="ko">${esc(section.basis)}</span></p>` : ''}
           <p class="paper__body">${esc(section.body)}</p>
         </article>`,
     )
     .join('')
 }
 
-function lockedCards(theme: ThemeMeta | undefined, title: string): string {
+const number = new Intl.NumberFormat('ko-KR')
+
+/** 긴 본편이 있는 주제의 미리보기: 잠긴 본편의 차례와 분량을 한 장에 보여 준다. */
+function lockedOutline(outline: NonNullable<ReadingResponse['outline']>, title: string): string {
+  const rows = outline.sections.map((name, i) => `<span class="toc__row"><i>${i + 1}</i>${esc(name)}</span>`).join('')
+  return `
+    <button class="locked locked--toc" type="button" data-open-sheet="pay">
+      <span class="locked__top"><span class="locked__tag">${icon.lock}잠김</span>${dateBadge(1)}</span>
+      <strong class="locked__title">${esc(title)} 본편</strong>
+      <span class="locked__desc">칸마다 근거를 밝혀 길게 읽어 드려요. 약 ${number.format(outline.approxChars)}자</span>
+      <span class="toc">${rows}</span>
+    </button>`
+}
+
+function lockedCards(theme: ThemeMeta | undefined, title: string, outline: ReadingResponse['outline']): string {
+  if (outline) return lockedOutline(outline, title)
   const items: Array<[string, string]> = [[`${title} 본편`, '원국부터 흐름까지, 길게 읽어 드려요']]
   if (theme?.months) items.push(['열두 달 달력', '달마다 별 개수와 조언 한 줄'])
   items.push(['행운 타일 네 칸', '색 · 방향 · 숫자 · 물건'])
@@ -152,13 +170,21 @@ function lockedCards(theme: ThemeMeta | undefined, title: string): string {
 
 const starsOf = (score: number) => Math.max(1, Math.min(5, Math.round(score / 20)))
 
-function monthStrip(months: NonNullable<ReadingView['months']>): string {
+/** long이면 달마다 서너 문장이라 옆으로 넘기는 띠 대신 아래로 읽는 목록으로 그린다. */
+function monthStrip(months: NonNullable<ReadingView['months']>, long = false): string {
   if (months.length < 2) return ''
   const cards = [...months]
     .sort((a, b) => a.month - b.month)
     .map((month) => {
       const n = starsOf(month.score)
       const stars = Array.from({ length: 5 }, (_, i) => `<span class="${i < n ? 'on' : ''}">${icon.star}</span>`).join('')
+      if (long) {
+        return `
+        <li class="month month--long">
+          <span class="month__head"><span class="month__no">${month.month}월</span><strong class="month__key">${esc(month.keyword)}</strong><span class="month__stars" role="img" aria-label="별 ${n}개">${stars}</span></span>
+          <span class="month__body">${esc(month.body)}</span>
+        </li>`
+      }
       return `
         <li class="month">
           <span class="month__no">${month.month}월</span>
@@ -171,7 +197,7 @@ function monthStrip(months: NonNullable<ReadingView['months']>): string {
   return `
     <section class="months" aria-labelledby="months-title">
       <h2 class="section-title" id="months-title">2027 열두 달</h2>
-      <ul class="months__strip" tabindex="0" aria-label="열두 달 카드, 옆으로 넘겨 보세요">${cards}</ul>
+      ${long ? `<ul class="months__list">${cards}</ul>` : `<ul class="months__strip" tabindex="0" aria-label="열두 달 카드, 옆으로 넘겨 보세요">${cards}</ul>`}
     </section>`
 }
 
@@ -184,10 +210,11 @@ function luckyTiles(lucky: ReadingView['lucky']): string {
   ]
   return `
     <section aria-labelledby="lucky-title">
-      <h2 class="section-title" id="lucky-title">행운 타일</h2>
+      <h2 class="section-title" id="lucky-title">${lucky.note ? '행운과 습관' : '행운 타일'}</h2>
       <ul class="lucky">
         ${tiles.map(([label, value, ico, tone]) => `<li class="lucky__tile tone-${tone}"><span class="lucky__icon">${ico}</span><span class="lucky__label">${label}</span><b class="lucky__value">${esc(value)}</b></li>`).join('')}
       </ul>
+      ${lucky.note ? `<p class="paper paper--note paper__body">${esc(lucky.note)}</p>` : ''}
     </section>`
 }
 
@@ -230,6 +257,16 @@ export function renderResult(target: HTMLElement, payload: ReadingResponse, them
   const sample = payload.sample
     ? '<p class="notice">예시 풀이예요. 모델 키가 없어 고정된 문장으로 보여 드려요.</p>'
     : ''
+  // 긴 본편: 머리에는 열쇠말 셋을 두고, 총평은 첫 카드로 내린다. '좋은 때와 조심할 때'는 열두 달 바로 아래에 둔다.
+  const keywords = reading.keywords?.length ? reading.keywords.join(' · ') : null
+  const headline = keywords ?? reading.summary
+  const afterMonths = keywords ? reading.sections.filter((section) => section.id === 'timing') : []
+  const beforeMonths = reading.sections.filter((section) => !afterMonths.includes(section))
+  const overview = keywords ? sectionCards([{ id: 'summary', title: '총평', body: reading.summary }]) : ''
+  const full = () =>
+    monthStrip(reading.months ?? [], keywords !== null) +
+    sectionCards(afterMonths, 1 + beforeMonths.length) +
+    luckyTiles(reading.lucky)
   target.innerHTML = `
     <div class="result__top">
       <button class="text-btn" type="button" data-back>${icon.back}다시 입력</button>
@@ -237,11 +274,12 @@ export function renderResult(target: HTMLElement, payload: ReadingResponse, them
     </div>
     ${sample}
     ${introBubble(reading.intro, bright)}
-    ${summaryHero(reading.summary)}
+    ${summaryHero(headline)}
     ${scoreCard(reading.scores)}
     ${pillarsCard(payload.charts, names)}
-    ${sectionCards(reading.sections)}
-    ${preview ? lockedCards(theme, payload.title) : monthStrip(reading.months ?? []) + luckyTiles(reading.lucky)}
+    ${overview}
+    ${sectionCards(beforeMonths, overview ? 1 : 0)}
+    ${preview ? lockedCards(theme, payload.title, payload.outline) : full()}
     ${outroBubble(reading.outro)}
     <p class="factline">${esc(reading.factLine)}</p>
     ${shareBlock(!preview)}
@@ -259,7 +297,7 @@ export function renderResult(target: HTMLElement, payload: ReadingResponse, them
   const canvas = target.querySelector<HTMLCanvasElement>('.sharecard__canvas')
   if (canvas) {
     const name = payload.charts.map((_, index) => honorific(names[index] ?? '손님')).join(' · ')
-    void drawShareCard(canvas, { name, title: payload.title, summary: tidy(reading.summary) })
+    void drawShareCard(canvas, { name, title: payload.title, summary: tidy(headline) })
     target.querySelector('[data-save-card]')?.addEventListener('click', () => saveCanvas(canvas, `byeolsamak-${themeId}.png`))
   }
 

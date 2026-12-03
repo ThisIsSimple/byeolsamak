@@ -55,7 +55,7 @@ describe('GeminiProvider', () => {
     const response = await provider.complete({ ...request, responseSchema: { type: 'OBJECT' }, maxOutputTokens: 2048 })
     expect(response.text).toBe('{"a":1}')
     expect(calls).toHaveLength(1)
-    expect(calls[0].url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent')
+    expect(calls[0].url).toBe('https://generativelanguage.googleapis.com/v1beta/models/gemini-4-hydrogen:generateContent')
     expect(calls[0].url).not.toContain(KEY)
     expect(calls[0].headers['x-goog-api-key']).toBe(KEY)
     expect(calls[0].body.generationConfig).toMatchObject({
