@@ -32,7 +32,7 @@ export { TOKEN_ENDPOINT, TOKEN_TTL_SECONDS, bearerToken, normalizeSecret } from 
 export const LIVE_PREFIX = 'bsk_live_'
 const TEST_PREFIX = 'bsk_test_'
 const API_KEY_PREFIX = 'bsk_'
-export const LIVE_TOKEN_ISSUER = 'api.saju.yeodam.ai'
+export const LIVE_TOKEN_ISSUER = 'api.byeolsamak.com'
 export const LIVE_TOKEN_ENV = 'production'
 const SIGNATURE_LENGTH = 32
 /** clientId에는 밑줄이 없어서, 접두사 뒤의 첫 밑줄이 clientId와 서명을 가른다. */

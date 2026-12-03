@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: 'api = byeolsamak-api (api.saju.yeodam.ai), web = byeolsamak (saju.yeodam.ai)'
+        description: 'api = byeolsamak-api (api.byeolsamak.com), web = byeolsamak (byeolsamak.com)'
         type: choice
         required: true
         default: both

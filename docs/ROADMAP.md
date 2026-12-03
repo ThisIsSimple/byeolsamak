@@ -14,7 +14,7 @@ Supabase Auth. 제공자는 카카오, 구글, 애플, 토스.
 
 결제와 원장은 Reading API(`apps/api`)에 넣지 않는다. API는 다른 서비스에도 제공하는 풀이 서버로 남기고, 결제는 `apps/web` 쪽 BFF나 별도 앱에 둔다. 그 앱이 결제를 확인한 뒤 API의 본편을 부른다.
 
-가맹은 새로 만들지 않는다. yeodam.ai에 있는 토스페이먼츠 계약에 이 상품을 포함한다. saju.yeodam.ai는 그 도메인 가족이므로 사이트 심사를 따로 받지 않고, 토스에 상품 범위 변경만 확인한다. 성공·실패 URL은 `APP_BASE_URL`(프로덕션 https://saju.yeodam.ai)만 쓴다.
+가맹은 새로 만들지 않는다. yeodam.ai에 있는 토스페이먼츠 계약에 이 상품을 포함한다. byeolsamak.com은 yeodam.ai와 다른 도메인이므로, 그 계약에 이 도메인을 더할 수 있는지와 사이트 심사가 따로 필요한지를 상품 범위 변경과 함께 토스에 확인한다(아직 확인하지 않았다). 성공·실패 URL은 `APP_BASE_URL`(프로덕션 https://byeolsamak.com)만 쓴다.
 
 ## 대추야자 원장
 
@@ -37,11 +37,11 @@ Supabase Auth. 제공자는 카카오, 구글, 애플, 토스.
 
 손님 화면. 입력(닉네임, 성별, 양력/음력과 윤달, 날짜, 시간 또는 모름, 출생지), 주제 선택, 미리보기, 본편. 여울이는 첫 인사와 끝인사에만 나오고, 기둥은 API의 `charts`를 그대로 보여 준다. 문장에서 간지를 다시 계산하지 않는다.
 
-주소는 https://saju.yeodam.ai. 앞쪽 표기는 별사막·여울이, 푸터는 사업자 정보와 여담 시리즈. byeolsamak.com은 열지 않는다. 나중에 열면 https://saju.yeodam.ai 로만 보낸다.
+주소는 https://byeolsamak.com. 앞쪽 표기는 별사막·여울이, 푸터는 사업자 정보와 여담 시리즈. 여담의 하위 도메인(saju.yeodam.ai)은 2026-12-03에 내렸다.
 
 ## 토스 미니앱
 
-같은 API(https://api.saju.yeodam.ai)를 토스 미니앱 껍질에서 연다. 미니앱의 출처를 `CORS_ALLOW_ORIGINS`에 더한다. 미니앱 전용 계산을 만들지 않는다.
+같은 API(https://api.byeolsamak.com)를 토스 미니앱 껍질에서 연다. 미니앱의 출처를 `CORS_ALLOW_ORIGINS`에 더한다. 미니앱 전용 계산을 만들지 않는다.
 
 ## 계산 쪽에서 나중에 볼 일
 

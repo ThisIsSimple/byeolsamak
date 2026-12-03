@@ -14,8 +14,8 @@
     "logs": { "enabled": true, "head_sampling_rate": 1 },
     "traces": { "enabled": true, "head_sampling_rate": 1 }
   },
-  // Custom domain. yeodam.ai nameservers must be on Cloudflare.
-  "routes": [{ "pattern": "api-staging.saju.yeodam.ai", "custom_domain": true }],
+  // Custom domain. byeolsamak.com nameservers must be on Cloudflare.
+  "routes": [{ "pattern": "api-staging.byeolsamak.com", "custom_domain": true }],
   "vars": {
     "SAJU_ENV": "staging",
     // 샌드박스만 모든 출처를 받는다. 쿠키가 없고 데모 키가 공개라서다. 프로덕션은 `*`를 쓰지 않는다.

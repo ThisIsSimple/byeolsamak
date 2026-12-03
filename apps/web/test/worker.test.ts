@@ -27,7 +27,7 @@ function fakeEnv() {
 }
 
 const post = (path: string, body: string, headers: Record<string, string> = {}) =>
-  new Request(`https://saju.yeodam.ai${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body })
+  new Request(`https://byeolsamak.com${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body })
 
 describe('withWebPersona', () => {
   it('adds persona yeoul and overwrites whatever was sent', () => {
@@ -83,7 +83,7 @@ describe('web worker proxy', () => {
   it('does not touch GET paths, and still refuses other origins and oversized bodies', async () => {
     const { env, calls } = fakeEnv()
     for (const path of ['/v1/health', '/v1/themes', '/v1/personas']) {
-      expect((await worker.fetch(new Request(`https://saju.yeodam.ai${path}`), env)).status).toBe(200)
+      expect((await worker.fetch(new Request(`https://byeolsamak.com${path}`), env)).status).toBe(200)
     }
     expect(calls.filter((call) => call.method === 'GET').every((call) => call.body === '')).toBe(true)
     const foreign = await worker.fetch(post('/v1/readings/natal', '{}', { origin: 'https://example.com' }), env)

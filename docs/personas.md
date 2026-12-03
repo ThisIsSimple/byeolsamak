@@ -36,7 +36,7 @@
 
 ## 공식 화면은 늘 여울이
 
-화면(saju.yeodam.ai)에는 페르소나를 고르는 자리가 없다. 브라우저는 `persona`를 보내지 않고, 서버 쪽에서 `persona: "yeoul"`을 적어 넣는다. 브라우저가 다른 값을 보내도 덮어쓴다.
+화면(byeolsamak.com)에는 페르소나를 고르는 자리가 없다. 브라우저는 `persona`를 보내지 않고, 서버 쪽에서 `persona: "yeoul"`을 적어 넣는다. 브라우저가 다른 값을 보내도 덮어쓴다.
 
 - 프로덕션: 화면 Worker `apps/web/worker/index.ts`가 `POST /v1/readings/<주제>` 본문을 읽어 `withWebPersona()`(`apps/web/worker/persona.ts`)로 고친 뒤 API로 넘긴다. 웹 키와 토큰은 전과 같이 Worker 안에만 있다.
 - 로컬 개발: `apps/web/vite.config.ts`의 `webPersonaDevProxy`가 같은 함수로 같은 일을 하고 `localhost:3000`으로 넘긴다. 그 밖의 `/v1` 요청은 Vite proxy가 그대로 넘긴다.

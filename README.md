@@ -1,14 +1,14 @@
 # 별사막 오아시스 타로
 
-990원(대추야자 1알) 웹 사주 서비스다. 화면 브랜드는 별사막, 마스코트는 별사막 여울이. 여담(yeodam.ai) 시리즈로 운영한다. 화면은 https://saju.yeodam.ai, Reading API는 https://api.saju.yeodam.ai 로 따로 배포해 다른 서비스에도 제공한다. 로그인과 결제는 아직 없다(화면에 UI 상태만 있다). 기준 문서는 [AGENTS.md](AGENTS.md).
+990원(대추야자 1알) 웹 사주 서비스다. 화면 브랜드는 별사막, 마스코트는 별사막 여울이. 여담(yeodam.ai) 시리즈로 운영한다. 화면은 https://byeolsamak.com, Reading API는 https://api.byeolsamak.com 로 따로 배포해 다른 서비스에도 제공한다. 로그인과 결제는 아직 없다(화면에 UI 상태만 있다). 기준 문서는 [AGENTS.md](AGENTS.md).
 
 ## 구조
 
 npm workspaces 모노레포다.
 
 ```
-apps/api/               Hono Reading API. Worker byeolsamak-api → api.saju.yeodam.ai
-apps/web/               화면(Vite). 정적 자산 전용 Worker byeolsamak → saju.yeodam.ai
+apps/api/               Hono Reading API. Worker byeolsamak-api → api.byeolsamak.com
+apps/web/               화면(Vite). 정적 자산 전용 Worker byeolsamak → byeolsamak.com
 packages/saju-engine/   @byeolsamak/saju-engine  생년월일시 → 사주 JSON (manseryeok, 순수 함수)
 packages/contracts/     @byeolsamak/contracts    API 요청·응답 zod 스키마와 타입
 fixtures/               페르소나와 골든 기둥
@@ -39,9 +39,9 @@ API는 `apps/api/.env`와 저장소 루트의 `.env`를 읽는다. `.env`의 `GE
 | `USD_KRW` | 추정 환율. 기본 1400 |
 | `PORT` | Node 서버 포트. 기본 3000 |
 | `CACHE_TTL_SECONDS` | 풀이 캐시 TTL. 기본 7일 |
-| `APP_BASE_URL` | 화면의 공개 오리진. 로컬 예시는 `http://localhost:5173`, 프로덕션은 `https://saju.yeodam.ai`. API는 아직 이 값을 읽지 않는다 |
-| `CORS_ALLOW_ORIGINS` | 브라우저에서 API를 부를 수 있는 출처, 쉼표 구분. 기본 `https://saju.yeodam.ai,http://localhost:5173,http://127.0.0.1:5173`. `*`는 받지 않는다 |
-| `VITE_API_BASE_URL` | 화면이 빌드할 때 박는 API 오리진. `apps/web/.env.production`에 `https://api.saju.yeodam.ai`. 비우면 같은 출처 |
+| `APP_BASE_URL` | 화면의 공개 오리진. 로컬 예시는 `http://localhost:5173`, 프로덕션은 `https://byeolsamak.com`. API는 아직 이 값을 읽지 않는다 |
+| `CORS_ALLOW_ORIGINS` | 브라우저에서 API를 부를 수 있는 출처, 쉼표 구분. 기본 `https://byeolsamak.com,http://localhost:5173,http://127.0.0.1:5173`. `*`는 받지 않는다 |
+| `VITE_API_BASE_URL` | 화면이 빌드할 때 박는 API 오리진. `apps/web/.env.production`에 `https://api.byeolsamak.com`. 비우면 같은 출처 |
 
 단가는 [Gemini 가격표](https://ai.google.dev/gemini-api/docs/pricing)를 보고 맞춘다. 이 저장소의 원화는 그 단가에 1400을 곱한 추정치다.
 
@@ -66,7 +66,7 @@ curl -s http://localhost:3000/v1/readings/new-year-2027 \
   -d '{"person":{"nickname":"모래","gender":"female","calendar":"solar","date":"1995-03-15","time":"14:30","birthplace":{"name":"서울","longitude":126.978}},"preview":true}'
 ```
 
-주제 id: `new-year-2027`, `christmas-love`, `natal`, `money-work-2027`, `love-2027`. 궁합은 `POST /v1/readings/compatibility`에 `personA`, `personB`. 프로덕션은 `https://api.saju.yeodam.ai/v1/...`. 예전 경로 `/api/v1/...`도 전환 기간 동안 같이 받는다. 웹 전환 후 제거 예정이다.
+주제 id: `new-year-2027`, `christmas-love`, `natal`, `money-work-2027`, `love-2027`. 궁합은 `POST /v1/readings/compatibility`에 `personA`, `personB`. 프로덕션은 `https://api.byeolsamak.com/v1/...`. 예전 경로 `/api/v1/...`도 전환 기간 동안 같이 받는다. 웹 전환 후 제거 예정이다.
 
 화면과 API는 Worker가 따로다. 화면은 `VITE_API_BASE_URL`로 API를 부르고, API는 `CORS_ALLOW_ORIGINS`의 출처에만 CORS 헤더를 붙인다. 키가 없으면 mock이고, 응답의 `sample`이 true다. 배포 명령과 도메인은 [docs/deployment.md](docs/deployment.md).
 

@@ -11,13 +11,13 @@
     "logs": { "enabled": true, "head_sampling_rate": 1 },
     "traces": { "enabled": true, "head_sampling_rate": 1 }
   },
-  // Custom domain. yeodam.ai nameservers must be on Cloudflare.
+  // Custom domain. byeolsamak.com nameservers must be on Cloudflare.
   // https://developers.cloudflare.com/workers/configuration/routing/custom-domains/
-  "routes": [{ "pattern": "api.saju.yeodam.ai", "custom_domain": true }],
+  "routes": [{ "pattern": "api.byeolsamak.com", "custom_domain": true }],
   "vars": {
-    "APP_BASE_URL": "https://saju.yeodam.ai",
+    "APP_BASE_URL": "https://byeolsamak.com",
     // 브라우저에서 이 API를 부를 수 있는 출처. 쉼표로 나눈다. `*`는 쓰지 않는다.
-    "CORS_ALLOW_ORIGINS": "https://saju.yeodam.ai,http://localhost:5173,http://127.0.0.1:5173",
+    "CORS_ALLOW_ORIGINS": "https://byeolsamak.com,http://localhost:5173,http://127.0.0.1:5173",
     "GEMINI_MODEL": "gemini-4-hydrogen",
     // low | medium | high | off. 이 모델은 기본이 생각 켬이고 생각 토큰은 출력 단가다.
     "GEMINI_THINKING_LEVEL": "low",

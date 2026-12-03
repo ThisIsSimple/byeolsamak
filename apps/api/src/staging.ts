@@ -2,7 +2,7 @@ import { corsOriginsFromEnv } from './api/cors.js'
 import { createSandboxApp } from './sandbox/app.js'
 
 /**
- * 스테이징(샌드박스) Worker `byeolsamak-api-staging`의 엔트리. https://api-staging.saju.yeodam.ai
+ * 스테이징(샌드박스) Worker `byeolsamak-api-staging`의 엔트리. https://api-staging.byeolsamak.com
  * 실제 만세력 계산 + 문장 틀 풀이 + API 키 → 액세스 토큰 인증. 모델을 부르지 않는다.
  * 이 파일에서 llm/gemini.ts, llm/index.ts, reading/service.ts로 닿는 import를 만들지 않는다
  * (test/sandbox.test.ts가 번들을 검사한다). 프로덕션 엔트리는 index.ts다.

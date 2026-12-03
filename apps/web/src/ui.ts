@@ -200,7 +200,7 @@ export function footerHtml(): string {
       <div class="col">
         <p class="site-footer__series">여담 시리즈</p>
         <p>사업자 정보 자리. yeodam.ai에 적힌 상호와 등록번호를 여기에 넣습니다.</p>
-        <p class="site-footer__fine">별사막, 여울이가 읽어 주는 사주. saju.yeodam.ai</p>
+        <p class="site-footer__fine">별사막, 여울이가 읽어 주는 사주. byeolsamak.com</p>
       </div>
     </div>`
 }

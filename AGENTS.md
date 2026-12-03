@@ -4,16 +4,16 @@
 
 ## 개요
 
-손님이 여울이에게 대추야자 1알(990원)을 주면, 여울이가 사주를 읽어 준다. 서비스 브랜드는 별사막, 마스코트는 별사막 여울이. 운영은 여담(yeodam.ai) 시리즈 안의 같은 사업이고, 프로덕션 주소는 https://saju.yeodam.ai 이다. 화면 앞쪽에는 별사막과 여울이만 나오고, 푸터에 사업자 정보와 ‘여담 시리즈’를 적는다. 자리와 결제 가맹 범위는 [docs/deployment.md](docs/deployment.md).
+손님이 여울이에게 대추야자 1알(990원)을 주면, 여울이가 사주를 읽어 준다. 서비스 브랜드는 별사막, 마스코트는 별사막 여울이. 운영은 여담(yeodam.ai) 시리즈 안의 같은 사업이고, 프로덕션 주소는 https://byeolsamak.com 이다. 화면 앞쪽에는 별사막과 여울이만 나오고, 푸터에 사업자 정보와 ‘여담 시리즈’를 적는다. 자리와 결제 가맹 범위는 [docs/deployment.md](docs/deployment.md).
 
 지금 구현된 것은 다음뿐이다.
 
 1. 생년월일시로 사주 JSON을 만든다. 계산 핵심은 npm `manseryeok` 2.0.0 (MIT, KASI 표)이다. 진태양시 프로필에서 교차 검증 다수결과 99.5%가 맞았다.
 2. 그 JSON을 모델에 넘겨 주제별 한국어 풀이를 받는다. 모델은 기둥을 계산하지 않는다.
-3. Hono API가 Node와 Cloudflare Workers에서 같은 앱을 서빙한다. 프로덕션은 https://api.saju.yeodam.ai (Worker `byeolsamak-api`). 다른 서비스도 이 API를 부른다. 프로덕션의 주제·풀이 경로는 키 → 토큰 → Bearer 인증이 있어야 열린다([docs/production-auth.md](docs/production-auth.md)).
-4. 웹 화면은 `apps/web`이다(Vite, Worker `byeolsamak`, https://saju.yeodam.ai). Worker는 정적 자산을 내고 `/v1/*`만 받아 서버 쪽에서 토큰을 붙여 Reading API로 넘긴다(`apps/web/worker/index.ts`). 디자인 규칙은 `.claude/skills/byeolsamak-design` 스킬과 [docs/design/DESIGN_BRIEF.md](docs/design/DESIGN_BRIEF.md). 결제와 로그인은 화면에 UI 상태로만 있다.
+3. Hono API가 Node와 Cloudflare Workers에서 같은 앱을 서빙한다. 프로덕션은 https://api.byeolsamak.com (Worker `byeolsamak-api`). 다른 서비스도 이 API를 부른다. 프로덕션의 주제·풀이 경로는 키 → 토큰 → Bearer 인증이 있어야 열린다([docs/production-auth.md](docs/production-auth.md)).
+4. 웹 화면은 `apps/web`이다(Vite, Worker `byeolsamak`, https://byeolsamak.com). Worker는 정적 자산을 내고 `/v1/*`만 받아 서버 쪽에서 토큰을 붙여 Reading API로 넘긴다(`apps/web/worker/index.ts`). 디자인 규칙은 `.claude/skills/byeolsamak-design` 스킬과 [docs/design/DESIGN_BRIEF.md](docs/design/DESIGN_BRIEF.md). 결제와 로그인은 화면에 UI 상태로만 있다.
 5. 일일 풀이(`POST /v1/readings/daily`)와 페르소나(기본 `yeoul`, 허용된 클라이언트만 쓰는 private 페르소나)가 있다. [docs/personas.md](docs/personas.md).
-6. 스테이징 샌드박스(Worker `byeolsamak-api-staging`, https://api-staging.saju.yeodam.ai)는 다른 서비스가 연동을 시험하는 자리다. 같은 계산에 모델 없는 문장 틀로 답한다. [docs/staging-sandbox.md](docs/staging-sandbox.md).
+6. 스테이징 샌드박스(Worker `byeolsamak-api-staging`, https://api-staging.byeolsamak.com)는 다른 서비스가 연동을 시험하는 자리다. 같은 계산에 모델 없는 문장 틀로 답한다. [docs/staging-sandbox.md](docs/staging-sandbox.md).
 
 로그인, 결제, 대추야자 원장, 추천, 토스 미니앱은 [docs/ROADMAP.md](docs/ROADMAP.md)에만 있다. 지금 만들지 않는다.
 
@@ -24,7 +24,7 @@
 ## 아키텍처
 
 ```
-브라우저 ──▶ apps/web Worker (saju.yeodam.ai)  ── /v1/* 에 토큰을 붙여 ──▶  apps/api (api.saju.yeodam.ai)
+브라우저 ──▶ apps/web Worker (byeolsamak.com)  ── /v1/* 에 토큰을 붙여 ──▶  apps/api (api.byeolsamak.com)
 다른 서비스 ── API 키 → POST /v1/auth/token → Bearer 토큰 ──────────────▶  apps/api
 
 POST /v1/readings/:theme
@@ -103,7 +103,7 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 - 2027 달별 칸은 `keyword`, `score`, `body`다. 본편의 `body`는 4문장(흐름 2문장 + 해 볼 일 2문장)이다. `areas` 없이 한 번에 받는 본편을 새로 만들면 그때는 조언 한 문장이다. 절기와 간지를 달별 문장에 다시 적지 않는다(십신 이름은 쓴다). 본문은 해요체다. intro는 손님마다 다르게 연다.
 - 긴 본편은 길게 읽어 준다는 것이 상품의 약속이다. 다섯 주제의 본편이 모두 긴 본편이다: 달 표가 있는 `new-year-2027`, `love-2027`, `money-work-2027`은 약 5,000자, `natal`은 약 3,500자, `christmas-love`는 약 3,000자. 조각(`opening`: 여는 말·열쇠말·총평·타고난 결·행운, `areas`: 영역 칸, `months`: 열두 달·좋은 때와 조심할 때)을 동시에 부른다. 달 표가 없는 두 주제는 `months` 조각이 없다. 한 번에 받으면 시한 45초에 닿는다. 칸의 `id`와 제목은 서버가 붙이고, 칸마다 `basis`(근거 한 줄)를 받는다. 스키마는 칸 길이의 아래쪽도 본다. 한 조각이 실패해도 통과한 조각은 캐시에 남아, 다시 부르면 실패한 조각만 새로 받는다. 미리보기와 궁합은 한 번에 받는다. Gemini 실측(2026-12-03, 주제마다 15건)은 지연 중앙값 21~25초, 건당 달 표가 있는 주제 약 125~130원, 없는 주제 약 85원이다. 조각 하나가 20초를 넘기므로 재시도가 든 건은 40초 안팎까지 가서 시한에 가깝다. 숫자와 실패한 건은 [docs/reading-schema.md](docs/reading-schema.md)의 ‘긴 본편’.
 - 여울이 말투는 intro와 outro에만 둔다. 본문은 해요체의 풀이다. 노란 털, 초록 옷으로 여울이를 그리지 않는다. 화면의 앞 이름은 별사막과 여울이. 여담은 푸터의 시리즈 표기이고, 상품 이름이 아니다. 자세한 말은 [docs/product.md](docs/product.md).
-- 화면의 공개 오리진은 `APP_BASE_URL`이다. 프로덕션 값은 https://saju.yeodam.ai. API는 https://api.saju.yeodam.ai 이다. 프로덕션 화면은 같은 출처 `/v1`로 부르고(`apps/web/.env.production`의 `VITE_API_BASE_URL`은 비어 있다), 화면 Worker가 서버 쪽에서 토큰을 붙여 API로 넘긴다. 브라우저에 API 키나 토큰을 두지 않는다. 프로덕션 API의 CORS는 `CORS_ALLOW_ORIGINS`(쉼표 구분)에 적힌 출처만 허용한다. 기본값은 `https://saju.yeodam.ai,http://localhost:5173,http://127.0.0.1:5173`. 그 밖의 출처에는 CORS 헤더를 붙이지 않는다. `*`는 쓰지 않는다(스테이징 샌드박스만 예외다: 쿠키가 없고 데모 키가 공개라 `*`를 받는다). byeolsamak.com은 프로덕션 주소가 아니다.
+- 화면의 공개 오리진은 `APP_BASE_URL`이다. 프로덕션 값은 https://byeolsamak.com. API는 https://api.byeolsamak.com 이다. 프로덕션 화면은 같은 출처 `/v1`로 부르고(`apps/web/.env.production`의 `VITE_API_BASE_URL`은 비어 있다), 화면 Worker가 서버 쪽에서 토큰을 붙여 API로 넘긴다. 브라우저에 API 키나 토큰을 두지 않는다. 프로덕션 API의 CORS는 `CORS_ALLOW_ORIGINS`(쉼표 구분)에 적힌 출처만 허용한다. 기본값은 `https://byeolsamak.com,http://localhost:5173,http://127.0.0.1:5173`. 그 밖의 출처에는 CORS 헤더를 붙이지 않는다. `*`는 쓰지 않는다(스테이징 샌드박스만 예외다: 쿠키가 없고 데모 키가 공개라 `*`를 받는다).
 - 계산 기본값은 진태양시 + 자정 일 경계 + 한국 과거 표준시/서머타임이다. 진태양시를 꺼도 과거 표준시는 유지된다. `raw`(입력을 무조건 UTC+9로 읽는 모드)는 제공하지 않는다. 규칙은 [docs/manseryeok.md](docs/manseryeok.md).
 - 새 캠페인, 결제, 회원, DB를 이 단계에서 붙이지 않는다. 붙일 때도 `apps/api`에는 결제·원장 로직을 넣지 않는다.
 - 비밀 값을 로그, 테스트, 커밋, 프롬프트 예시에 넣지 않는다.
