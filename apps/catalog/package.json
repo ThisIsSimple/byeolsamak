@@ -1,0 +1,13 @@
+{
+  "name": "@byeolsamak/catalog",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build && tsx generate.ts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.generate.json",
+    "preview": "vite preview",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": { "@byeolsamak/contracts": "*", "zod": "^3.25.76" }
+}

@@ -138,3 +138,9 @@ Worker마다 따로 한다. 각 앱 폴더에서 `npx wrangler deployments list`
 ## 결제 가맹
 
 결제는 여담(yeodam.ai)의 기존 토스페이먼츠 가맹 계약을 쓴다. 가맹을 새로 신청하지 않는다. 다만 `byeolsamak.com`은 yeodam.ai와 다른 도메인이다. 그 계약에 이 도메인을 결제 사이트로 더할 수 있는지, 사이트 심사를 따로 받아야 하는지는 **아직 확인하지 않았다.** 결제를 붙이기 전에 토스에 상품 범위와 함께 확인한다. 성공·실패 URL은 `APP_BASE_URL`만 쓴다. 결제 코드는 Reading API에 넣지 않는다.
+
+## 테마 도감
+
+`apps/catalog`은 [별사막 테마 도감](https://theme.byeolsamak.com)을 제공하는 정적 Worker `byeolsamak-theme`이다. 테마·캐릭터 등록부, 요청 계약, 프롬프트, 출력 스키마를 읽고 가상 입력으로 Reading API를 로컬에서 실행해 캐릭터별 미리보기와 본편을 만든다. 화면의 모델 이름은 테마 설정이고 응답 JSON의 `mock`은 예시 생성에 쓴 제공자다. 도감에는 여울이와 공개 승인을 받은 사락의 예시가 실린다. 실제 풀이의 캐릭터 권한은 Reading API에서 검사한다.
+
+로컬 확인은 `npm run build -w apps/catalog` 후 `npm run preview -w apps/catalog`으로 한다. 배포는 `npm run deploy -w apps/catalog`이다. 도감에 표시되는 내용은 빌드 시점 기준이므로 테마·캐릭터·계약을 바꿨을 때 다시 배포한다.
