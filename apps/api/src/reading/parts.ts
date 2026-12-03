@@ -19,8 +19,9 @@ export interface PartPlan {
   lift: (value: unknown) => ReadingPart
 }
 
-export function planParts(theme: ThemeId | 'compatibility', preview: boolean, minor: boolean): PartPlan[] {
-  return partsOf(theme, preview).map((id) => ({
+/** long이 false면 긴 본편이 있는 주제도 한 번에 받는다(personaWritesLong). */
+export function planParts(theme: ThemeId | 'compatibility', preview: boolean, minor: boolean, long = true): PartPlan[] {
+  return partsOf(theme, preview, long).map((id) => ({
     id,
     schema: partSchema(theme, preview, id, minor),
     maxOutputTokens: outputTokenLimit(theme, preview, id),

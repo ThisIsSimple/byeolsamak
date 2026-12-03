@@ -10,8 +10,10 @@
 
 1. 생년월일시로 사주 JSON을 만든다. 계산 핵심은 npm `manseryeok` 2.0.0 (MIT, KASI 표)이다. 진태양시 프로필에서 교차 검증 다수결과 99.5%가 맞았다.
 2. 그 JSON을 모델에 넘겨 주제별 한국어 풀이를 받는다. 모델은 기둥을 계산하지 않는다.
-3. Hono API가 Node와 Cloudflare Workers에서 같은 앱을 서빙한다. 프로덕션은 https://api.saju.yeodam.ai (Worker `byeolsamak-api`). 다른 서비스도 이 API를 부른다.
-4. 웹 화면은 `apps/web`이다(Vite, 정적 자산 전용 Worker `byeolsamak`, https://saju.yeodam.ai). 디자인 규칙은 `.claude/skills/byeolsamak-design` 스킬과 [docs/design/DESIGN_BRIEF.md](docs/design/DESIGN_BRIEF.md). 결제와 로그인은 화면에 UI 상태로만 있다.
+3. Hono API가 Node와 Cloudflare Workers에서 같은 앱을 서빙한다. 프로덕션은 https://api.saju.yeodam.ai (Worker `byeolsamak-api`). 다른 서비스도 이 API를 부른다. 프로덕션의 주제·풀이 경로는 키 → 토큰 → Bearer 인증이 있어야 열린다([docs/production-auth.md](docs/production-auth.md)).
+4. 웹 화면은 `apps/web`이다(Vite, Worker `byeolsamak`, https://saju.yeodam.ai). Worker는 정적 자산을 내고 `/v1/*`만 받아 서버 쪽에서 토큰을 붙여 Reading API로 넘긴다(`apps/web/worker/index.ts`). 디자인 규칙은 `.claude/skills/byeolsamak-design` 스킬과 [docs/design/DESIGN_BRIEF.md](docs/design/DESIGN_BRIEF.md). 결제와 로그인은 화면에 UI 상태로만 있다.
+5. 일일 풀이(`POST /v1/readings/daily`)와 페르소나(기본 `yeoul`, 허용된 클라이언트만 쓰는 private 페르소나)가 있다. [docs/personas.md](docs/personas.md).
+6. 스테이징 샌드박스(Worker `byeolsamak-api-staging`, https://api-staging.saju.yeodam.ai)는 다른 서비스가 연동을 시험하는 자리다. 같은 계산에 모델 없는 문장 틀로 답한다. [docs/staging-sandbox.md](docs/staging-sandbox.md).
 
 로그인, 결제, 대추야자 원장, 추천, 토스 미니앱은 [docs/ROADMAP.md](docs/ROADMAP.md)에만 있다. 지금 만들지 않는다.
 
@@ -22,7 +24,8 @@
 ## 아키텍처
 
 ```
-apps/web (saju.yeodam.ai)  ──  VITE_API_BASE_URL  ──▶  apps/api (api.saju.yeodam.ai)
+브라우저 ──▶ apps/web Worker (saju.yeodam.ai)  ── /v1/* 에 토큰을 붙여 ──▶  apps/api (api.saju.yeodam.ai)
+다른 서비스 ── API 키 → POST /v1/auth/token → Bearer 토큰 ──────────────▶  apps/api
 
 POST /v1/readings/:theme
 POST /v1/readings/compatibility
@@ -54,10 +57,13 @@ SHA-256 캐시 키           계산 버전 + 프롬프트 버전 + 엔진 + 제�
 | `apps/api/src/llm/` | `LlmProvider`. Gemini와 mock |
 | `apps/api/src/cache/` | 메모리 캐시, Cloudflare KV 어댑터, 해시 키 |
 | `apps/api/src/api/app.ts` | Hono 앱. 런타임 의존 없음. `/v1`, 전환용 `/api/v1`, CORS |
+| `apps/api/src/api/auth.ts`, `apps/api/src/auth/live.ts` | 프로덕션 인증. API 키(`bsk_live_<clientId>_<서명>`) → `POST /v1/auth/token` → 1시간 토큰 → `Authorization: Bearer`. DB 없이 Worker 시크릿 `API_KEY_SIGNING_SECRET` 하나로 서명·검증한다 |
+| `apps/api/src/reading/personas.ts` | 페르소나 등록부. 말투는 `persona-voice.ts`, 전용 검사는 `persona-checks.ts`. 일일 풀이는 `daily*.ts` |
+| `apps/api/src/sandbox/`, `apps/api/src/staging.ts` | 스테이징 샌드박스 앱과 그 Worker 엔트리. 모델 코드(`llm/`, `reading/service.ts`)를 import하지 않는다 |
 | `apps/api/src/node.ts` | Node 서버. `.env`를 읽는다 |
 | `apps/api/src/index.ts` | Workers `fetch` 핸들러 |
 | `apps/api/src/eval/run.ts` | `npm run eval`. 리포트는 `apps/api/reports/` |
-| `apps/web/` | 화면. `index.html`, `read.html`, `compatibility.html`, `src/`, `public/` |
+| `apps/web/` | 화면. `index.html`, `read.html`, `compatibility.html`, `src/`, `public/`. `worker/`는 `/v1/*`을 API로 넘기는 Worker |
 | `fixtures/` | 페르소나 15명과 manseryeok 기대 기둥, 그 로더 `load.ts` |
 | `docs/` | 상품, 계산 규칙, 스키마, 배포, 디자인, 로드맵 |
 
@@ -85,23 +91,23 @@ LLM_PROVIDER=mock npm run eval
 
 Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PROVIDER=gemini`이면 eval은 종료한다.
 
-한 워크스페이스만 돌릴 때는 `npm test -w apps/api`처럼 `-w`를 쓴다. API Worker 번들은 `apps/api/src/index.ts`만 들어가면 된다. `node.ts`, `env.ts`, `eval/`은 Node 전용이라 워커 엔트리에서 import하지 않는다. 화면은 `apps/web`이고 `npm run build`가 `apps/web/dist`를 만든다. Worker는 둘이고(`byeolsamak-api`, `byeolsamak`) 설정은 각 앱의 `wrangler.jsonc`다. 배포 방식은 [docs/deployment.md](docs/deployment.md).
+한 워크스페이스만 돌릴 때는 `npm test -w apps/api`처럼 `-w`를 쓴다. API Worker 번들은 `apps/api/src/index.ts`만 들어가면 된다. `node.ts`, `env.ts`, `eval/`은 Node 전용이라 워커 엔트리에서 import하지 않는다. 화면은 `apps/web`이고 `npm run build`가 `apps/web/dist`를 만든다. 프로덕션 Worker는 둘이고(`byeolsamak-api`, `byeolsamak`) 설정은 각 앱의 `wrangler.jsonc`다. 스테이징 샌드박스(`byeolsamak-api-staging`)의 설정은 `apps/api/wrangler.staging.jsonc`다. 배포 방식은 [docs/deployment.md](docs/deployment.md).
 
 ## 규칙
 
 - 모델에게 연주·월주·일주·시주·오행 개수·대운·세운·월운을 계산하게 하지 않는다. `calculateChart()` 결과를 프롬프트에 넣고, 그 값만 인용하게 한다.
 - 풀이 JSON의 `factLine`은 서버가 만든 문자열과 같아야 한다. 본문의 한자 간지는 차트 허용 목록 안에 있어야 한다. `연주`·`월주`·`일주`·`시주` 바로 뒤의 간지는 한자든 한글(`일주 을사`)이든 그 사람의 원국과 같아야 한다. 오행 개수는 `오행 목 N 화 N 토 N 금 N 수 N`, `목 N개, 화 N개, …`, `목이 N개` 어느 꼴이든 차트와 같아야 한다. 이 검사는 맞는 문장을 거절하지 않는 쪽으로 둔다(`시주는 정해지지 않았어요`, `일주가 정미년을 만나면`, `금 기운은 6개월`은 주장이 아니다). 무엇을 주장으로 읽는지는 [docs/reading-schema.md](docs/reading-schema.md). 틀리면 한 번 재시도하고, 또 틀리면 502다. 502의 message는 고정 문장이고, 검증 사유는 로그(`reading_invalid`)에만 남긴다.
-- Gemini 호출은 `responseMimeType: application/json`과 zod에서 만든 `responseSchema`를 같이 보낸다. 검증 전에 `content`→`body` 같은 별칭을 고친다. 기본 모델은 `gemini-3.8-flash`이고, 2026-12-31까지 소개 단가는 입력 $0.75, 출력 $3.75 / 100만 토큰이다.
+- Gemini 호출은 `responseMimeType: application/json`과 zod에서 만든 `responseSchema`를 같이 보낸다. 검증 전에 `content`→`body` 같은 별칭을 고친다. 기본 모델은 `gemini-4-hydrogen`이고, 유료 단가는 입력 $1.50, 출력 $7.50 / 100만 토큰이다.
 - 2027년 세는나이가 15세 미만이면 연애, 크리스마스 연애, 돈·일의 투자·계약을 친구·가족·공부·용돈으로 바꾼다. 그 표현이 본문에 남으면 재시도한다.
 - `christmas-love`의 근거는 2027 세운이 아니라 2026년 12월 24·25일이 드는 세운(丙午)과 월운(庚子)이다. `facts.ts`의 `크리스마스` 줄이 엔진 값(`fortune2027.previousJeol`, `tenGods2027`)으로 적는다. 이틀의 일진은 싣지 않고, 이틀의 차이를 간지로 설명하지 않게 한다.
 - 2027 달별 칸은 `keyword`, `score`, `body`다. 본편의 `body`는 4문장(흐름 2문장 + 해 볼 일 2문장)이다. `areas` 없이 한 번에 받는 본편을 새로 만들면 그때는 조언 한 문장이다. 절기와 간지를 달별 문장에 다시 적지 않는다(십신 이름은 쓴다). 본문은 해요체다. intro는 손님마다 다르게 연다.
 - 긴 본편은 길게 읽어 준다는 것이 상품의 약속이다. 다섯 주제의 본편이 모두 긴 본편이다: 달 표가 있는 `new-year-2027`, `love-2027`, `money-work-2027`은 약 5,000자, `natal`은 약 3,500자, `christmas-love`는 약 3,000자. 조각(`opening`: 여는 말·열쇠말·총평·타고난 결·행운, `areas`: 영역 칸, `months`: 열두 달·좋은 때와 조심할 때)을 동시에 부른다. 달 표가 없는 두 주제는 `months` 조각이 없다. 한 번에 받으면 시한 45초에 닿는다. 칸의 `id`와 제목은 서버가 붙이고, 칸마다 `basis`(근거 한 줄)를 받는다. 스키마는 칸 길이의 아래쪽도 본다. 한 조각이 실패해도 통과한 조각은 캐시에 남아, 다시 부르면 실패한 조각만 새로 받는다. 미리보기와 궁합은 한 번에 받는다. Gemini 실측(2026-12-03, 주제마다 15건)은 지연 중앙값 21~25초, 건당 달 표가 있는 주제 약 125~130원, 없는 주제 약 85원이다. 조각 하나가 20초를 넘기므로 재시도가 든 건은 40초 안팎까지 가서 시한에 가깝다. 숫자와 실패한 건은 [docs/reading-schema.md](docs/reading-schema.md)의 ‘긴 본편’.
 - 여울이 말투는 intro와 outro에만 둔다. 본문은 해요체의 풀이다. 노란 털, 초록 옷으로 여울이를 그리지 않는다. 화면의 앞 이름은 별사막과 여울이. 여담은 푸터의 시리즈 표기이고, 상품 이름이 아니다. 자세한 말은 [docs/product.md](docs/product.md).
-- 화면의 공개 오리진은 `APP_BASE_URL`이다. 프로덕션 값은 https://saju.yeodam.ai. API는 https://api.saju.yeodam.ai 이고, 화면은 빌드할 때의 `VITE_API_BASE_URL`로 그 주소를 부른다. CORS는 `CORS_ALLOW_ORIGINS`(쉼표 구분)에 적힌 출처만 허용한다. 기본값은 `https://saju.yeodam.ai,http://localhost:5173,http://127.0.0.1:5173`. 그 밖의 출처에는 CORS 헤더를 붙이지 않는다. `*`는 쓰지 않는다. byeolsamak.com은 프로덕션 주소가 아니다.
+- 화면의 공개 오리진은 `APP_BASE_URL`이다. 프로덕션 값은 https://saju.yeodam.ai. API는 https://api.saju.yeodam.ai 이다. 프로덕션 화면은 같은 출처 `/v1`로 부르고(`apps/web/.env.production`의 `VITE_API_BASE_URL`은 비어 있다), 화면 Worker가 서버 쪽에서 토큰을 붙여 API로 넘긴다. 브라우저에 API 키나 토큰을 두지 않는다. 프로덕션 API의 CORS는 `CORS_ALLOW_ORIGINS`(쉼표 구분)에 적힌 출처만 허용한다. 기본값은 `https://saju.yeodam.ai,http://localhost:5173,http://127.0.0.1:5173`. 그 밖의 출처에는 CORS 헤더를 붙이지 않는다. `*`는 쓰지 않는다(스테이징 샌드박스만 예외다: 쿠키가 없고 데모 키가 공개라 `*`를 받는다). byeolsamak.com은 프로덕션 주소가 아니다.
 - 계산 기본값은 진태양시 + 자정 일 경계 + 한국 과거 표준시/서머타임이다. 진태양시를 꺼도 과거 표준시는 유지된다. `raw`(입력을 무조건 UTC+9로 읽는 모드)는 제공하지 않는다. 규칙은 [docs/manseryeok.md](docs/manseryeok.md).
 - 새 캠페인, 결제, 회원, DB를 이 단계에서 붙이지 않는다. 붙일 때도 `apps/api`에는 결제·원장 로직을 넣지 않는다.
 - 비밀 값을 로그, 테스트, 커밋, 프롬프트 예시에 넣지 않는다.
-- Reading API는 받은 개인 정보(닉네임, 성별, 생년월일, 시간, 출생지)를 남기지도 돌려주지도 않는다. 다른 서비스가 삭제 요청을 받았을 때 이쪽에 지울 것이 없어야 한다. 응답의 `charts`는 `chartView()`(`apps/api/src/api/app.ts`)가 고른 계산 결과(`pillars`, `elements`, `caveats`, `uncertain`)뿐이고, 엔진의 `Chart`를 통째로 싣지 않는다. 요청을 가리키는 값은 서버가 만든 `requestId`(본문과 `x-request-id` 헤더)다. 부른 쪽이 보낸 ID는 쓰지 않는다. 로그에는 `requestId`와 사건만 남긴다. 오류 문장, caveat, 로그에 받은 값이나 네 기둥을 되적지 않는다(`ChartError.publicMessage`, `inputError()`, `logReason`). 닉네임은 풀이 문장 안에서만 나오고, 캐시에는 닉네임 대신 손님 라벨이 든 풀이가 해시 키로 들어간다.
+- Reading API는 받은 개인 정보(닉네임, 성별, 생년월일, 시간, 출생지)를 남기지도 돌려주지도 않는다. 다른 서비스가 삭제 요청을 받았을 때 이쪽에 지울 것이 없어야 한다. 응답의 `charts`는 `chartView()`(`apps/api/src/api/app.ts`)가 고른 계산 결과(`pillars`, `elements`, `caveats`, `uncertain`)뿐이고, 엔진의 `Chart`를 통째로 싣지 않는다. 요청을 가리키는 값은 서버가 만든 `requestId`(본문과 `x-request-id` 헤더)다. 부른 쪽이 보낸 ID는 쓰지 않는다. 로그에는 `requestId`와 사건만 남긴다. 오류 문장, caveat, 로그에 받은 값이나 네 기둥을 되적지 않는다(`ChartError.publicMessage`, `inputError()`, `logReason`). 닉네임은 풀이 문장 안에서만 나오고, 캐시에는 닉네임 대신 손님 라벨이 든 풀이가 해시 키로 들어간다. 일일 풀이, 인증 오류, 스테이징 샌드박스, 화면 Worker의 오류도 같은 규칙을 따른다(샌드박스 풀이의 `requestId`만 시드에서 만든다. 같은 요청에 같은 바이트를 돌려주기 위해서다).
 
 ## 주제를 추가하는 법
 
@@ -113,19 +119,24 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 
 궁합은 주제가 아니라 `POST /v1/readings/compatibility`다. 두 차트를 평균내지 않는다.
 
+일일 풀이도 주제가 아니라 `POST /v1/readings/daily`다. `THEME_IDS`와 `GET /v1/themes`에 넣지 않는다(화면이 버튼으로 그리지 않는다). 이 경로에서만 `gender`, `birthplace`, `nickname`이 선택이고 `time` 대신 시진(`hourBranch`)을 받는다. 그날의 일진과 오행(`today`)은 `calculateToday()`가, 원국은 `calculateDailyChart()`가 만든다. 대운은 계산하지 않는다. `line` 60자, `body` 200자를 넘으면 자르지 않고 한 번 다시 받고, 또 넘으면 502다. 프롬프트를 고치면 `DAILY_PROMPT_VERSION`(`apps/api/src/version.ts`)만 올린다. 모양은 [docs/reading-schema.md](docs/reading-schema.md).
+
 ## 테스트
 
 - `packages/saju-engine/test/calc.test.ts`는 `fixtures/golden.json`과 기둥, 대운 방향, 대운수, 양력 날짜를 비교한다. 진태양시를 끈 경우와 야자시 세 관법도 본다.
 - `apps/api/test/reading.test.ts`는 스키마, 거짓 간지 거절, 재시도 한 번, 두 번째 실패, HTTP, 캐시 히트를 본다. 재시도·시한·캐시 같은 서비스의 동작은 한 번에 받는 풀이(미리보기, 궁합)로 본다. 본편은 조각으로 받으므로 정해 둔 응답 하나로는 통과하지 못한다.
 - `apps/api/test/parts.test.ts`는 긴 본편을 본다: 주제마다 조각이 둘인지 셋인지, 조각을 동시에 부르는지, 칸의 순서와 제목, 조각별 재시도, 한 조각이 실패했을 때 나머지가 캐시에 남는지, 어린 손님의 영역 칸과 그 제목에 어른 낱말이 없는지, 주제별 문구, 응답의 `outline`. 다섯 주제 × 어른·어린 손님의 mock 조각이 스키마와 검사를 통과하는지도 여기서 본다.
 - `apps/api/test/http.test.ts`는 `/v1`과 `/api/v1` 별칭, 응답이 contracts 스키마와 맞는지, CORS 허용 출처와 거부 출처를 본다. 응답·오류·로그·캐시에 받은 개인 정보가 없는지도 여기서 본다(`personal data`). 응답에 필드를 더하면 이 테스트가 먼저 막는다.
+- `apps/api/test/daily.test.ts`와 `packages/saju-engine/test/daily.test.ts`는 일일 풀이(프로덕션 앱과 샌드박스), 시진으로 세운 시주, 없는 음력 날짜의 400, 일일 풀이의 캐시 키와 골든(`apps/api/fixtures/sandbox-golden-daily.json`)을 본다.
+- `apps/api/test/live-auth.test.ts`는 프로덕션의 키 → 토큰 → Bearer 인증을, `apps/api/test/personas.test.ts`는 페르소나 등록부·권한·사락 검사와 기본 풀이의 프롬프트 해시를, `apps/api/test/sandbox.test.ts`는 스테이징 샌드박스와 그 골든을 본다. `apps/web/test/worker.test.ts`는 화면 Worker가 `/v1/*`을 넘기는 방식을 본다.
+- 샌드박스 골든(`apps/api/fixtures/sandbox-golden*.json`)의 `expect`는 손으로 고치지 않는다. 응답 모양이나 계산 버전을 일부러 바꿨을 때 `UPDATE_GOLDEN=1 npx vitest run test/sandbox.test.ts test/personas.test.ts`, `UPDATE_GOLDEN_DAILY=1 npx vitest run test/daily.test.ts`로 다시 만들고, `daily.test.ts`가 적어 둔 두 파일의 해시를 같이 고친다.
 - 화면은 스크린샷으로 본다. 방법은 `byeolsamak-design` 스킬의 검증 절.
 - 골든값을 바꿀 때는 saju-verify를 따로 돌린 결과로만 바꾼다. 기억으로 기둥을 고치지 않는다.
 - eval 리포트의 mock 숫자는 Gemini 실측이 아니다. 배너를 지우지 않는다.
 
 ## 비밀
 
-- 키는 `.env`(저장소 루트 또는 `apps/api/`) 또는 `byeolsamak-api`의 Workers secret에만 둔다. `.env`는 gitignore다. `.env.example`의 키는 빈 칸이다. `apps/web/.env.production`은 공개 값(`VITE_API_BASE_URL`)만 담고 커밋한다. `VITE_`로 시작하는 값은 브라우저에 그대로 나가므로 비밀을 넣지 않는다.
+- 키는 `.env`(저장소 루트 또는 `apps/api/`) 또는 Workers secret에만 둔다. Worker 시크릿은 `byeolsamak-api`의 `GEMINI_API_KEY`·`API_KEY_SIGNING_SECRET`, `byeolsamak`(화면)의 `SAJU_API_KEY`다. 발급한 API 키(`bsk_live_…`)와 서명 시크릿을 문서, 테스트, 커밋에 적지 않는다. 시크릿을 바꾸면 모든 키와 토큰이 무효가 된다. `.env`는 gitignore다. `.env.example`의 키는 빈 칸이다. `apps/web/.env.production`은 공개 값(`VITE_API_BASE_URL`)만 담고 커밋한다. `VITE_`로 시작하는 값은 브라우저에 그대로 나가므로 비밀을 넣지 않는다.
 - Gemini 호출은 `x-goog-api-key` 헤더를 쓴다. 키를 쿼리스트링에 붙이지 않는다.
 - 오류 본문을 자를 때도 키를 로그에 찍지 않는다.
 - `loadDotEnv()`는 이미 있는 환경 변수를 덮지 않는다.

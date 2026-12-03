@@ -1,6 +1,7 @@
-import { errorResponseSchema, healthResponseSchema, readingResponseSchema, themesResponseSchema } from '@byeolsamak/contracts'
+import { dailyReadingResponseSchema, errorResponseSchema, healthResponseSchema, readingResponseSchema, themesResponseSchema } from '@byeolsamak/contracts'
 import { describe, expect, it } from 'vitest'
 import { createApp } from '../src/api/app.js'
+import { signLiveApiKey } from '../src/auth/live.js'
 import { DEFAULT_CORS_ORIGINS, corsOriginsFromEnv } from '../src/api/cors.js'
 import { MemoryCache } from '../src/cache/memory.js'
 import { MockProvider } from '../src/llm/mock.js'
@@ -259,7 +260,9 @@ describe('personal data', () => {
       const text = await response.text()
       const json = JSON.parse(text) as Record<string, unknown> & { requestId: string; charts: Array<Record<string, unknown>>; reading: unknown }
       // 응답에는 계약에 적힌 필드만 있다. outline은 긴 본편이 있는 주제에만 온다(칸 제목뿐이다). 궁합에는 없다.
-      expect(Object.keys(json).sort()).toEqual(Object.keys(readingResponseSchema.shape).filter((key) => long || key !== 'outline').sort())
+      // persona는 요청에 적었을 때만, environment·sandboxTemplateVersion·seed는 스테이징 샌드박스만 싣는다.
+      const absent = ['persona', 'environment', 'sandboxTemplateVersion', 'seed', ...(long ? [] : ['outline'])]
+      expect(Object.keys(json).sort()).toEqual(Object.keys(readingResponseSchema.shape).filter((key) => !absent.includes(key)).sort())
       for (const chart of json.charts) expect(Object.keys(chart).sort()).toEqual(['caveats', 'elements', 'pillars', 'uncertain'])
       expect(json.requestId).toMatch(UUID)
       expect(response.headers.get('x-request-id')).toBe(json.requestId)
@@ -354,6 +357,64 @@ describe('personal data', () => {
     const kept = JSON.stringify([logs, stored])
     expect(stored).toHaveLength(1)
     for (const value of [...RECEIVED, '은하수', '도토리']) expect(kept, value).not.toContain(value)
+  })
+
+  it('applies the same rule to the daily reading, the persona errors and the token path', async () => {
+    const SECRET = 'test-http-secret-not-real'
+    const logs: Array<Record<string, unknown>> = []
+    const stored: Array<[string, string]> = []
+    const cache = new MemoryCache()
+    const spy = { get: (key: string) => cache.get(key), set: (key: string, value: string, ttl: number) => (stored.push([key, value]), cache.set(key, value, ttl)) }
+    const app = createApp({ provider: new MockProvider(), cache: spy, auth: { signingSecret: SECRET }, log: (entry) => logs.push(entry) })
+    const apiKey = await signLiveApiKey(SECRET, 'partner-app')
+    const issued = await send(app, '/v1/auth/token', { api_key: apiKey })
+    const token = ((await issued.json()) as { access_token: string }).access_token
+    const call = (path: string, payload: unknown, bearer = token) =>
+      app.request(path, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${bearer}` }, body: JSON.stringify(payload) })
+    // 지어낸 입력이다. 음력 1990-04-21, 미시, 출생지와 성별까지 보낸다.
+    const who = { nickname: '도토리', gender: 'male', calendar: 'lunar', date: '1990-04-21', hourBranch: '未', birthplace: { name: '목포', longitude: 126.392 } }
+    const sent = ['1990-04-21', '1990', '04-21', '목포', '126.392', '"male"']
+
+    const response = await call('/v1/readings/daily', { on: '2026-12-01', person: who })
+    expect(response.status).toBe(200)
+    const text = await response.text()
+    const json = JSON.parse(text) as Record<string, unknown> & { requestId: string; charts: Array<Record<string, unknown>>; reading: { factLine: string } }
+    dailyReadingResponseSchema.parse(json)
+    const absent = ['persona', 'environment', 'sandboxTemplateVersion', 'seed']
+    expect(Object.keys(json).sort()).toEqual(Object.keys(dailyReadingResponseSchema.shape).filter((key) => !absent.includes(key)).sort())
+    expect(Object.keys(json.charts[0]).sort()).toEqual(['caveats', 'elements', 'pillars', 'uncertain'])
+    expect(json.requestId).toMatch(UUID)
+    expect(response.headers.get('x-request-id')).toBe(json.requestId)
+    for (const value of sent) expect(text, value).not.toContain(value)
+    // 닉네임은 사실 줄에만 있다.
+    expect(json.reading.factLine.startsWith('도토리 사주 ')).toBe(true)
+    expect(JSON.stringify({ ...json, reading: null })).not.toContain('도토리')
+
+    // 오류: 없는 음력 날짜, 달력에 없는 on, 쓸 수 없는 페르소나, 틀린 토큰. 모두 요청 ID가 있고 받은 값을 되풀이하지 않는다.
+    const errors: Array<[Response, number, string]> = [
+      [await call('/v1/readings/daily', { on: '2026-12-01', person: { ...who, date: '1990-04-30', isLeapMonth: true } }), 400, 'invalid_chart'],
+      [await call('/v1/readings/daily', { on: '2026-02-30', person: who }), 400, 'invalid_chart'],
+      [await call('/v1/readings/daily', { on: '2026-12-01', person: who, persona: 'born-1990-04-21' }), 400, 'unknown_persona'],
+      [await call('/v1/readings/daily', { on: '2026-12-01', person: who }, apiKey), 401, 'api_key_not_token'],
+      [await send(app, '/v1/auth/token', { api_key: `${apiKey}x` }), 401, 'invalid_api_key'],
+      [await send(app, '/v1/readings/daily', { on: '2026-12-01', person: who }), 401, 'missing_token'],
+    ]
+    for (const [failed, status, code] of errors) {
+      expect(failed.status, code).toBe(status)
+      const failedText = await failed.text()
+      const parsed = errorResponseSchema.parse(JSON.parse(failedText))
+      expect(parsed.error.code).toBe(code)
+      expect(Object.keys(JSON.parse(failedText))).toEqual(['error', 'requestId'])
+      expect(failed.headers.get('x-request-id')).toBe(parsed.requestId)
+      for (const value of [...sent, '도토리', '04-30', 'born', apiKey]) expect(failedText, `${code}: ${value}`).not.toContain(value)
+    }
+
+    // 로그에는 요청 ID와 사건, 클라이언트 id뿐이다. 캐시에는 문장만 있다.
+    expect(logs.length).toBeGreaterThan(0)
+    for (const entry of logs) expect(entry.requestId, String(entry.event)).toMatch(UUID)
+    const kept = JSON.stringify([logs, stored])
+    expect(stored).toHaveLength(1)
+    for (const value of [...sent, '도토리', apiKey, token]) expect(kept, value).not.toContain(value)
   })
 
   it('logs that the factLine was wrong without writing the pillars it should have been', async () => {

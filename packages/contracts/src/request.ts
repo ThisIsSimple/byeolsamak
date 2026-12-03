@@ -28,10 +28,17 @@ export const optionsSchema = z
   })
   .optional()
 
+/**
+ * intro·outro의 목소리를 고르는 페르소나 id. 없으면 기본(yeoul)이다. 쓸 수 있는 id는 `GET /v1/personas`가 알려 준다.
+ * 모르는 id와 허용되지 않은 id는 400 `unknown_persona`다(서버가 판단한다. 여기서는 문자열인지만 본다).
+ */
+const personaField = z.string().optional()
+
 export const readingBodySchema = z.object({
   person: personSchema,
   preview: z.boolean().optional(),
   options: optionsSchema,
+  persona: personaField,
 })
 
 export const compatibilityBodySchema = z.object({
@@ -39,9 +46,48 @@ export const compatibilityBodySchema = z.object({
   personB: personSchema,
   preview: z.boolean().optional(),
   options: optionsSchema,
+  persona: personaField,
 })
 
-export type PersonInput = z.infer<typeof personSchema>
+/** 시진(時辰)의 지지. 일일 풀이에서 태어난 시각 대신 보낼 수 있다. */
+export const HOUR_BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'] as const
+
+/**
+ * 일일 풀이(`POST /v1/readings/daily`)의 사람. 이 경로에서만 `nickname`, `gender`, `birthplace`가 선택이다.
+ * - `gender`: 받아도 대운을 계산하지 않는다(일일 풀이에는 대운이 없다).
+ * - `birthplace`가 없으면 진태양시 보정을 하지 않는다.
+ * - `hourBranch`: 시진, 또는 모르면 null. `time` 대신 보낸다. 칸이 있으면(null 포함) `time`보다 먼저다.
+ *   시진으로 받으면 일주는 입력한 날짜 그대로이고 진태양시 보정이 없다.
+ * - `time`도 `hourBranch`도 없으면 태어난 시각을 모르는 것으로 본다(`time: null`과 같다).
+ */
+export const dailyPersonSchema = z.object({
+  nickname: plainText(20).optional(),
+  gender: z.enum(['male', 'female']).optional(),
+  calendar: z.enum(['solar', 'lunar']),
+  isLeapMonth: z.boolean().optional(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '날짜는 YYYY-MM-DD'),
+  time: z.string().regex(/^\d{2}:\d{2}$/, '시간은 HH:mm').nullable().optional(),
+  hourBranch: z.enum(HOUR_BRANCHES).nullable().optional(),
+  birthplace: z
+    .object({
+      name: plainText(40),
+      longitude: z.number().gte(-180).lte(180).optional(),
+    })
+    .optional(),
+})
+
+/** `on`: 풀이할 날(한국 날짜). 모양만 여기서 본다. 없는 날짜와 범위 밖은 서버가 400 `invalid_chart`로 답한다. */
+export const dailyBodySchema = z.object({
+  on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '날짜는 YYYY-MM-DD'),
+  person: dailyPersonSchema,
+  preview: z.boolean().optional(),
+  options: optionsSchema,
+  persona: personaField,
+})
+
+export type DailyPersonInput = z.infer<typeof dailyPersonSchema>
+export type DailyBody = z.infer<typeof dailyBodySchema>
+export type PersonInput =z.infer<typeof personSchema>
 export type ReadingOptions = z.infer<typeof optionsSchema>
 export type ReadingBody = z.infer<typeof readingBodySchema>
 export type CompatibilityBody = z.infer<typeof compatibilityBodySchema>

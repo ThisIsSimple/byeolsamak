@@ -2,6 +2,7 @@ import { calculateChart, type Chart } from '@byeolsamak/saju-engine'
 import { readingResponseSchema } from '@byeolsamak/contracts'
 import { describe, expect, it, vi } from 'vitest'
 import { createApp } from '../src/api/app.js'
+import { signLiveApiKey } from '../src/auth/live.js'
 import { readingCacheKey, sha256Hex, stableStringify } from '../src/cache/key.js'
 import { MemoryCache } from '../src/cache/memory.js'
 import worker from '../src/index.js'
@@ -254,16 +255,27 @@ describe('keeping a generation alive', () => {
   })
 
   it('passes the Workers execution context through the Worker entry', async () => {
-    const env = { LLM_PROVIDER: 'mock' }
+    // Worker 엔트리는 늘 토큰 인증을 건다(시크릿이 없을 때 닫히는 것은 live-auth.test.ts가 본다). 앱은 isolate에서 한 번만 만든다.
+    const secret = 'test-worker-secret-not-real'
+    const env = { LLM_PROVIDER: 'mock', API_KEY_SIGNING_SECRET: secret }
     const { kept, ctx } = workerContext()
-    const first = await worker.fetch(post('/v1/readings/natal', { person, preview: true }), env, ctx)
+    const issued = await worker.fetch(post('/v1/auth/token', { api_key: await signLiveApiKey(secret, 'saju-web') }), env, ctx)
+    const { access_token: token } = (await issued.json()) as { access_token: string }
+    const authed = (path: string, body: unknown) => {
+      const request = post(path, body)
+      request.headers.set('authorization', `Bearer ${token}`)
+      return request
+    }
+    // 토큰 발급은 맡기는 것이 없다.
+    expect(kept).toHaveLength(0)
+    const first = await worker.fetch(authed('/v1/readings/natal', { person, preview: true }), env, ctx)
     expect(first.status).toBe(200)
     expect(readingResponseSchema.parse(await first.json())).toMatchObject({ cache: 'miss', provider: 'mock', sample: true })
     // ctx를 넘기지 않으면 생성이 waitUntil에 걸리지 않는다.
     expect(kept).toHaveLength(1)
     await expect(Promise.all(kept)).resolves.toHaveLength(1)
 
-    const again = await worker.fetch(post('/v1/readings/natal', { person, preview: true }), env, ctx)
+    const again = await worker.fetch(authed('/v1/readings/natal', { person, preview: true }), env, ctx)
     expect(((await again.json()) as { cache: string }).cache).toBe('hit')
     expect(kept).toHaveLength(1)
     // 풀이가 아닌 경로는 맡기는 것이 없다.

@@ -32,10 +32,10 @@ API는 `apps/api/.env`와 저장소 루트의 `.env`를 읽는다. `.env`의 `GE
 | 변수 | 의미 |
 | --- | --- |
 | `GEMINI_API_KEY` | Gemini 키. 비어 있으면 mock |
-| `GEMINI_MODEL` | 기본 `gemini-3.8-flash`. `gemini-2.5-flash`는 새 키에서 404 |
+| `GEMINI_MODEL` | 기본 `gemini-4-hydrogen` |
 | `LLM_PROVIDER` | `mock` 또는 `gemini`. 비우면 키가 있을 때만 gemini |
-| `GEMINI_INPUT_USD_PER_MTOK` | 추정 단가, USD / 100만 입력 토큰. 기본 0.75 (2026-12-31까지 소개 단가) |
-| `GEMINI_OUTPUT_USD_PER_MTOK` | 추정 단가, USD / 100만 출력 토큰. 기본 3.75 |
+| `GEMINI_INPUT_USD_PER_MTOK` | 추정 단가, USD / 100만 입력 토큰. 기본 1.50 (`gemini-4-hydrogen` 유료 단가) |
+| `GEMINI_OUTPUT_USD_PER_MTOK` | 추정 단가, USD / 100만 출력 토큰. 기본 7.50 |
 | `USD_KRW` | 추정 환율. 기본 1400 |
 | `PORT` | Node 서버 포트. 기본 3000 |
 | `CACHE_TTL_SECONDS` | 풀이 캐시 TTL. 기본 7일 |
@@ -89,10 +89,10 @@ LLM_PROVIDER=mock npm run eval
 npm run eval
 ```
 
-한 줄로 돌리고 기본 Flash 모델을 지정하려면:
+한 줄로 돌리고 모델을 지정하려면(기본값과 같다):
 
 ```bash
-GEMINI_API_KEY="여기에_키" GEMINI_MODEL="gemini-3.8-flash" LLM_PROVIDER="gemini" npm run eval
+GEMINI_API_KEY="여기에_키" GEMINI_MODEL="gemini-4-hydrogen" LLM_PROVIDER="gemini" npm run eval
 ```
 
 주제를 줄이려면:

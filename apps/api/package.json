@@ -8,6 +8,8 @@
     "dev": "tsx watch src/node.ts",
     "start": "tsx src/node.ts",
     "build": "wrangler deploy --dry-run --outdir dist",
+    "build:staging": "wrangler deploy --dry-run --config wrangler.staging.jsonc --outdir dist-staging",
+    "golden:staging": "UPDATE_GOLDEN=1 vitest run test/sandbox.test.ts",
     "deploy:dry": "wrangler deploy --dry-run --outdir dist",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",

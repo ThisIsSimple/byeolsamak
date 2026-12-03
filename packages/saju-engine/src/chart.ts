@@ -2,6 +2,7 @@
  * 사주 계산. 간지는 manseryeok@2.0.0만 만든다.
  * 연주는 입춘, 월주는 절(節), 한국 과거 표준시·서머타임은 항상 켠다.
  * 진태양시(경도+균시차)는 기본 켜짐. 시간을 모르면 12:00으로 연·월·일주만 잡고 시주는 null.
+ * 예외 하나: 일일 풀이가 시진(hourBranch)만 받았을 때의 시주는 일간과 시진으로 여기서 세운다(오서둔, hourPillarOf).
  */
 import {
   EARTHLY_BRANCHES,
@@ -11,8 +12,13 @@ import {
   calculateFourPillars,
   equationOfTimeMinutes,
   getBranchTenGod,
+  getEarthlyBranchElement,
+  getEarthlyBranchYinYang,
+  getHeavenlyStemElement,
+  getHeavenlyStemYinYang,
   getSolarTerm,
   getTenGod,
+  isValidSolarDate,
   lunarToSolar,
   solarToLunar,
   type BirthInfo,
@@ -244,16 +250,33 @@ export interface Chart {
   }
 }
 
-export function calculateChart(request: BirthRequest, options: CalcOptions = {}): Chart {
+interface CoreRequest {
+  gender?: 'male' | 'female'
+  calendar: 'solar' | 'lunar'
+  isLeapMonth?: boolean
+  date: string
+  time: string | null
+  hourBranch?: HourBranch
+  birthplace?: { name: string; longitude?: number }
+}
+
+/**
+ * 원국(네 기둥, 표면 오행, 전제)까지의 계산. calculateChart와 calculateDailyChart가 같이 쓴다.
+ * daily가 false이고 출생지가 있고 hourBranch가 없으면 예전 calculateChart의 앞부분과 같은 값을 낸다.
+ */
+function computeCore(request: CoreRequest, options: CalcOptions, daily: boolean) {
   const date = parseDate(request.date)
-  const timeKnown = request.time !== null
-  const clock = timeKnown ? parseTime(request.time as string) : { hour: 12, minute: 0 }
+  // 시진으로 받으면 벽시계 시각은 모르는 것이다. 연·월·일주는 시간 모름과 같이 12:00으로 잡는다.
+  const branch = request.hourBranch ?? null
+  const clockKnown = branch === null && request.time !== null
+  const clock = clockKnown ? parseTime(request.time as string) : { hour: 12, minute: 0 }
   if (request.calendar === 'solar' && request.isLeapMonth) {
     throw new ChartError('윤달은 음력에서만 지정합니다.')
   }
-  const place = resolveLongitude(request.birthplace)
-  const trueSolarTime = options.trueSolarTime !== false
-  const dayBoundary = options.dayBoundary ?? 'midnight'
+  const place = request.birthplace ? resolveLongitude(request.birthplace) : null
+  // 출생지가 없거나 시진으로 받았으면 진태양시 보정을 하지 않는다.
+  const trueSolarTime = options.trueSolarTime !== false && place !== null && branch === null
+  const dayBoundary: DayBoundary = branch === null ? (options.dayBoundary ?? 'midnight') : 'midnight'
 
   let solar: { year: number; month: number; day: number }
   let lunar: { year: number; month: number; day: number; isLeapMonth: boolean }
@@ -269,6 +292,16 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
       '달력에 없는 날짜입니다. 음력이면 그 달의 날수와 윤달 여부를 확인해 주세요.',
     )
   }
+  // 음력 입력은 양력으로 바꾼 날을 다시 음력으로 되돌려 입력과 같은지 본다. 그 달에 없는 날, 그 해에 없는 윤달은 여기서 걸린다.
+  if (request.calendar === 'lunar') {
+    const leap = request.isLeapMonth === true
+    if (lunar.year !== date.year || lunar.month !== date.month || lunar.day !== date.day || lunar.isLeapMonth !== leap) {
+      throw new ChartError(
+        `없는 음력 날짜입니다: ${request.date}${leap ? ' 윤달' : ''}`,
+        '없는 음력 날짜입니다. 그 달의 날수와 윤달 여부를 확인해 주세요.',
+      )
+    }
+  }
 
   assertSupportedDate(solar)
 
@@ -283,11 +316,12 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
     day: wall.day,
     hour: wall.hour,
     minute: wall.minute,
-    gender: request.gender,
+    // 일일 풀이는 대운을 쓰지 않는다. gender를 넘기지 않으면 manseryeok이 대운을 계산하지 않는다.
+    gender: daily ? undefined : request.gender,
     dayBoundary,
     trueSolarTime: {
       // 135°E is the standard meridian. With equation-of-time off, this is legal clock only.
-      longitude: trueSolarTime ? place.longitude : 135,
+      longitude: trueSolarTime && place ? place.longitude : 135,
       applyEquationOfTime: trueSolarTime,
       applyHistoricalDst: true,
     },
@@ -300,13 +334,12 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
     const message = error instanceof Error ? error.message : '사주를 계산하지 못했습니다.'
     throw new ChartError(message, '사주를 계산하지 못했습니다.')
   }
-  if (!raw.luckPillars) throw new ChartError('대운을 계산하지 못했습니다.')
 
   const solarDate = ymd(solar.year, solar.month, solar.day)
   const lunarDate = `${ymd(lunar.year, lunar.month, lunar.day)}${lunar.isLeapMonth ? ' 윤달' : ''}`
 
   const instantMs = instantOfWallClock(wall)
-  const solarOffsetMinutes = trueSolarTime ? place.longitude * 4 + equationOfTimeMinutes(instantMs) : 540
+  const solarOffsetMinutes = trueSolarTime && place ? place.longitude * 4 + equationOfTimeMinutes(instantMs) : 540
   const solarTime = fieldsOf(Math.floor((instantMs + solarOffsetMinutes * 60_000) / 60_000) * 60_000)
   const dayShift = Math.round(
     (Date.UTC(solarTime.year, solarTime.month - 1, solarTime.day) - Date.UTC(solar.year, solar.month - 1, solar.day)) /
@@ -316,9 +349,12 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
   const year = toPillar(raw.year, raw.yearString, raw.yearHanja, raw.yearElement, raw.yearYinYang, raw.tenGods.year)
   const month = toPillar(raw.month, raw.monthString, raw.monthHanja, raw.monthElement, raw.monthYinYang, raw.tenGods.month)
   const day = toPillar(raw.day, raw.dayString, raw.dayHanja, raw.dayElement, raw.dayYinYang, raw.tenGods.day)
-  const hour = timeKnown
-    ? toPillar(raw.hour, raw.hourString, raw.hourHanja, raw.hourElement, raw.hourYinYang, raw.tenGods.hour)
-    : null
+  const hour =
+    branch !== null
+      ? hourPillarOf(raw.day.heavenlyStem, branch)
+      : clockKnown
+        ? toPillar(raw.hour, raw.hourString, raw.hourHanja, raw.hourElement, raw.hourYinYang, raw.tenGods.hour)
+        : null
 
   const elements = emptyElements()
   for (const pillar of [year, month, day, hour]) addElements(elements, pillar)
@@ -336,7 +372,11 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
         ? '23시부터 다음 날 일주로 본다.'
         : '23시는 일주를 당일로 두고 시주 천간만 다음 날 일간으로 본다.',
   ]
-  if (!timeKnown) {
+  if (branch !== null) {
+    caveats.push(
+      `태어난 시각 대신 시진(${branch}시)을 받았다. 일주는 입력한 날짜 그대로 두고, 시주는 일간과 시진으로 세웠다(오서둔). 진태양시 보정을 하지 않고, 子시에도 일주를 전날이나 다음 날로 옮기지 않는다. 연주와 월주는 그날 12:00 기준이다.`,
+    )
+  } else if (!clockKnown) {
     caveats.push('태어난 시간을 몰라 12:00으로 연·월·일주를 잡고 시주는 비웠다.')
   }
   if (resolved.skipped) {
@@ -344,39 +384,76 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
       '입력한 시각은 표준시·서머타임 전환으로 시계가 건너뛴 시각이다. 전환 전 시계로 적힌 것으로 보고 같은 순간의 시각으로 옮겨 읽었다.',
     )
   }
-  if (timeKnown && dayShift !== 0) {
+  if (clockKnown && dayShift !== 0) {
     caveats.push(
       `${trueSolarTime ? '진태양시' : '표준시'} 보정으로 태어난 시각이 자정을 넘어, 일주는 태어난 날의 ${dayShift < 0 ? '전날' : '다음 날'} 기준이다.`,
     )
   }
-  if (place.source === 'default-seoul') {
+  if (place === null) {
+    if (branch === null) caveats.push('출생지를 받지 않아 진태양시 보정을 하지 않았다.')
+  } else if (place.source === 'default-seoul') {
     caveats.push('출생지 경도가 없어 서울(126.978)로 잡았다.')
   }
 
-  const boundary = findBoundary(wall, timeKnown, birth, instantMs)
+  const boundary = findBoundary(wall, clockKnown, birth, instantMs)
   const uncertain: Chart['uncertain'] = []
   if (boundary) {
     const yearToo = boundary.before.year.hanja !== boundary.after.year.hanja
     if (yearToo) uncertain.push('year')
-    uncertain.push('month', 'daeun')
+    uncertain.push('month')
+    if (!daily) uncertain.push('daeun')
     const side = (value: BoundaryNote['before']) =>
       `${yearToo ? `연주 ${value.year.hanja}(${value.year.ko})·` : ''}월주 ${value.month.hanja}(${value.month.ko})`
     const usedSide = boundary.used === 'before' ? boundary.before : boundary.after
     const otherSide = boundary.used === 'before' ? boundary.after : boundary.before
     const usedWord = boundary.used === 'before' ? '전' : '후'
     const otherWord = boundary.used === 'before' ? '후' : '전'
-    const values = `차트는 ${boundary.term} ${usedWord} 값(${side(usedSide)})이다. ${boundary.term} ${otherWord}라면 ${side(otherSide)}이고 대운도 달라진다.`
+    const values = `차트는 ${boundary.term} ${usedWord} 값(${side(usedSide)})이다. ${boundary.term} ${otherWord}라면 ${side(otherSide)}${daily ? '이다.' : '이고 대운도 달라진다.'}`
     caveats.push(
       boundary.reason === 'unknown-time'
-        ? `태어난 날에 ${boundary.term} 절입이 있다. 시간을 몰라 12:00으로 잡았다. ${values}`
+        ? `태어난 날에 ${boundary.term} 절입이 있다. ${branch !== null ? '시진만 받아' : '시간을 몰라'} 12:00으로 잡았다. ${values}`
         : `출생 시각이 ${boundary.term} 절입과 ${TERM_TOLERANCE_MINUTES}분 안이라 절입표의 오차 범위다. ${values}`,
     )
   }
 
   assumptions.push(...caveats)
 
+  return {
+    timeKnown: hour !== null,
+    branch,
+    place,
+    trueSolarTime,
+    dayBoundary,
+    solar,
+    wall,
+    resolved,
+    raw,
+    solarDate,
+    lunarDate,
+    instantMs,
+    solarTime,
+    dayShift,
+    pillars: { year, month, day, hour },
+    elements,
+    assumptions,
+    caveats,
+    uncertain,
+    boundary,
+  }
+}
+
+export function calculateChart(request: BirthRequest, options: CalcOptions = {}): Chart {
+  const core = computeCore(request, options, false)
+  const { place, raw, solar, wall, trueSolarTime, dayBoundary, assumptions, caveats, uncertain, boundary } = core
+  const { solarDate, lunarDate, instantMs, solarTime, dayShift, resolved, elements } = core
+  const { year, month, day, hour } = core.pillars
+  const timeKnown = request.time !== null
+  if (!place) throw new ChartError('출생지를 읽지 못했습니다.')
+  const luck = raw.luckPillars
+  if (!luck) throw new ChartError('대운을 계산하지 못했습니다.')
+
   const dayStem = raw.day.heavenlyStem
-  const daeunPillars = raw.luckPillars.pillars.map((item) => {
+  const daeunPillars = luck.pillars.map((item) => {
     const ko = `${item.pillar.heavenlyStem}${item.pillar.earthlyBranch}`
     return {
       age: item.age,
@@ -442,12 +519,12 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
     elements,
     voidBranches: raw.voidBranches.map((branch) => ({ ko: branch, hanja: hanjaBranch(branch) })),
     daeun: {
-      forward: raw.luckPillars.forward,
-      label: raw.luckPillars.forward ? '순행' : '역행',
-      startAge: raw.luckPillars.startAge,
-      startYears: raw.luckPillars.startYears,
-      startMonths: raw.luckPillars.startMonths,
-      startDays: raw.luckPillars.startDays,
+      forward: luck.forward,
+      label: luck.forward ? '순행' : '역행',
+      startAge: luck.startAge,
+      startYears: luck.startYears,
+      startMonths: luck.startMonths,
+      startDays: luck.startDays,
       pillars: daeunPillars,
       activeIn2027: {
         year: FORTUNE_YEAR,
@@ -470,22 +547,198 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
   }
 }
 
+/** 시진(時辰)의 지지. 일일 풀이에서 태어난 시각 대신 받는다. */
+export const HOUR_BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'] as const
+export type HourBranch = (typeof HOUR_BRANCHES)[number]
+
+/** 일일 풀이의 사람. gender, birthplace, nickname이 없어도 된다. time 대신 hourBranch를 줄 수 있고, 둘 다 있으면 hourBranch가 먼저다. */
+export interface DailyBirthRequest {
+  nickname?: string
+  gender?: 'male' | 'female'
+  calendar: 'solar' | 'lunar'
+  isLeapMonth?: boolean
+  date: string
+  /** HH:mm, 또는 모르면 null. */
+  time: string | null
+  /** 시진. 있으면 time을 보지 않는다. 일주는 입력한 날짜 그대로이고 진태양시 보정이 없다. */
+  hourBranch?: HourBranch
+  /** 없으면 진태양시 보정을 하지 않는다. */
+  birthplace?: { name: string; longitude?: number }
+}
+
+/** 일일 풀이의 차트. 원국과 전제만 있다. 대운, 2027 세운·월운은 없다(gender가 있어도 계산하지 않는다). */
+export interface DailyChart {
+  engine: typeof ENGINE
+  nickname?: string
+  gender?: 'male' | 'female'
+  /** 시주가 있다(시각이나 시진을 받았다). */
+  timeKnown: boolean
+  input: {
+    calendar: 'solar' | 'lunar'
+    isLeapMonth: boolean
+    date: string
+    time: string | null
+    hourBranch: HourBranch | null
+    birthplace: { name: string; longitude: number; source: LongitudeSource } | null
+  }
+  options: Chart['options']
+  assumptions: string[]
+  caveats: string[]
+  uncertain: Array<'year' | 'month'>
+  boundary: BoundaryNote | null
+  solarDate: string
+  lunarDate: string
+  clock: Chart['clock']
+  pillars: Chart['pillars']
+  elements: Chart['elements']
+  voidBranches: Chart['voidBranches']
+}
+
+export function calculateDailyChart(request: DailyBirthRequest, options: CalcOptions = {}): DailyChart {
+  const core = computeCore(request, options, true)
+  const { place, wall } = core
+  return {
+    engine: ENGINE,
+    ...(request.nickname === undefined ? {} : { nickname: request.nickname }),
+    ...(request.gender === undefined ? {} : { gender: request.gender }),
+    timeKnown: core.timeKnown,
+    input: {
+      calendar: request.calendar,
+      isLeapMonth: request.calendar === 'lunar' && request.isLeapMonth === true,
+      date: request.date,
+      time: core.branch === null ? request.time : null,
+      hourBranch: core.branch,
+      birthplace:
+        place && request.birthplace
+          ? { name: request.birthplace.name, longitude: place.longitude, source: place.source }
+          : null,
+    },
+    options: {
+      trueSolarTime: core.trueSolarTime,
+      dayBoundary: core.dayBoundary,
+      historicalClock: true,
+      elementCount: 'stem-plus-branch',
+      yearBoundary: '입춘',
+      monthBoundary: '절',
+    },
+    assumptions: core.assumptions,
+    caveats: core.caveats,
+    uncertain: core.uncertain.filter((key): key is 'year' | 'month' => key !== 'daeun'),
+    boundary: core.boundary,
+    solarDate: core.solarDate,
+    lunarDate: core.lunarDate,
+    clock: {
+      wall: formatWall(wall),
+      utcOffsetMinutes: (Date.UTC(wall.year, wall.month - 1, wall.day, wall.hour, wall.minute) - core.instantMs) / 60_000,
+      instantIso: new Date(core.instantMs).toISOString(),
+      solarTime: formatWall(core.solarTime),
+      dayShift: core.dayShift,
+      skippedWallClock: core.resolved.skipped,
+    },
+    pillars: core.pillars,
+    elements: core.elements,
+    voidBranches: core.raw.voidBranches.map((item) => ({ ko: item, hanja: hanjaBranch(item) })),
+  }
+}
+
+/**
+ * 오서둔(五鼠遁): 일간과 시진의 지지로 시주를 세운다.
+ * 甲·己일은 甲子시, 乙·庚일은 丙子시, 丙·辛일은 戊子시, 丁·壬일은 庚子시, 戊·癸일은 壬子시에서 시작한다.
+ * manseryeok이 시각으로 내는 시주와 같은 표다(test/daily.test.ts가 120칸을 견준다). 오행, 음양, 십신은 manseryeok 함수로 붙인다.
+ */
+function hourPillarOf(dayStem: HeavenlyStem, branchHanja: HourBranch): PillarJson {
+  const branchIndex = HOUR_BRANCHES.indexOf(branchHanja)
+  const stem = HEAVENLY_STEMS[((HEAVENLY_STEMS.indexOf(dayStem) % 5) * 2 + branchIndex) % 10]
+  const branch = EARTHLY_BRANCHES[branchIndex]
+  return toPillar(
+    { heavenlyStem: stem, earthlyBranch: branch },
+    `${stem}${branch}`,
+    hanjaStem(stem) + hanjaBranch(branch),
+    { stem: getHeavenlyStemElement(stem), branch: getEarthlyBranchElement(branch) },
+    { stem: getHeavenlyStemYinYang(stem), branch: getEarthlyBranchYinYang(branch) },
+    { stem: getTenGod(dayStem, stem), branch: getBranchTenGod(dayStem, branch) },
+  )
+}
+
+export interface TodayPillar {
+  hanja: string
+  ko: string
+  stem: { hanja: string; ko: string; element: FiveElement }
+  branch: { hanja: string; ko: string; element: FiveElement }
+}
+
+export interface Today {
+  /** 그날의 일진(일주). */
+  pillar: TodayPillar
+  /**
+   * 그날 힘이 실리는 오행 하나. 규칙: 일진 천간의 오행이다.
+   * 일진을 대표하는 글자가 천간이라 그 오행을 쓴다. 지지, 지장간, 원국과의 관계는 보지 않는다. 사람과 무관하게 날짜만으로 정해진다.
+   */
+  element: FiveElement
+}
+
+/** 일진을 계산하는 날짜 범위(양력). 하한은 생일과 같고, 상한은 manseryeok 음력 표의 마지막 해다. */
+export const DAILY_RANGE = { from: '1908-04-01', to: '2100-12-31' } as const
+
+/** 한국 날짜 on(YYYY-MM-DD)의 일진과 그날의 오행. 자정 경계, 진태양시 없음. */
+export function calculateToday(on: string): Today {
+  const date = parseDate(on)
+  if (!isValidSolarDate(date.year, date.month, date.day)) throw new ChartError(`없는 날짜입니다: ${on}`, '풀이할 날(on)이 달력에 없는 날짜입니다.')
+  if (on < DAILY_RANGE.from || on > DAILY_RANGE.to) {
+    throw new ChartError(
+      `양력 ${DAILY_RANGE.from}부터 ${DAILY_RANGE.to}까지의 날짜만 계산합니다: ${on}`,
+      `풀이할 날(on)은 양력 ${DAILY_RANGE.from}부터 ${DAILY_RANGE.to}까지만 계산합니다.`,
+    )
+  }
+  let raw
+  try {
+    raw = calculateFourPillars({
+      ...date,
+      hour: 12,
+      minute: 0,
+      trueSolarTime: { longitude: 135, applyEquationOfTime: false, applyHistoricalDst: true },
+    })
+  } catch (error) {
+    throw new ChartError(error instanceof Error ? error.message : '일진을 계산하지 못했습니다.', '일진을 계산하지 못했습니다.')
+  }
+  const { stem, branch } = toPillar(raw.day, raw.dayString, raw.dayHanja, raw.dayElement, raw.dayYinYang, raw.tenGods.day)
+  return {
+    pillar: {
+      hanja: raw.dayHanja,
+      ko: raw.dayString,
+      stem: { hanja: stem.hanja, ko: stem.ko, element: stem.element },
+      branch: { hanja: branch.hanja, ko: branch.ko, element: branch.element },
+    },
+    element: stem.element,
+  }
+}
+
 export function factLine(chart: Chart, includeSeun = true): string {
   const hour = chart.pillars.hour
     ? `${chart.pillars.hour.hanja}(${chart.pillars.hour.ko})`
     : '없음'
+  const base = factBase(`${chart.nickname} 사주`, chart, hour)
+  if (!includeSeun) return base
+  const seun = chart.fortune2027
+  return `${base} | 2027세운 ${seun.pillarHanja}(${seun.pillarKo})`
+}
+
+function factBase(head: string, chart: Pick<Chart, 'pillars' | 'elements'>, hour: string): string {
   const elements = chart.elements
-  const base = [
-    `${chart.nickname} 사주`,
+  return [
+    head,
     `연주 ${chart.pillars.year.hanja}(${chart.pillars.year.ko})`,
     `월주 ${chart.pillars.month.hanja}(${chart.pillars.month.ko})`,
     `일주 ${chart.pillars.day.hanja}(${chart.pillars.day.ko})`,
     `시주 ${hour}`,
     `| 오행 목 ${elements.목} 화 ${elements.화} 토 ${elements.토} 금 ${elements.금} 수 ${elements.수}`,
   ].join(' ')
-  if (!includeSeun) return base
-  const seun = chart.fortune2027
-  return `${base} | 2027세운 ${seun.pillarHanja}(${seun.pillarKo})`
+}
+
+/** 일일 풀이의 사실 줄. 닉네임이 없으면 '사주'로 시작한다(이름을 지어내지 않는다). 세운은 붙이지 않는다. */
+export function dailyFactLine(chart: DailyChart): string {
+  const hour = chart.pillars.hour ? `${chart.pillars.hour.hanja}(${chart.pillars.hour.ko})` : '없음'
+  return factBase(chart.nickname ? `${chart.nickname} 사주` : '사주', chart, hour)
 }
 
 export function allowedHanja(charts: Chart[]): Set<string> {

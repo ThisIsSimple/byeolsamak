@@ -1,0 +1,109 @@
+{
+  "note": "스테이징 샌드박스에 persona를 적어 보낸 요청의 골든. 기본(persona 없음) 골든은 sandbox-golden.json에 따로 있다. test/personas.test.ts가 clientId의 bsk_test_ 키로 부른다. expect는 손으로 고치지 않는다. UPDATE_GOLDEN=1 npx vitest run test/personas.test.ts 로 다시 만든다.",
+  "clientId": "tsugumi",
+  "cases": [
+    {
+      "id": "sarak-natal-full",
+      "path": "/v1/readings/natal",
+      "body": {
+        "person": {
+          "nickname": "모래",
+          "gender": "female",
+          "calendar": "solar",
+          "date": "1995-03-15",
+          "time": "14:30",
+          "birthplace": {
+            "name": "서울",
+            "longitude": 126.978
+          }
+        },
+        "persona": "sarak"
+      },
+      "expect": {
+        "status": 200,
+        "seed": "a318a867bfa5743bac3546af01bfeed1a65387218bc9c460fd7fe64dcf05dd1c",
+        "bodySha256": "285e8ecb5bd731f01f2ea2a390f8602867f63f6b7b02940a1f92a40ccc7d662c"
+      }
+    },
+    {
+      "id": "sarak-new-year-preview",
+      "path": "/v1/readings/new-year-2027",
+      "body": {
+        "person": {
+          "nickname": "모래",
+          "gender": "female",
+          "calendar": "solar",
+          "date": "1995-03-15",
+          "time": "14:30",
+          "birthplace": {
+            "name": "서울",
+            "longitude": 126.978
+          }
+        },
+        "preview": true,
+        "persona": "sarak"
+      },
+      "expect": {
+        "status": 200,
+        "seed": "547cfe851aa16f946177b5f8fd645ff6d807b0fc8bb1259e42335ef843839122",
+        "bodySha256": "a9e2be42eb4dd663f7b5b2eb5109eae081f56729ed3015eddfd8327645ef7ead"
+      }
+    },
+    {
+      "id": "sarak-compatibility-full",
+      "path": "/v1/readings/compatibility",
+      "body": {
+        "personA": {
+          "nickname": "모래",
+          "gender": "female",
+          "calendar": "solar",
+          "date": "1995-03-15",
+          "time": "14:30",
+          "birthplace": {
+            "name": "서울",
+            "longitude": 126.978
+          }
+        },
+        "personB": {
+          "nickname": "별",
+          "gender": "male",
+          "calendar": "solar",
+          "date": "1990-05-15",
+          "time": null,
+          "birthplace": {
+            "name": "부산"
+          }
+        },
+        "persona": "sarak"
+      },
+      "expect": {
+        "status": 200,
+        "seed": "c9dc2ffd2c7aa9faeeb1f84f86005ddb11f3bcde2509e7bcfeccdfe01b330ccc",
+        "bodySha256": "c1ddf301a613ccfab6ccc6c69bb3b0c151e72c2bc04cb5fa5dfa27758774c075"
+      }
+    },
+    {
+      "id": "yeoul-explicit-natal-full",
+      "path": "/v1/readings/natal",
+      "body": {
+        "person": {
+          "nickname": "모래",
+          "gender": "female",
+          "calendar": "solar",
+          "date": "1995-03-15",
+          "time": "14:30",
+          "birthplace": {
+            "name": "서울",
+            "longitude": 126.978
+          }
+        },
+        "persona": "yeoul"
+      },
+      "expect": {
+        "status": 200,
+        "seed": "60eb6c7fb62341ef83c2bf89dda5f6b6f5db8e8489c634df0f67510b9ac2b611",
+        "bodySha256": "d11e770ad40ab13492a2ffa55145af297ae62364e81fd82ffacf019cfdd09c77"
+      }
+    }
+  ]
+}

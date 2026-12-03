@@ -237,8 +237,8 @@ export function hasMonths(theme: ThemeId | 'compatibility'): boolean {
  */
 export type PartId = 'whole' | 'opening' | 'areas' | 'months'
 
-export function partsOf(theme: ThemeId | 'compatibility', preview: boolean): PartId[] {
-  if (preview || theme === 'compatibility' || !THEMES[theme].areas) return ['whole']
+export function partsOf(theme: ThemeId | 'compatibility', preview: boolean, long = true): PartId[] {
+  if (!long || preview || theme === 'compatibility' || !THEMES[theme].areas) return ['whole']
   return hasMonths(theme) ? ['opening', 'areas', 'months'] : ['opening', 'areas']
 }
 
