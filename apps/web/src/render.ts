@@ -1,3 +1,4 @@
+import type { TodayFortuneResponse } from '@byeolsamak/contracts'
 /** 기다림과 결과 화면의 부품들. 기둥과 오행은 풀이 문장이 아니라 charts에서 읽는다. */
 import type { ChartView, ReadingResponse, ReadingView } from './api.js'
 import { drawShareCard, saveCanvas, shareLink } from './share.js'
@@ -310,4 +311,27 @@ export function renderResult(target: HTMLElement, payload: ReadingResponse, them
     }),
   )
   return bright
+}
+
+export function renderTodayResult(target: HTMLElement, payload: TodayFortuneResponse): void {
+  const { line, body, basis, action } = payload.reading
+  const sections = payload.reading.sections ?? [
+    { id: 'body', title: '오늘의 흐름', body },
+    { id: 'action', title: '오늘 해볼 일', body: action },
+  ]
+  target.innerHTML = `
+    <div class="result__top">
+      <button class="text-btn" type="button" data-back>${icon.back}다시 입력</button>
+      <span class="result__tag">${esc(payload.title)} · ${esc(payload.on)}</span>
+    </div>
+    ${payload.sample ? '<p class="notice">고정 문장으로 만든 예시 풀이예요.</p>' : ''}
+    ${summaryHero(line)}
+    ${sectionCards(sections.map((section, index) => index === 0 ? { ...section, basis } : section))}
+    ${sections.length ? '' : `<p class="factline">${esc(basis)}</p>`}
+    ${payload.preview ? `<div class="sticky-cta"><button class="btn btn--cta" type="button" data-testid="cta-unlock">${icon.date}대추야자 1알(990원)로 전체 보기</button></div>` : ''}
+  `
+  document.querySelector('.page')?.classList.toggle('has-sticky', payload.preview)
+  target.querySelector('[data-back]')?.addEventListener('click', () => history.back())
+  const unlock = target.querySelector<HTMLButtonElement>('[data-testid="cta-unlock"]')
+  unlock?.addEventListener('click', () => openPaySheet('pay', unlock))
 }

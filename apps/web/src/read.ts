@@ -1,3 +1,4 @@
+import { SCHEDULE_LABELS, TODAY_FORTUNE } from '@byeolsamak/contracts'
 import './styles.css'
 import { startFlow } from './flow.js'
 import { personFields, placeList, reuseButton, wirePerson, wireReuse } from './form.js'
@@ -25,9 +26,18 @@ if (!theme || theme.id === 'compatibility' || !(form instanceof HTMLFormElement)
         <p class="theme-head__price"><span>미리보기 무료</span><span>전체 ${dateBadge(1)} 990원</span></p>
       </div>
     </div>`
+  const today = theme.id === TODAY_FORTUNE.id
+  const scheduleField = today ? `
+    <fieldset class="schedule">
+      <legend class="field__label">오늘 어떤 일이 있어요?</legend>
+      <div class="schedule__choices">${Object.entries(SCHEDULE_LABELS).map(([id, label]) =>
+        `<label class="chip"><input type="radio" name="schedule" value="${id}"${id === 'none' ? ' checked' : ''} /><span>${label}</span></label>`
+      ).join('')}</div>
+    </fieldset>` : ''
   fields.innerHTML = `
     ${reuseButton()}
-    ${personFields()}
+    ${personFields('', '손님', today)}
+    ${scheduleField}
     ${placeList}
     <p class="form-error" data-form-error role="alert" hidden></p>`
   wirePerson(form)

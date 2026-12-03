@@ -17,6 +17,8 @@ export interface Persona {
   id: PersonaId
   /** public: 모든 클라이언트. private: clientIds에 적힌 클라이언트만 쓰고, 목록에서도 그들에게만 보인다. */
   visibility: 'public' | 'private'
+  usesNicknames: boolean
+  longReading: boolean
   displayName: string
   description: string
   /**
@@ -30,6 +32,8 @@ export const PERSONAS: Record<PersonaId, Persona> = {
   yeoul: {
     id: 'yeoul',
     visibility: 'public',
+    usesNicknames: true,
+    longReading: true,
     displayName: '여울이',
     description: '별사막의 사막여우 점술사. 기본 페르소나.',
   },
@@ -39,6 +43,8 @@ export const PERSONAS: Record<PersonaId, Persona> = {
   sarak: {
     id: 'sarak',
     visibility: 'private',
+    usesNicknames: false,
+    longReading: false,
     displayName: '사락',
     description: '사주집 「별사막」의 주인. 별 모래를 읽어 준다.',
     clientIds: ['tsugumi'],
@@ -85,7 +91,7 @@ export function resolvePersona(requested: string | undefined, clientId: string |
  * (persona-checks.ts가 본다), 그래서 바꿀 것도 없다. factLine과 charts의 닉네임은 페르소나와 무관하게 그대로다.
  */
 export function personaUsesNicknames(id: PersonaId): boolean {
-  return id !== 'sarak'
+  return PERSONAS[id].usesNicknames
 }
 
 /**
@@ -93,5 +99,5 @@ export function personaUsesNicknames(id: PersonaId): boolean {
  * 사락은 한자와 전문 용어, 돈·만남의 예언을 쓰지 않으므로(persona-checks.ts) 본편도 한 번에 받는 짧은 모양이다.
  */
 export function personaWritesLong(id: PersonaId): boolean {
-  return id !== 'sarak'
+  return PERSONAS[id].longReading
 }

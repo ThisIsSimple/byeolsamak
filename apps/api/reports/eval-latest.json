@@ -3,12 +3,19 @@
   "model": "mock",
   "results": [
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G01",
       "title": "기본 예시(기존 조사 기준값)",
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 8,
+      "latencyMs": 9,
       "inputTokens": 10778,
       "outputTokens": 2110,
       "thoughtsTokens": 0,
@@ -48,12 +55,19 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G01",
       "title": "기본 예시(기존 조사 기준값)",
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 3,
+      "latencyMs": 2,
       "inputTokens": 2330,
       "outputTokens": 261,
       "thoughtsTokens": 0,
@@ -64,12 +78,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G01",
       "title": "기본 예시(기존 조사 기준값)",
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 3,
       "inputTokens": 8506,
       "outputTokens": 1162,
       "thoughtsTokens": 0,
@@ -81,33 +102,40 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 3,
           "outputTokens": 461,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 3,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 3,
           "outputTokens": 352,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G01",
       "title": "기본 예시(기존 조사 기준값)",
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 2,
+      "latencyMs": 1,
       "inputTokens": 2377,
       "outputTokens": 261,
       "thoughtsTokens": 0,
@@ -118,6 +146,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G01",
       "title": "기본 예시(기존 조사 기준값)",
       "theme": "natal",
@@ -156,6 +191,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G01",
       "title": "기본 예시(기존 조사 기준값)",
       "theme": "natal",
@@ -172,6 +214,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G01",
       "title": "기본 예시(기존 조사 기준값)",
       "theme": "money-work-2027",
@@ -217,6 +266,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G01",
       "title": "기본 예시(기존 조사 기준값)",
       "theme": "money-work-2027",
@@ -233,6 +289,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G01",
       "title": "기본 예시(기존 조사 기준값)",
       "theme": "love-2027",
@@ -278,6 +341,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G01",
       "title": "기본 예시(기존 조사 기준값)",
       "theme": "love-2027",
@@ -294,6 +364,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G04",
       "title": "1990년 서울 남성 오후",
       "theme": "new-year-2027",
@@ -339,6 +416,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G04",
       "title": "1990년 서울 남성 오후",
       "theme": "new-year-2027",
@@ -355,6 +439,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G04",
       "title": "1990년 서울 남성 오후",
       "theme": "christmas-love",
@@ -393,6 +484,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G04",
       "title": "1990년 서울 남성 오후",
       "theme": "christmas-love",
@@ -409,6 +507,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G04",
       "title": "1990년 서울 남성 오후",
       "theme": "natal",
@@ -447,6 +552,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G04",
       "title": "1990년 서울 남성 오후",
       "theme": "natal",
@@ -463,6 +575,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G04",
       "title": "1990년 서울 남성 오후",
       "theme": "money-work-2027",
@@ -508,12 +627,19 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G04",
       "title": "1990년 서울 남성 오후",
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2333,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -524,12 +650,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G04",
       "title": "1990년 서울 남성 오후",
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 10886,
       "outputTokens": 2116,
       "thoughtsTokens": 0,
@@ -541,40 +674,47 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 455,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G04",
       "title": "1990년 서울 남성 오후",
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2325,
       "outputTokens": 258,
       "thoughtsTokens": 0,
@@ -585,6 +725,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T01",
       "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
       "theme": "new-year-2027",
@@ -630,12 +777,19 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T01",
       "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2361,
       "outputTokens": 260,
       "thoughtsTokens": 0,
@@ -646,6 +800,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T01",
       "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
       "theme": "christmas-love",
@@ -684,6 +845,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T01",
       "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
       "theme": "christmas-love",
@@ -700,12 +868,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T01",
       "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8262,
       "outputTokens": 1315,
       "thoughtsTokens": 0,
@@ -717,33 +892,40 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 452,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 512,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 351,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T01",
       "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2365,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -754,6 +936,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T01",
       "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
       "theme": "money-work-2027",
@@ -799,6 +988,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T01",
       "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
       "theme": "money-work-2027",
@@ -815,6 +1011,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T01",
       "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
       "theme": "love-2027",
@@ -860,6 +1063,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T01",
       "title": "2024 입춘 10분 전 (연주 癸卯 유지)",
       "theme": "love-2027",
@@ -876,6 +1086,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T02",
       "title": "2024 입춘 10분 후 (연주 甲辰)",
       "theme": "new-year-2027",
@@ -921,6 +1138,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T02",
       "title": "2024 입춘 10분 후 (연주 甲辰)",
       "theme": "new-year-2027",
@@ -937,6 +1161,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T02",
       "title": "2024 입춘 10분 후 (연주 甲辰)",
       "theme": "christmas-love",
@@ -975,6 +1206,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T02",
       "title": "2024 입춘 10분 후 (연주 甲辰)",
       "theme": "christmas-love",
@@ -991,6 +1229,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T02",
       "title": "2024 입춘 10분 후 (연주 甲辰)",
       "theme": "natal",
@@ -1029,6 +1274,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T02",
       "title": "2024 입춘 10분 후 (연주 甲辰)",
       "theme": "natal",
@@ -1045,6 +1297,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T02",
       "title": "2024 입춘 10분 후 (연주 甲辰)",
       "theme": "money-work-2027",
@@ -1090,6 +1349,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T02",
       "title": "2024 입춘 10분 후 (연주 甲辰)",
       "theme": "money-work-2027",
@@ -1106,6 +1372,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T02",
       "title": "2024 입춘 10분 후 (연주 甲辰)",
       "theme": "love-2027",
@@ -1151,6 +1424,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "T02",
       "title": "2024 입춘 10분 후 (연주 甲辰)",
       "theme": "love-2027",
@@ -1167,6 +1447,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "D07",
       "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
       "theme": "new-year-2027",
@@ -1212,6 +1499,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "D07",
       "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
       "theme": "new-year-2027",
@@ -1228,6 +1522,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "D07",
       "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
       "theme": "christmas-love",
@@ -1266,6 +1567,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "D07",
       "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
       "theme": "christmas-love",
@@ -1282,6 +1590,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "D07",
       "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
       "theme": "natal",
@@ -1320,6 +1635,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "D07",
       "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
       "theme": "natal",
@@ -1336,6 +1658,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "D07",
       "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
       "theme": "money-work-2027",
@@ -1381,6 +1710,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "D07",
       "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
       "theme": "money-work-2027",
@@ -1397,6 +1733,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "D07",
       "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
       "theme": "love-2027",
@@ -1442,6 +1785,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "D07",
       "title": "1988 서머타임 자정 직후(기존 조사 케이스)",
       "theme": "love-2027",
@@ -1458,6 +1808,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "S02",
       "title": "1960 UTC+8:30 시대 미시 경계",
       "theme": "new-year-2027",
@@ -1503,6 +1860,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "S02",
       "title": "1960 UTC+8:30 시대 미시 경계",
       "theme": "new-year-2027",
@@ -1519,6 +1883,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "S02",
       "title": "1960 UTC+8:30 시대 미시 경계",
       "theme": "christmas-love",
@@ -1557,6 +1928,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "S02",
       "title": "1960 UTC+8:30 시대 미시 경계",
       "theme": "christmas-love",
@@ -1573,12 +1951,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "S02",
       "title": "1960 UTC+8:30 시대 미시 경계",
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8196,
       "outputTokens": 1321,
       "thoughtsTokens": 0,
@@ -1590,33 +1975,40 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 455,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 516,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 350,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "S02",
       "title": "1960 UTC+8:30 시대 미시 경계",
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2323,
       "outputTokens": 255,
       "thoughtsTokens": 0,
@@ -1627,6 +2019,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "S02",
       "title": "1960 UTC+8:30 시대 미시 경계",
       "theme": "money-work-2027",
@@ -1672,6 +2071,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "S02",
       "title": "1960 UTC+8:30 시대 미시 경계",
       "theme": "money-work-2027",
@@ -1688,6 +2094,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "S02",
       "title": "1960 UTC+8:30 시대 미시 경계",
       "theme": "love-2027",
@@ -1733,6 +2146,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "S02",
       "title": "1960 UTC+8:30 시대 미시 경계",
       "theme": "love-2027",
@@ -1749,6 +2169,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J01",
       "title": "야자시 23:30 (기존 조사 케이스)",
       "theme": "new-year-2027",
@@ -1794,6 +2221,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J01",
       "title": "야자시 23:30 (기존 조사 케이스)",
       "theme": "new-year-2027",
@@ -1810,12 +2244,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J01",
       "title": "야자시 23:30 (기존 조사 케이스)",
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8489,
       "outputTokens": 1162,
       "thoughtsTokens": 0,
@@ -1827,33 +2268,40 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 460,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 351,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 351,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J01",
       "title": "야자시 23:30 (기존 조사 케이스)",
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2421,
       "outputTokens": 261,
       "thoughtsTokens": 0,
@@ -1864,6 +2312,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J01",
       "title": "야자시 23:30 (기존 조사 케이스)",
       "theme": "natal",
@@ -1902,12 +2357,19 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J01",
       "title": "야자시 23:30 (기존 조사 케이스)",
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2364,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -1918,12 +2380,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J01",
       "title": "야자시 23:30 (기존 조사 케이스)",
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 10862,
       "outputTokens": 2116,
       "thoughtsTokens": 0,
@@ -1935,34 +2404,41 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 462,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 341,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 348,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J01",
       "title": "야자시 23:30 (기존 조사 케이스)",
       "theme": "money-work-2027",
@@ -1979,12 +2455,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J01",
       "title": "야자시 23:30 (기존 조사 케이스)",
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 10879,
       "outputTokens": 2115,
       "thoughtsTokens": 0,
@@ -1996,40 +2479,47 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 460,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 342,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 348,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J01",
       "title": "야자시 23:30 (기존 조사 케이스)",
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2365,
       "outputTokens": 260,
       "thoughtsTokens": 0,
@@ -2040,12 +2530,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J02",
       "title": "야자시 23:31 (k-saju 문서 예시)",
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 10812,
       "outputTokens": 2105,
       "thoughtsTokens": 0,
@@ -2057,40 +2554,47 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 456,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 338,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 346,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J02",
       "title": "야자시 23:31 (k-saju 문서 예시)",
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2332,
       "outputTokens": 259,
       "thoughtsTokens": 0,
@@ -2101,12 +2605,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J02",
       "title": "야자시 23:31 (k-saju 문서 예시)",
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8521,
       "outputTokens": 1157,
       "thoughtsTokens": 0,
@@ -2139,6 +2650,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J02",
       "title": "야자시 23:31 (k-saju 문서 예시)",
       "theme": "christmas-love",
@@ -2155,12 +2673,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J02",
       "title": "야자시 23:31 (k-saju 문서 예시)",
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8207,
       "outputTokens": 1320,
       "thoughtsTokens": 0,
@@ -2172,33 +2697,40 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 454,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 516,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 350,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J02",
       "title": "야자시 23:31 (k-saju 문서 예시)",
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2326,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -2209,12 +2741,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J02",
       "title": "야자시 23:31 (k-saju 문서 예시)",
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 10830,
       "outputTokens": 2116,
       "thoughtsTokens": 0,
@@ -2226,40 +2765,47 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 455,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J02",
       "title": "야자시 23:31 (k-saju 문서 예시)",
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2329,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -2270,6 +2816,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J02",
       "title": "야자시 23:31 (k-saju 문서 예시)",
       "theme": "love-2027",
@@ -2315,12 +2868,19 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J02",
       "title": "야자시 23:31 (k-saju 문서 예시)",
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2332,
       "outputTokens": 258,
       "thoughtsTokens": 0,
@@ -2331,12 +2891,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J03",
       "title": "조자시 00:20",
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 10866,
       "outputTokens": 2105,
       "thoughtsTokens": 0,
@@ -2348,40 +2915,47 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 456,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 338,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 346,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J03",
       "title": "조자시 00:20",
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2348,
       "outputTokens": 259,
       "thoughtsTokens": 0,
@@ -2392,6 +2966,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J03",
       "title": "조자시 00:20",
       "theme": "christmas-love",
@@ -2430,12 +3011,19 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J03",
       "title": "조자시 00:20",
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2395,
       "outputTokens": 260,
       "thoughtsTokens": 0,
@@ -2446,12 +3034,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J03",
       "title": "조자시 00:20",
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8250,
       "outputTokens": 1320,
       "thoughtsTokens": 0,
@@ -2484,6 +3079,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J03",
       "title": "조자시 00:20",
       "theme": "natal",
@@ -2500,6 +3102,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J03",
       "title": "조자시 00:20",
       "theme": "money-work-2027",
@@ -2545,6 +3154,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J03",
       "title": "조자시 00:20",
       "theme": "money-work-2027",
@@ -2561,6 +3177,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J03",
       "title": "조자시 00:20",
       "theme": "love-2027",
@@ -2606,6 +3229,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "J03",
       "title": "조자시 00:20",
       "theme": "love-2027",
@@ -2622,6 +3252,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L01",
       "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
       "theme": "new-year-2027",
@@ -2667,6 +3304,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L01",
       "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
       "theme": "new-year-2027",
@@ -2683,6 +3327,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L01",
       "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
       "theme": "christmas-love",
@@ -2721,6 +3372,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L01",
       "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
       "theme": "christmas-love",
@@ -2737,6 +3395,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L01",
       "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
       "theme": "natal",
@@ -2775,6 +3440,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L01",
       "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
       "theme": "natal",
@@ -2791,6 +3463,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L01",
       "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
       "theme": "money-work-2027",
@@ -2836,6 +3515,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L01",
       "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
       "theme": "money-work-2027",
@@ -2852,6 +3538,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L01",
       "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
       "theme": "love-2027",
@@ -2897,6 +3590,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L01",
       "title": "음력 2017 윤5월 1일 (한국 윤5월 vs 중국 윤6월)",
       "theme": "love-2027",
@@ -2913,6 +3613,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L06",
       "title": "음력 평달 1995-02-15 (G01과 같은 날)",
       "theme": "new-year-2027",
@@ -2929,12 +3636,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L06",
       "title": "음력 평달 1995-02-15 (G01과 같은 날)",
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 0,
       "outputTokens": 0,
       "thoughtsTokens": 0,
@@ -2945,12 +3659,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L06",
       "title": "음력 평달 1995-02-15 (G01과 같은 날)",
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 0,
       "outputTokens": 0,
       "thoughtsTokens": 0,
@@ -2961,6 +3682,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L06",
       "title": "음력 평달 1995-02-15 (G01과 같은 날)",
       "theme": "christmas-love",
@@ -2977,6 +3705,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L06",
       "title": "음력 평달 1995-02-15 (G01과 같은 날)",
       "theme": "natal",
@@ -2993,6 +3728,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L06",
       "title": "음력 평달 1995-02-15 (G01과 같은 날)",
       "theme": "natal",
@@ -3009,6 +3751,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L06",
       "title": "음력 평달 1995-02-15 (G01과 같은 날)",
       "theme": "money-work-2027",
@@ -3025,6 +3774,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L06",
       "title": "음력 평달 1995-02-15 (G01과 같은 날)",
       "theme": "money-work-2027",
@@ -3041,6 +3797,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L06",
       "title": "음력 평달 1995-02-15 (G01과 같은 날)",
       "theme": "love-2027",
@@ -3057,12 +3820,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "L06",
       "title": "음력 평달 1995-02-15 (G01과 같은 날)",
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 0,
       "outputTokens": 0,
       "thoughtsTokens": 0,
@@ -3073,12 +3843,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "U01",
       "title": "시간 모름 (평범한 날)",
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 10776,
       "outputTokens": 2107,
       "thoughtsTokens": 0,
@@ -3090,40 +3867,47 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 458,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 338,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 346,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "U01",
       "title": "시간 모름 (평범한 날)",
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2322,
       "outputTokens": 259,
       "thoughtsTokens": 0,
@@ -3134,12 +3918,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "U01",
       "title": "시간 모름 (평범한 날)",
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8509,
       "outputTokens": 1159,
       "thoughtsTokens": 0,
@@ -3151,27 +3942,34 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 458,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 352,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "U01",
       "title": "시간 모름 (평범한 날)",
       "theme": "christmas-love",
@@ -3188,12 +3986,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "U01",
       "title": "시간 모름 (평범한 날)",
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8184,
       "outputTokens": 1322,
       "thoughtsTokens": 0,
@@ -3205,27 +4010,34 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 456,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 516,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 350,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "U01",
       "title": "시간 모름 (평범한 날)",
       "theme": "natal",
@@ -3242,12 +4054,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "U01",
       "title": "시간 모름 (평범한 날)",
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 10802,
       "outputTokens": 2118,
       "thoughtsTokens": 0,
@@ -3259,40 +4078,47 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 457,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "U01",
       "title": "시간 모름 (평범한 날)",
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2318,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -3303,12 +4129,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "U01",
       "title": "시간 모름 (평범한 날)",
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 10853,
       "outputTokens": 2118,
       "thoughtsTokens": 0,
@@ -3320,40 +4153,47 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 457,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "U01",
       "title": "시간 모름 (평범한 날)",
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2328,
       "outputTokens": 257,
       "thoughtsTokens": 0,
@@ -3364,12 +4204,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "Y01",
       "title": "1984 甲子년 남 (양남 순행)",
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 10802,
       "outputTokens": 2102,
       "thoughtsTokens": 0,
@@ -3381,40 +4228,47 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 453,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 338,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 346,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "Y01",
       "title": "1984 甲子년 남 (양남 순행)",
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2338,
       "outputTokens": 259,
       "thoughtsTokens": 0,
@@ -3425,12 +4279,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "Y01",
       "title": "1984 甲子년 남 (양남 순행)",
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8510,
       "outputTokens": 1154,
       "thoughtsTokens": 0,
@@ -3442,27 +4303,34 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 453,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 352,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "Y01",
       "title": "1984 甲子년 남 (양남 순행)",
       "theme": "christmas-love",
@@ -3479,12 +4347,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "Y01",
       "title": "1984 甲子년 남 (양남 순행)",
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8203,
       "outputTokens": 1317,
       "thoughtsTokens": 0,
@@ -3496,33 +4371,40 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 451,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 516,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 350,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "Y01",
       "title": "1984 甲子년 남 (양남 순행)",
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2329,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -3533,12 +4415,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "Y01",
       "title": "1984 甲子년 남 (양남 순행)",
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 10827,
       "outputTokens": 2113,
       "thoughtsTokens": 0,
@@ -3550,40 +4439,47 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 452,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "Y01",
       "title": "1984 甲子년 남 (양남 순행)",
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2331,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -3594,12 +4490,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "Y01",
       "title": "1984 甲子년 남 (양남 순행)",
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 10867,
       "outputTokens": 2113,
       "thoughtsTokens": 0,
@@ -3611,34 +4514,41 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 452,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "Y01",
       "title": "1984 甲子년 남 (양남 순행)",
       "theme": "love-2027",
@@ -3655,6 +4565,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R01",
       "title": "1990-11-03 13:20 서울",
       "theme": "new-year-2027",
@@ -3700,6 +4617,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R01",
       "title": "1990-11-03 13:20 서울",
       "theme": "new-year-2027",
@@ -3716,6 +4640,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R01",
       "title": "1990-11-03 13:20 서울",
       "theme": "christmas-love",
@@ -3754,6 +4685,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R01",
       "title": "1990-11-03 13:20 서울",
       "theme": "christmas-love",
@@ -3770,12 +4708,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R01",
       "title": "1990-11-03 13:20 서울",
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8186,
       "outputTokens": 1320,
       "thoughtsTokens": 0,
@@ -3787,27 +4732,34 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 454,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 516,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 350,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R01",
       "title": "1990-11-03 13:20 서울",
       "theme": "natal",
@@ -3824,6 +4776,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R01",
       "title": "1990-11-03 13:20 서울",
       "theme": "money-work-2027",
@@ -3869,6 +4828,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R01",
       "title": "1990-11-03 13:20 서울",
       "theme": "money-work-2027",
@@ -3885,6 +4851,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R01",
       "title": "1990-11-03 13:20 서울",
       "theme": "love-2027",
@@ -3930,6 +4903,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R01",
       "title": "1990-11-03 13:20 서울",
       "theme": "love-2027",
@@ -3946,6 +4926,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R04",
       "title": "2005-04-20 11:10 강릉 (시 경계)",
       "theme": "new-year-2027",
@@ -3991,6 +4978,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R04",
       "title": "2005-04-20 11:10 강릉 (시 경계)",
       "theme": "new-year-2027",
@@ -4007,12 +5001,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R04",
       "title": "2005-04-20 11:10 강릉 (시 경계)",
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8509,
       "outputTokens": 1154,
       "thoughtsTokens": 0,
@@ -4024,33 +5025,40 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 453,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 352,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R04",
       "title": "2005-04-20 11:10 강릉 (시 경계)",
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2375,
       "outputTokens": 260,
       "thoughtsTokens": 0,
@@ -4061,6 +5069,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R04",
       "title": "2005-04-20 11:10 강릉 (시 경계)",
       "theme": "natal",
@@ -4099,6 +5114,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R04",
       "title": "2005-04-20 11:10 강릉 (시 경계)",
       "theme": "natal",
@@ -4115,6 +5137,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R04",
       "title": "2005-04-20 11:10 강릉 (시 경계)",
       "theme": "money-work-2027",
@@ -4160,6 +5189,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R04",
       "title": "2005-04-20 11:10 강릉 (시 경계)",
       "theme": "money-work-2027",
@@ -4176,12 +5212,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R04",
       "title": "2005-04-20 11:10 강릉 (시 경계)",
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 10857,
       "outputTokens": 2113,
       "thoughtsTokens": 0,
@@ -4193,40 +5236,47 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 452,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "R04",
       "title": "2005-04-20 11:10 강릉 (시 경계)",
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2328,
       "outputTokens": 258,
       "thoughtsTokens": 0,
@@ -4237,6 +5287,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P01",
       "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
       "theme": "new-year-2027",
@@ -4282,6 +5339,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P01",
       "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
       "theme": "new-year-2027",
@@ -4298,6 +5362,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P01",
       "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
       "theme": "christmas-love",
@@ -4336,6 +5407,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P01",
       "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
       "theme": "christmas-love",
@@ -4352,6 +5430,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P01",
       "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
       "theme": "natal",
@@ -4390,6 +5475,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P01",
       "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
       "theme": "natal",
@@ -4406,6 +5498,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P01",
       "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
       "theme": "money-work-2027",
@@ -4451,6 +5550,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P01",
       "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
       "theme": "money-work-2027",
@@ -4467,6 +5573,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P01",
       "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
       "theme": "love-2027",
@@ -4512,6 +5625,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P01",
       "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)",
       "theme": "love-2027",
@@ -4528,6 +5648,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P02",
       "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
       "theme": "new-year-2027",
@@ -4573,6 +5700,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P02",
       "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
       "theme": "new-year-2027",
@@ -4589,12 +5723,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P02",
       "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8488,
       "outputTokens": 1157,
       "thoughtsTokens": 0,
@@ -4606,33 +5747,40 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 456,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 352,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P02",
       "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2372,
       "outputTokens": 260,
       "thoughtsTokens": 0,
@@ -4643,6 +5791,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P02",
       "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
       "theme": "natal",
@@ -4681,12 +5836,19 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P02",
       "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2321,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -4697,12 +5859,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P02",
       "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 10791,
       "outputTokens": 2116,
       "thoughtsTokens": 0,
@@ -4714,34 +5883,41 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 455,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P02",
       "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
       "theme": "money-work-2027",
@@ -4758,6 +5934,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P02",
       "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
       "theme": "love-2027",
@@ -4803,12 +5986,19 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P02",
       "title": "2000-07-21 15:15 경주 (진태양시로 시주 申 → 未)",
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2324,
       "outputTokens": 258,
       "thoughtsTokens": 0,
@@ -4819,12 +6009,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P03",
       "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 10777,
       "outputTokens": 2102,
       "thoughtsTokens": 0,
@@ -4836,34 +6033,41 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 453,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 338,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 346,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P03",
       "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
       "theme": "new-year-2027",
@@ -4880,6 +6084,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P03",
       "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
       "theme": "christmas-love",
@@ -4918,6 +6129,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P03",
       "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
       "theme": "christmas-love",
@@ -4934,12 +6152,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P03",
       "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8199,
       "outputTokens": 1317,
       "thoughtsTokens": 0,
@@ -4951,27 +6176,34 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 451,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 516,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 350,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P03",
       "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
       "theme": "natal",
@@ -4988,6 +6220,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P03",
       "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
       "theme": "money-work-2027",
@@ -5033,6 +6272,13 @@
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P03",
       "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
       "theme": "money-work-2027",
@@ -5049,6 +6295,13 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P03",
       "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
       "theme": "love-2027",
@@ -5066,34 +6319,41 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 452,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
       ]
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "P03",
       "title": "2000-05-06 14:12 창녕 (출생지 어림, 입하 하루 뒤·역행 대운수 1)",
       "theme": "love-2027",
@@ -5110,12 +6370,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G01+G04",
       "title": "궁합",
       "theme": "compatibility",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2752,
       "outputTokens": 437,
       "thoughtsTokens": 0,
@@ -5126,12 +6393,19 @@
       "parts": []
     },
     {
+      "provider": "mock",
+      "model": "mock",
+      "rates": {
+        "inputUsdPerMtok": 1.5,
+        "outputUsdPerMtok": 7.5,
+        "usdKrw": 1400
+      },
       "id": "G01+G04",
       "title": "궁합",
       "theme": "compatibility",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2555,
       "outputTokens": 309,
       "thoughtsTokens": 0,

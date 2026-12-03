@@ -4,7 +4,7 @@ import { checkClaims, checkUncertain } from '../reading/claims.js'
 import { finishDaily, validateDaily, type DailyFacts, type DailyReading } from '../reading/daily.js'
 import { draftDaily } from '../reading/daily-sample.js'
 import { guestFactLine, guestLabels, renderForGuests, wantsMonths, weakestElement } from '../reading/facts.js'
-import { displayTitle, luckyFor, scoresFor } from '../reading/sample.js'
+import { displayTitle, luckyFor, sampleSections, scoresFor } from '../reading/sample.js'
 import { formatZodError, readingSchema, type Reading } from '../reading/schema.js'
 import { personaChecks } from '../reading/persona-checks.js'
 import { DEFAULT_PERSONA_ID, personaUsesNicknames, type PersonaId } from '../reading/personas.js'
@@ -61,8 +61,8 @@ export function renderSandboxReading(
       ? draftSarakReading({ theme, preview, charts: guests }, (slot) => seedNumber(seed, slot))
       : draftReading(guests, theme, preview, seed)
 
-  // 궁합은 12개월 표가 없는 주제와 같은 모양이다(프로덕션 service.ts와 같다).
-  const schema = readingSchema(theme === 'compatibility' ? 'christmas-love' : theme, preview)
+  draft.sections = sampleSections(theme, preview, draft.sections)
+  const schema = readingSchema(theme, preview)
   const shaped = schema.safeParse(draft)
   if (!shaped.success) throw new SandboxRenderError(formatZodError(shaped.error))
   for (const check of [checkMinorReading, checkClaims, checkUncertain, checkTone, ...personaChecks(persona)]) {

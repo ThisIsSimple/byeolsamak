@@ -1,3 +1,6 @@
+import type { PriceRates } from '../llm/pricing.js'
+import { TODAY_FORTUNE } from '@byeolsamak/contracts'
+
 export const THEME_IDS = [
   'new-year-2027',
   'christmas-love',
@@ -324,4 +327,47 @@ export function outputTokenLimit(theme: ThemeId | 'compatibility', preview: bool
   if (part === 'months') return 10240
   if (hasMonths(theme)) return 8192
   return 6144
+}
+
+/** 날짜와 일정을 받는 독립 형식의 상품도 공개 주제 목록에 싣는다. */
+export const publicThemes = [...Object.values(THEMES), TODAY_FORTUNE].map(({ id, title, priceWon, months }) => ({ id, title, priceWon, months }))
+
+export type ReadingId = ThemeId | 'compatibility' | 'daily' | typeof TODAY_FORTUNE.id
+export type ThemeAI =
+  | { provider?: 'gemini'; model?: string; rates?: Pick<PriceRates, 'inputUsdPerMtok' | 'outputUsdPerMtok'> }
+  | { provider: 'mock' }
+interface ReadingSettings {
+  ai?: ThemeAI
+  /** 한 번에 생성하는 응답의 sections 순서. 긴 본편은 THEMES의 areas·childAreas를 사용한다. */
+  sections?: { preview?: Area[]; full?: Area[] }
+}
+
+const TODAY_SECTIONS: Area[] = [
+  { id: 'body', title: '오늘의 흐름', focus: '원국과 일진의 기운을 오늘의 일정에 연결한다' },
+  { id: 'action', title: '오늘 해볼 일', focus: '일정에 맞춰 지금 해볼 행동 한 가지를 건넨다' },
+]
+
+/** 서버 전용 설정. ai를 생략하면 공통 제공자와 모델을 상속한다. */
+export const READING_SETTINGS: Record<Exclude<ReadingId, 'daily'>, ReadingSettings> & { daily: Pick<ReadingSettings, 'ai'> } = {
+  'new-year-2027': {},
+  'christmas-love': {},
+  natal: {},
+  'money-work-2027': {},
+  'love-2027': {},
+  compatibility: {},
+  daily: {},
+  'today-fortune': { sections: { preview: TODAY_SECTIONS, full: TODAY_SECTIONS } },
+}
+
+export function configuredSections(theme: Exclude<ReadingId, 'daily'>, preview: boolean): Area[] | undefined {
+  return READING_SETTINGS[theme].sections?.[preview ? 'preview' : 'full']
+}
+
+export function todaySections(preview: boolean): Area[] {
+  return configuredSections(TODAY_FORTUNE.id, preview) ?? TODAY_SECTIONS
+}
+
+export function ratesForTheme(theme: ReadingId, defaults: PriceRates): PriceRates {
+  const ai = READING_SETTINGS[theme].ai
+  return ai?.provider === 'mock' || !ai?.rates ? defaults : { ...defaults, ...ai.rates }
 }

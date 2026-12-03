@@ -36,6 +36,29 @@
 - Gemini에는 이 zod 스키마로 만든 `responseSchema`와 `responseMimeType: application/json`을 보낸다. 기본 모델은 `gemini-4-hydrogen`이다.
 - 2027년 세는나이가 15세 미만이면 연애, 크리스마스 연애, 돈·일의 투자·계약 주제를 친구·가족·공부·용돈으로 바꾼다. 본문에 그 표현이 남으면 한 번 다시 받는다.
 
+## 테마별 모델과 섹션 설정
+
+테마는 서버의 TypeScript 등록부에 저장한다. `apps/api/src/reading/themes.ts`의 `READING_SETTINGS`에서 대상 테마의 항목을 편집하고 API를 다시 배포하면 적용된다. 예를 들어 ‘오늘의 운세’ 본편에만 ‘하루의 속도’ 카드를 추가하려면 다음과 같이 설정한다.
+
+```ts
+'today-fortune': {
+  ai: { provider: 'gemini', model: 'gemini-4-hydrogen' },
+  sections: {
+    preview: TODAY_SECTIONS,
+    full: [
+      ...TODAY_SECTIONS,
+      { id: 'pace', title: '하루의 속도', focus: '오늘 일정에서 쉬어 갈 때를 한 문장으로 권한다' },
+    ],
+  },
+},
+```
+
+- **모델**은 테마의 `ai.model`, 공통 환경 변수 `GEMINI_MODEL`, 기본값 `gemini-4-hydrogen` 순서로 정한다. 운영 모델 제공자는 Gemini다. 테스트용으로는 테마에 `ai: { provider: 'mock' }`을 지정할 수 있다. 환경에서 `LLM_PROVIDER=mock`을 지정하면 전체가 mock이다. 키 없이 실행하는 로컬 기본 동작도 mock이다.
+- **단가**가 다른 모델을 쓰면 `ai.rates`에 `inputUsdPerMtok`과 `outputUsdPerMtok`을 USD/100만 토큰 단위로 넣는다. 생략하면 공통 단가를 사용한다. 응답 메타데이터와 캐시 키에는 실제 호출에 쓴 제공자와 모델이 들어간다.
+- **미리보기·한 번에 받는 본편**은 `sections.preview`와 `sections.full`을 각각 읽는다. 배열에 섹션마다 고유한 `id`, 화면에 쓸 `title`, 모델이 무엇을 쓸지 정하는 `focus`를 순서대로 적는다. 어린 손님도 읽을 수 있는 제목과 주제를 쓴다. 모델은 프롬프트와 Gemini의 구조화 출력 스키마를 함께 받는다. 서버는 섹션의 수, id, 제목, 순서를 검사한다. 생략한 판본은 기본 구성을 쓴다.
+- **긴 본편**의 영역, 어린 손님용 영역, 열두 달 표는 같은 파일의 `THEMES[테마].areas`, `childAreas`, `months`로 정한다. 영역을 추가하면 해당 조각의 프롬프트, 모델 스키마, 결과 차례와 점수에 반영된다.
+- **오늘의 운세**는 `body`와 `action`을 기존 응답 필드로 계속 제공한다. 이 두 id는 해당 본문을 카드에 연결하고, 다른 id는 추가 본문을 생성한다. 웹은 응답의 `reading.sections` 순서로 카드를 그린다. 외부 연동용 `daily`는 모델만 지정하고 기존 응답 형식을 사용한다.
+
 ## 긴 본편
 
 `themes.ts`에서 `areas`가 있는 주제의 본편은 길게 읽는다. 지금은 다섯 주제 모두다. 미리보기와 궁합은 위의 짧은 모양 그대로다.
@@ -140,6 +163,10 @@
 칸의 첫 문장을 여는 일상의 자리(`아침에 눈을 떴을 때`, `선물을 고를 때` 같은 것)는 규칙에 보기로 적지 않고, 서버가 손님마다 다른 묶음을 사용자 프롬프트의 `[자리]`로 건넨다(`prompts.ts`의 `MOMENTS`, `momentsFor()`). 자리 40개를 손님의 네 기둥과 주제로 섞어 `opening`에 4개, `areas-a`와 `areas-b`에 5개씩 겹치지 않게 나눠 준다. 한 번에 받는 풀이는 4개, `months`는 받지 않는다. 같은 요청이면 같은 묶음이다. 규칙에 보기 여덟 개를 적어 두었던 첫 실측에서는 본편 90건 중 67건에 `여럿이 모인 자리`가 나왔고, 총평 24건이 그 말로 시작했다. 모델은 규칙에 적힌 보기를 그대로 옮겨 쓴다. 손님이 알아볼 모습의 보기 문장도 같은 이유로 규칙에 적지 않는다.
 
 제공자 오류는 한 번 더 부른다(408, 429, 5xx, 네트워크, 빈 응답). 다시 보내도 같은 답이 올 400·401·403·404와 시간 초과 뒤에는 다시 부르지 않는다.
+
+## 오늘의 운세
+
+`GET /v1/themes`에 표시하는 `today-fortune` 상품은 `POST /v1/readings/today-fortune`에서 오늘의 일정과 원국·일진을 받아 `line`, `body`, `action`, 서버가 만든 `basis`를 돌려준다. 입력과 샘플은 [오늘의 운세](backend/today-fortune.md)를 본다.
 
 ## 일일 풀이: `POST /v1/readings/daily`
 

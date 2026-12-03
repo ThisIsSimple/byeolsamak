@@ -9,6 +9,7 @@ import {
   TIMING_SECTION,
   areasOf,
   areasOfPart,
+  configuredSections,
   hasChristmas,
   isAreasPart,
   longWording,
@@ -205,7 +206,7 @@ function userPrompt(input: PromptInput): string {
   return [
     themeText(input.theme, minor, input.preview),
     minor ? '손님 중 2027년 세는나이가 15세 미만인 사람이 있다. 연애, 투자, 계약, 취업을 다루지 않고 친구, 가족, 공부, 용돈으로 쓴다.' : '',
-    part === 'whole' ? wholeShape(input, voice) : partShape(input, part, minor),
+    part === 'whole' ? wholeShape(input, voice) : partShape(input, part, minor, voice),
     ...(writesIntro && voice.scene ? ['[장면]', sceneFor(input)] : []),
     ...(voice.moments && moments.length > 0 ? ['[자리]', moments.join(' / ')] : []),
     '[사실]',
@@ -222,12 +223,16 @@ function wholeShape(input: PromptInput, voice: PersonaVoice): string {
   // 근거 한 줄을 받는 페르소나에게만 칸의 basis를 청한다. 받지 않는 페르소나의 문장은 이 줄을 더하기 전과 같다.
   const basis = voice.basis ? `basis 한 줄과 body ` : ''
   const tail = voice.basis ? `\n${WHOLE_BASIS}` : ''
+  const sections = configuredSections(input.theme, input.preview)
+  const sectionRule = sections
+    ? `sections ${sections.length}개. 이 순서와 id·제목을 그대로 쓴다: ${sections.map(s => `${s.id} '${s.title}' (${s.focus})`).join(', ')}`
+    : input.preview ? `sections 1~2개(각 ${basis}2~3문장)` : `sections 3개(각 ${basis}3~4문장)`
   if (input.preview) {
-    return `미리보기다(preview). intro 1문장${hint(voice.previewIntroHint)}, summary 1~2문장, sections 1~2개(각 ${basis}2~3문장), scores 1~2개, lucky, outro 1문장${hint(voice.previewOutroHint)}. months는 넣지 않는다.${tail}`
+    return `미리보기다(preview). intro 1문장${hint(voice.previewIntroHint)}, summary 1~2문장, ${sectionRule}, scores 1~2개, lucky, outro 1문장${hint(voice.previewOutroHint)}. months는 넣지 않는다.${tail}`
   }
   return wantsMonths(input)
-    ? `본편이다. intro 1~2문장${hint(voice.fullIntroHint)}, summary 2문장, sections 3개(각 ${basis}3~4문장), scores 3개(note 한 문장), lucky, months 12개(1월~12월, 각 keyword 한 낱말과 body 한 문장, 절기 이름과 간지를 적지 않는다), outro 1~2문장.${tail}`
-    : `본편이다. intro 1~2문장${hint(voice.fullIntroHint)}, summary 2문장, sections 3개(각 ${basis}3~4문장), scores 2~3개(note 한 문장), lucky, outro 1~2문장. months는 넣지 않는다.${tail}`
+    ? `본편이다. intro 1~2문장${hint(voice.fullIntroHint)}, summary 2문장, ${sectionRule}, scores 3개(note 한 문장), lucky, months 12개(1월~12월, 각 keyword 한 낱말과 body 한 문장, 절기 이름과 간지를 적지 않는다), outro 1~2문장.${tail}`
+    : `본편이다. intro 1~2문장${hint(voice.fullIntroHint)}, summary 2문장, ${sectionRule}, scores 2~3개(note 한 문장), lucky, outro 1~2문장. months는 넣지 않는다.${tail}`
 }
 
 /** 모델에게 말하는 부분의 이름. 영역 칸은 두 조각으로 받지만 풀이에서는 한 부분이라 이름이 같다. */
@@ -249,10 +254,9 @@ const WHOLE_BASIS = basisRule('일간 ○○ · 세운 ○○ 식신')
 
 /**
  * 긴 본편의 조각. 한 사람의 풀이를 여러 번에 나눠 동시에 받으므로, 조각마다 자기 몫만 쓰게 한다.
- * 긴 본편은 기본 페르소나(여울이)만 쓴다(personaWritesLong). 그래서 조각의 intro 안내는 여울이의 것이다.
  * 길이는 문장 수와 글자 수를 같이 적는다. 스키마가 아래쪽 길이를 본다(schema.ts).
  */
-function partShape(input: PromptInput, part: Exclude<PartId, 'whole'>, minor: boolean): string {
+function partShape(input: PromptInput, part: Exclude<PartId, 'whole'>, minor: boolean, voice: PersonaVoice): string {
   const theme = input.theme as ThemeId
   const all = [...new Set(partsOf(theme, false).flatMap((id) => (id === 'whole' ? [] : [PART_NAMES[id]])))]
   const words = longWording(theme)
@@ -261,7 +265,7 @@ function partShape(input: PromptInput, part: Exclude<PartId, 'whole'>, minor: bo
   if (part === 'opening') {
     return [
       head,
-      '- intro: 1~2문장. 대추야자를 받았다는 말을 한 번.',
+      `- intro: 1~2문장.${voice.fullIntroHint ? ` ${voice.fullIntroHint}.` : ''}`,
       `- keywords: ${words.keywords} 3개. 각각 2~6자의 쉬운 말이다. 한 낱말이거나, 꾸미는 말 하나를 앞에 둔 두 낱말이다. 띄어 쓸 말을 붙여 써서 새 낱말을 만들지 않는다. 용어를 쓰지 않는다.`,
       `- summary: 총평. 6~8문장, 400~500자. ${words.about}를 쓴다. 첫 두 문장은 손님이 알아볼 모습으로 열고, 열쇠말 셋을 글 안에 한 번씩 녹이며, 끝은 가장 먼저 해 볼 일 한 가지다. 읽는 재료는 ${words.summary}다.`,
       `- natal: '${NATAL_SECTION.title}' 칸. basis 한 줄과 body 6~7문장(400자 이상). 남들이 보는 손님과 손님의 속마음, 힘이 나는 때와 지치는 때를 쓴다. 읽는 재료는 ${words.natal}다.`,

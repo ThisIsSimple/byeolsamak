@@ -119,6 +119,12 @@ export function checkClaims(
   if (unknown.length > 0) {
     return { ok: false, reason: `차트에 없는 간지: ${[...new Set(unknown)].join(', ')}` }
   }
+  return checkPillarAndElementClaims(text, charts)
+}
+
+type NatalFacts = Pick<Chart, 'pillars' | 'boundary' | 'elements'>
+
+export function checkPillarAndElementClaims(text: string, charts: NatalFacts[]): { ok: true } | { ok: false; reason: string; logReason?: string } {
   for (const { label, ganji, script, owner } of labeledClaims(text)) {
     // 궁합에서 손님을 짚어 말했으면 그 손님의 기둥이어야 한다. 짚지 않았으면 둘 중 한 사람의 것이면 된다.
     const named = charts.length === PAIR.length && owner !== undefined
@@ -160,7 +166,7 @@ export function checkClaims(
 type Ganji = { ko: string; hanja: string }
 
 /** 그 라벨로 불러도 되는 간지. 절입 경계로 불확실한 연주·월주는 전후 값 둘 다 된다. */
-function pillarOptions(chart: Chart, label: string): Ganji[] {
+function pillarOptions(chart: NatalFacts, label: string): Ganji[] {
   const boundary = chart.boundary
   if (label === '연주') return [chart.pillars.year, ...(boundary ? [boundary.before.year, boundary.after.year] : [])]
   if (label === '월주') return [chart.pillars.month, ...(boundary ? [boundary.before.month, boundary.after.month] : [])]

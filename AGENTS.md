@@ -112,6 +112,8 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 
 ## 주제를 추가하는 법
 
+테마별 제공자·모델 및 한 번에 받는 풀이의 섹션은 같은 파일의 `READING_SETTINGS`에서 지정한다. 공통 모델은 Gemini `gemini-4-hydrogen`이다. [모델과 섹션 설정 예시](docs/reading-schema.md#테마별-모델과-섹션-설정)
+
 1. `apps/api/src/reading/themes.ts`의 `THEME_IDS`와 `THEMES`에 id, 제목, `months`, 지시문을 넣는다. 2027년처럼 달력이 필요하면 `months: true`. 본편은 긴 본편으로 판다: `areas`(영역 칸의 id, 제목, 볼 것)와 `childAreas`(15세 미만의 칸. 제목과 볼 것에 연애·투자·계약 낱말을 쓰지 않는다), Gemini 실측으로 잰 `approxChars`를 넣는다. 칸 제목은 점수 게이지의 이름표가 되므로 여섯 글자 안팎으로 짓는다. 2027년 한 해의 풀이가 아니면 `long`에 열쇠말·총평·해 볼 일·근거 줄 보기의 말을 적는다. `areas`를 빼면 한 번에 받는 짧은 본편이 된다.
 2. 스키마 필드가 늘어나야 하면 `apps/api/src/reading/schema.ts`만 수정한다. 주제마다 스키마 파일을 만들지 않는다. 화면이 읽는 필드가 바뀌면 `packages/contracts`도 맞춘다.
 3. `apps/api/src/llm/mock.ts`가 그 주제의 유효한 JSON을 내는지 맞춘다. mock은 품질 표본이 아니라 키 없이 스키마와 사실 검사를 통과시키는 스텁이다.
@@ -121,6 +123,8 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 궁합은 주제가 아니라 `POST /v1/readings/compatibility`다. 두 차트를 평균내지 않는다.
 
 일일 풀이도 주제가 아니라 `POST /v1/readings/daily`다. `THEME_IDS`와 `GET /v1/themes`에 넣지 않는다(화면이 버튼으로 그리지 않는다). 이 경로에서만 `gender`, `birthplace`, `nickname`이 선택이고 `time` 대신 시진(`hourBranch`)을 받는다. 그날의 일진과 오행(`today`)은 `calculateToday()`가, 원국은 `calculateDailyChart()`가 만든다. 대운은 계산하지 않는다. `line` 60자, `body` 200자를 넘으면 자르지 않고 한 번 다시 받고, 또 넘으면 502다. 프롬프트를 고치면 `DAILY_PROMPT_VERSION`(`apps/api/src/version.ts`)만 올린다. 모양은 [docs/reading-schema.md](docs/reading-schema.md).
+
+‘오늘의 운세’는 웹에서 고르는 별도 상품(`today-fortune`)이다. `publicThemes`에 표시하고 `POST /v1/readings/today-fortune`이 원국·일진과 일정으로 전용 응답을 낸다. `THEME_IDS`는 일반 풀이 스키마를 쓰는 다섯 주제의 목록이다. 새 상품의 프롬프트 버전은 `TODAY_FORTUNE_PROMPT_VERSION`이다. 입력과 응답은 [오늘의 운세](docs/backend/today-fortune.md)를 본다.
 
 ## 테스트
 
