@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>별사막 · 테마 도감</title>
+  <meta name="description" content="별사막의 테마와 캐릭터를 둘러보고, 한 가지 조합으로 어떤 입력과 프롬프트, 풀이가 만들어지는지 살펴보세요.">
+  <meta name="theme-color" content="#11152c"><link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
+  <script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+<a class="skip" href="#shelf">테마 목록으로 이동</a>
+<header><div class="wrap bar">
+  <a class="brand" href="./" aria-label="별사막 테마 도감 처음으로"><span class="mark" aria-hidden="true">✦</span> 별사막 <small>테마 도감</small></a>
+  <nav aria-label="도감 메뉴"><a href="#shelf">테마</a><a href="#characters">캐릭터</a><a href="#studio">조합 보기</a></nav>
+</div></header>
+<main>
+  <section class="hero"><div class="wrap hero-layout">
+    <div class="lead"><p class="hero-label"><span aria-hidden="true">✧</span> <span id="count">사주 테마와 캐릭터</span></p>
+      <h1>별사막<br><em>테마 도감</em></h1>
+      <p>테마와 캐릭터를 골라 어떤 입력이 어떤 풀이로 이어지는지 펼쳐 보세요.</p>
+      <a class="primary" href="#shelf">테마 둘러보기 <span aria-hidden="true">↓</span></a>
+    </div>
+    <a class="featured" href="?theme=today-fortune#studio" data-book="today-fortune" aria-label="오늘의 운세 조합 미리보기">
+      <div class="night-art" aria-hidden="true"><i class="orbit"></i><i class="halo"></i><span class="stars">✦</span><img src="/art/hero.webp" width="214" height="260" alt="" fetchpriority="high"></div>
+      <div class="feature-label"><div><small>하루의 테마</small><strong>오늘의 운세</strong></div><span aria-hidden="true">↗</span></div>
+    </a>
+  </div></section>
+
+  <section class="wrap collection" id="shelf"><div class="section-head"><div><h2>테마 서가</h2><p>읽고 싶은 표지를 고르면 해당 테마의 조합을 볼 수 있어요.</p></div></div>
+    <div class="shelf" id="books"></div></section>
+
+  <section class="wrap collection" id="characters"><div class="section-head"><div><h2>캐릭터 도감</h2><p>같은 날, 같은 휴식 일정에 두 캐릭터가 건네는 말이에요.</p></div></div>
+    <div id="voices"></div></section>
+
+  <section class="studio" id="studio"><div class="wrap">
+    <div class="section-head"><div><h2>조합 미리보기</h2><p>가상의 생년월일로 만든 예시예요. 모델 호출 없이 입력부터 완성된 풀이까지 볼 수 있어요.</p></div></div>
+    <div class="workbench">
+      <div class="controls">
+        <label>테마<select id="book"></select></label><label>캐릭터<select id="voice"></select></label>
+        <label>풀이 길이<select id="edition"><option value="full">본편</option><option value="preview">미리보기</option></select></label>
+      </div>
+      <div class="preview-head"><div><small id="provider"></small><h3 id="combo"></h3></div><p id="route"></p></div>
+      <div class="tabs" aria-label="미리보기 항목"><button data-view="reading" aria-pressed="true">풀이 예시</button><button data-view="input">입력</button><button data-view="prompt">프롬프트</button><button data-view="schema">응답 형식</button></div>
+      <div id="status" role="status"></div><div id="panel"></div>
+    </div>
+  </div></section>
+</main>
+<footer><div class="wrap"><strong>별사막 · 테마 도감</strong><a href="https://byeolsamak.com">별사막 홈 ↗</a><span>여담 시리즈</span></div></footer>
+<noscript><p>테마와 캐릭터를 고르려면 자바스크립트를 켜 주세요.</p></noscript>
+</body></html>
