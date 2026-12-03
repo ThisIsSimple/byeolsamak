@@ -14,7 +14,7 @@ Supabase Auth. 제공자는 카카오, 구글, 애플, 토스.
 
 결제와 원장은 Reading API(`apps/api`)에 넣지 않는다. API는 다른 서비스에도 제공하는 풀이 서버로 남기고, 결제는 `apps/web` 쪽 BFF나 별도 앱에 둔다. 그 앱이 결제를 확인한 뒤 API의 본편을 부른다.
 
-가맹은 새로 만들지 않는다. yeodam.ai에 있는 토스페이먼츠 계약에 이 상품을 포함한다. byeolsamak.com은 yeodam.ai와 다른 도메인이므로, 그 계약에 이 도메인을 더할 수 있는지와 사이트 심사가 따로 필요한지를 상품 범위 변경과 함께 토스에 확인한다(아직 확인하지 않았다). 성공·실패 URL은 `APP_BASE_URL`(프로덕션 https://byeolsamak.com)만 쓴다.
+가맹은 새로 만들지 않는다. yeodam.ai에 있는 토스페이먼츠 계약에 이 상품을 포함한다. byeolsamak.com은 yeodam.ai와 다른 도메인이지만, 이 계약으로 byeolsamak.com에서 결제를 받는 데 문제가 없음을 운영자가 확인했다(2026-12-04). 성공·실패 URL은 `APP_BASE_URL`(프로덕션 https://byeolsamak.com)만 쓴다.
 
 ## 대추야자 원장
 
