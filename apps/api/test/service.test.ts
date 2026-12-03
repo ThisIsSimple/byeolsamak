@@ -34,14 +34,15 @@ function mockReading(theme: ThemeId | 'compatibility', preview: boolean, charts:
   return renderMockReading(promptContext({ theme, preview, charts }))
 }
 
-const goodReading = mockReading('natal', false, [chart])
+// 한 번에 받는 풀이(미리보기)로 서비스의 재시도와 검사를 본다. 본편은 조각으로 받고, parts.test.ts가 본다.
+const goodReading = mockReading('natal', true, [chart])
 const good = JSON.stringify(goodReading)
 const withSummary = (extra: string) => JSON.stringify({ ...goodReading, summary: `${goodReading.summary} ${extra}` })
 
 function run(overrides: Partial<Parameters<typeof generateReading>[0]> & { provider: LlmProvider }) {
   return generateReading({
     theme: 'natal',
-    preview: false,
+    preview: true,
     charts: [chart],
     cache: new MemoryCache(),
     ttlSeconds: 60,
@@ -161,7 +162,7 @@ describe('a reading that fails the fact checks', () => {
     for (const prefix of ['/v1', '/api/v1']) {
       logs.length = 0
       const app = createApp({ provider: new Scripted([bad, bad]), cache: new MemoryCache(), log: (entry) => logs.push(entry) })
-      const response = await app.fetch(post(`${prefix}/readings/natal`, { person }))
+      const response = await app.fetch(post(`${prefix}/readings/natal`, { person, preview: true }))
       expect(response.status).toBe(502)
       const text = await response.text()
       expect(JSON.parse(text)).toEqual({ error: { code: 'invalid_model_output', message: INVALID_MESSAGE }, requestId: response.headers.get('x-request-id') })
@@ -169,7 +170,7 @@ describe('a reading that fails the fact checks', () => {
       expect(text).not.toContain('갑자')
       expect(text).not.toContain('계산 결과')
       expect(logs.filter((entry) => entry.event === 'reading_invalid')).toEqual([
-        expect.objectContaining({ theme: 'natal', preview: false, attempt: 1, reason: '일주 간지가 계산 결과와 다릅니다.' }),
+        expect.objectContaining({ theme: 'natal', preview: true, attempt: 1, reason: '일주 간지가 계산 결과와 다릅니다.' }),
         expect.objectContaining({ attempt: 2, reason: '일주 간지가 계산 결과와 다릅니다.' }),
       ])
     }
@@ -191,9 +192,9 @@ describe('a reading that fails the fact checks', () => {
       spy.mockClear()
 
       // createApp과 generateReading 둘 다 log가 없으면 같은 기본 로그를 쓴다.
-      const response = await createApp({ provider: new Scripted(['nope', 'nope']), cache: new MemoryCache() }).fetch(post('/v1/readings/natal', { person }))
+      const response = await createApp({ provider: new Scripted(['nope', 'nope']), cache: new MemoryCache() }).fetch(post('/v1/readings/natal', { person, preview: true }))
       expect(response.status).toBe(502)
-      await generateReading({ theme: 'natal', preview: false, charts: [chart], provider: new Scripted(['nope', good]), cache: new MemoryCache(), ttlSeconds: 60, rates })
+      await generateReading({ theme: 'natal', preview: true, charts: [chart], provider: new Scripted(['nope', good]), cache: new MemoryCache(), ttlSeconds: 60, rates })
       const lines = spy.mock.calls.map((call) => JSON.parse(String(call[0])) as Record<string, unknown>)
       expect(lines).toHaveLength(3)
       for (const line of lines) expect(line).toMatchObject({ event: 'reading_invalid', theme: 'natal', reason: 'JSON으로 읽히지 않습니다.' })

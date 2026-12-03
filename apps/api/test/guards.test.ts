@@ -131,6 +131,10 @@ describe('tone', () => {
       '명암이 갈리는 달이라 기부도 좋은 선택이에요.',
       '밤에는 수분을 보충해 주세요.',
       '서로 다른 점을 인정하면 관계가 깊어져요.',
+      // '망해요'가 든 다른 낱말. Gemini 궁합 실측(2026-12-03)에서 이 꼴이 파산 예언으로 잡혀 502가 났다.
+      '약속을 미루면 상대가 실망해요.',
+      '서운함이 쌓이면 서로를 원망해요.',
+      '둘째 손님은 안정된 생활을 희망해요.',
     ]) {
       expect(checkTone(withSummary(sentence), [adult]), sentence).toEqual({ ok: true })
     }
@@ -144,6 +148,7 @@ describe('tone', () => {
       '흙의 기운이 겹치면서 소화기 계통이 다소 둔해질 수 있으니 조심해요.',
       '이 궁합은 이혼할 수 있어요.',
       '사업은 파산으로 끝나요.',
+      '무리하게 벌이면 가게가 망해요.',
       '가족 중 누군가의 죽음을 겪어요.',
       '여름에 수술을 받게 돼요.',
       '이 종목에 투자하면 반드시 올라요.',
@@ -168,11 +173,13 @@ describe('tone', () => {
   })
 
   it('retries a fearful reading once through the service', async () => {
-    const scary = JSON.stringify(withSummary('가을에 큰 사고가 나요.'))
+    // 한 번에 받는 풀이(미리보기)로 본다. 조각의 재시도는 parts.test.ts에 있다.
+    const base = renderMockReading(promptContext({ theme: 'money-work-2027', preview: true, charts: [adult] }))
+    const scary = JSON.stringify({ ...base, summary: `${base.summary} 가을에 큰 사고가 나요.` })
     let calls = 0
     const outcome = await generateReading({
       theme: 'money-work-2027',
-      preview: false,
+      preview: true,
       charts: [adult],
       provider: {
         id: 'mock',

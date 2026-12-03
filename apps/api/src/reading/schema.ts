@@ -102,7 +102,7 @@ const longMonthSchema = z.object({
 
 const openingSchema = z.object({
   intro: baseFields.intro,
-  keywords: z.array(z.string().min(1).max(12)).length(3).describe('한 해의 열쇠말 세 개. 짧은 낱말.'),
+  keywords: z.array(z.string().min(1).max(12)).length(3).describe('풀이의 열쇠말 세 개. 짧은 낱말.'),
   summary: z.string().min(250, '너무 짧다. 6~8문장(400~500자)으로 쓴다.').max(800).describe('총평. 해요체.'),
   natal: blockSchema(220, '6~7문장(400자 이상)'),
   lucky: luckySchema.extend({

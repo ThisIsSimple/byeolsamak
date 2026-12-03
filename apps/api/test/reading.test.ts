@@ -22,10 +22,14 @@ function mockReading(theme: ThemeId | 'compatibility', preview: boolean, charts:
   return renderMockReading(promptContext({ theme, preview, charts }))
 }
 
+/**
+ * 한 번에 받는 풀이(미리보기)로 서비스의 재시도, 시한, 캐시를 본다.
+ * 본편은 조각으로 나눠 받는다. 그쪽은 parts.test.ts가 본다.
+ */
 function run(overrides: Partial<Parameters<typeof generateReading>[0]> & { provider: LlmProvider; charts: Chart[] }) {
   return generateReading({
     theme: 'natal',
-    preview: false,
+    preview: true,
     cache: new MemoryCache(),
     ttlSeconds: 60,
     rates,
@@ -87,7 +91,7 @@ describe('reading schema and claims', () => {
 
   it('retries once when the first model output is not JSON', async () => {
     const chart = calculateChart(request)
-    const good = JSON.stringify(mockReading('natal', false, [chart]))
+    const good = JSON.stringify(mockReading('natal', true, [chart]))
     const provider = new ScriptedProvider(['이것은 JSON이 아니다', good])
     const outcome = await run({ provider, charts: [chart] })
     expect(outcome.attempts).toBe(2)
@@ -101,7 +105,7 @@ describe('reading schema and claims', () => {
   it('stops after the second invalid output', async () => {
     const chart = calculateChart(request)
     const provider = new ScriptedProvider(['nope', 'still nope'])
-    const error = await run({ provider, charts: [chart], preview: true }).catch((caught) => caught)
+    const error = await run({ provider, charts: [chart] }).catch((caught) => caught)
     expect(error).toBeInstanceOf(ReadingError)
     expect(error).toMatchObject({ status: 502, code: 'invalid_model_output' })
     expect(provider.calls).toBe(2)
@@ -109,7 +113,7 @@ describe('reading schema and claims', () => {
 
   it('says a truncated output was cut, and asks for a shorter one', async () => {
     const chart = calculateChart(request)
-    const good = JSON.stringify(mockReading('natal', false, [chart]))
+    const good = JSON.stringify(mockReading('natal', true, [chart]))
     const provider = new ScriptedProvider([{ text: good.slice(0, 200), truncated: true }, good])
     const outcome = await run({ provider, charts: [chart] })
     expect(outcome.attempts).toBe(2)
@@ -164,13 +168,14 @@ describe('guest placeholder', () => {
   it('hits the cache for the same chart under another nickname, and stores no personal data', async () => {
     const cache = new SpyCache()
     const provider = new MockProvider()
-    const first = await run({ provider, cache, charts: [chart], theme: 'new-year-2027' })
+    const first = await run({ provider, cache, charts: [chart], theme: 'new-year-2027', preview: false })
     expect(first.cache).toBe('miss')
     expect(first.reading.summary).toContain('윤슬님')
     const second = await run({
       provider,
       cache,
       theme: 'new-year-2027',
+      preview: false,
       charts: [calculateChart({ ...request, nickname: '바람', birthplace: { name: '우리집', longitude: 126.978 } })],
     })
     expect(second.cache).toBe('hit')
@@ -188,16 +193,16 @@ describe('guest placeholder', () => {
     expect(cache.values.join('')).toContain('손님')
     for (const key of cache.keys) expect(key).toMatch(/^reading:[0-9a-f]{64}$/)
     // 다른 명식, 다른 주제, preview는 다른 키다.
-    expect((await run({ provider, cache, theme: 'new-year-2027', charts: [calculateChart({ ...request, date: '1995-03-16' })] })).cache).toBe('miss')
-    expect((await run({ provider, cache, theme: 'natal', charts: [chart] })).cache).toBe('miss')
-    expect((await run({ provider, cache, theme: 'new-year-2027', preview: true, charts: [chart] })).cache).toBe('miss')
-    // 신년운세 본편 3조각 × 명식 2개, 타고난 사주 1, 미리보기 1.
-    expect(new Set(cache.keys).size).toBe(8)
+    expect((await run({ provider, cache, theme: 'new-year-2027', preview: false, charts: [calculateChart({ ...request, date: '1995-03-16' })] })).cache).toBe('miss')
+    expect((await run({ provider, cache, theme: 'natal', preview: false, charts: [chart] })).cache).toBe('miss')
+    expect((await run({ provider, cache, theme: 'new-year-2027', charts: [chart] })).cache).toBe('miss')
+    // 신년운세 본편 3조각 × 명식 2개, 타고난 사주 본편 2조각(달 표가 없다), 미리보기 1.
+    expect(new Set(cache.keys).size).toBe(9)
   })
 
   it('serves a reading when the cache throws', async () => {
     const broken = { get: () => Promise.reject(new Error('kv down')), set: () => Promise.reject(new Error('kv down')) }
-    const outcome = await run({ provider: new MockProvider(), cache: broken, charts: [chart] })
+    const outcome = await run({ provider: new MockProvider(), cache: broken, charts: [chart], preview: false })
     expect(outcome.cache).toBe('miss')
     expect(outcome.reading.sections.length).toBeGreaterThan(0)
   })
@@ -264,18 +269,19 @@ describe('uncertain charts', () => {
 
 describe('deadline, upstream errors, in-flight sharing', () => {
   const chart = calculateChart(request)
-  const good = JSON.stringify(mockReading('natal', false, [chart]))
+  const good = JSON.stringify(mockReading('natal', true, [chart]))
 
-  it('gives the first attempt the whole deadline and the theme its output cap', async () => {
-    const provider = new ScriptedProvider([good, JSON.stringify(mockReading('money-work-2027', false, [chart])), JSON.stringify(mockReading('natal', true, [chart]))])
+  it('gives the first attempt the whole deadline and the reading its output cap', async () => {
+    const pair = [chart, calculateChart({ ...request, nickname: '별', gender: 'male', date: '1990-05-15' })]
+    const provider = new ScriptedProvider([good, JSON.stringify(mockReading('compatibility', false, pair))])
     await run({ provider, charts: [chart], deadlineMs: 10_000 })
-    await run({ provider, charts: [chart], theme: 'money-work-2027' })
-    await run({ provider, charts: [chart], preview: true })
+    await run({ provider, charts: pair, theme: 'compatibility', preview: false })
     expect(provider.requests[0].timeoutMs).toBeGreaterThan(9900)
     expect(provider.requests[0].timeoutMs).toBeLessThanOrEqual(10_000)
     expect(provider.requests[1].timeoutMs).toBeGreaterThan(44_000)
     expect(provider.requests[1].timeoutMs).toBeLessThanOrEqual(45_000)
-    expect(provider.requests.map((item) => item.maxOutputTokens)).toEqual([6144, 8192, 4096])
+    // 미리보기, 한 번에 받는 궁합 본편. 조각의 상한은 parts.test.ts가 본다.
+    expect(provider.requests.map((item) => item.maxOutputTokens)).toEqual([4096, 6144])
   })
 
   it('answers 504 upstream_timeout and does not retry after a timeout or when little time is left', async () => {
@@ -443,7 +449,7 @@ describe('HTTP API', () => {
       createApp({ provider, cache: new MemoryCache(), deadlineMs: 100, log: () => {} }).request('/v1/readings/natal', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ person: { ...request, nickname: '모래' } }),
+        body: JSON.stringify({ person: { ...request, nickname: '모래' }, preview: true }),
       })
     const timeout = await post(new ScriptedProvider(['timeout', 'timeout']))
     expect(timeout.status).toBe(504)

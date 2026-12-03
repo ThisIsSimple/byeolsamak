@@ -8,7 +8,7 @@ import type { LlmProvider, LlmRequest, LlmResponse } from '../src/llm/types.js'
 import { buildMessages, promptContext, type PromptContext } from '../src/reading/prompts.js'
 import { generateReading } from '../src/reading/service.js'
 import { readingLength } from '../src/reading/text.js'
-import { outlineOf, partsOf, type PartId } from '../src/reading/themes.js'
+import { THEME_IDS, areasOf, hasMonths, outlineOf, partsOf, type PartId, type ThemeId } from '../src/reading/themes.js'
 
 // 지어낸 입력이다. 실제 사람의 생일이 아니다.
 const person = {
@@ -59,11 +59,74 @@ function run(overrides: Partial<Parameters<typeof generateReading>[0]> & { provi
 }
 
 describe('a long reading in parts', () => {
-  it('splits only the full reading of a theme with areas', () => {
-    expect(partsOf('new-year-2027', false)).toEqual(['opening', 'areas', 'months'])
-    expect(partsOf('new-year-2027', true)).toEqual(['whole'])
-    expect(partsOf('natal', false)).toEqual(['whole'])
+  it('splits the full reading of every theme, with a months part only where there is a month table', () => {
+    for (const theme of THEME_IDS) {
+      expect(partsOf(theme, false), theme).toEqual(hasMonths(theme) ? ['opening', 'areas', 'months'] : ['opening', 'areas'])
+      expect(partsOf(theme, true), theme).toEqual(['whole'])
+    }
+    expect(partsOf('natal', false)).toEqual(['opening', 'areas'])
+    // 궁합은 한 번에 받는다.
     expect(partsOf('compatibility', false)).toEqual(['whole'])
+  })
+
+  it('passes the mock parts of every theme through the schema and the checks, for an adult and a child', async () => {
+    for (const theme of THEME_IDS) {
+      for (const [who, charts] of [['adult', [chart]], ['child', [child]]] as const) {
+        const provider = new PartProvider()
+        const outcome = await run({ provider, theme, charts: [...charts] })
+        const label = `${theme} ${who}`
+        expect(outcome.attempts, label).toBe(1)
+        const areas = areasOf(theme, who === 'child')
+        expect(outcome.reading.sections.map((section) => section.title), label).toEqual([
+          '타고난 결',
+          ...areas.map((area) => area.title),
+          ...(hasMonths(theme) ? ['좋은 때와 조심할 때'] : []),
+        ])
+        expect(outcome.reading.scores.map((score) => score.key), label).toEqual(areas.map((area) => area.id))
+        expect(outcome.reading.months?.length, label).toBe(hasMonths(theme) ? 12 : undefined)
+        // 응답의 차례는 실제 칸과 같은 제목을 같은 순서로 적는다.
+        const outline = outlineOf(theme, who === 'child')
+        expect(outline?.sections.filter((title) => !['총평', '열두 달', '행운과 습관'].includes(title)), label).toEqual(
+          outcome.reading.sections.map((section) => section.title),
+        )
+        expect(outline?.approxChars, label).toBeGreaterThanOrEqual(2500)
+      }
+    }
+  })
+
+  it('keeps adult words out of every card title and prompt line a child gets', () => {
+    const adultWord = /연애|연인|썸|데이트|고백|이별|결혼|배우자|애인|투자|계약|주식|부동산|대출|취업/
+    for (const theme of THEME_IDS) {
+      for (const area of areasOf(theme, true)) {
+        expect(area.title, `${theme} ${area.id}`).not.toMatch(adultWord)
+        expect(area.focus, `${theme} ${area.id}`).not.toMatch(adultWord)
+      }
+      expect(outlineOf(theme, true)?.sections.join(' '), theme).not.toMatch(adultWord)
+    }
+  })
+
+  it('words the opening and the area cards for the theme, not for the year, where the theme is not about 2027', () => {
+    const user = (theme: ThemeId, part: PartId) => buildMessages({ theme, preview: false, charts: [chart], part })[1].content
+    expect(user('new-year-2027', 'opening')).toContain('- keywords: 한 해의 열쇠말 3개.')
+    expect(user('new-year-2027', 'areas')).toContain('2027년에 해 볼 일 한 가지 2문장')
+    expect(user('natal', 'opening')).toContain('- keywords: 타고난 결의 열쇠말 3개.')
+    expect(user('natal', 'opening')).toContain("긴 풀이라 2부분(")
+    expect(user('natal', 'areas')).toContain('평소에 해 볼 일 한 가지 2문장')
+    expect(user('natal', 'areas')).toContain("- daeun: '대운의 흐름' 칸.")
+    expect(user('natal', 'areas')).not.toContain('2027년에 해 볼 일')
+    // 크리스마스: 이틀이 드는 세운·월운 줄이 두 조각 모두에 있고, 근거 줄의 보기에 2027 세운을 적지 않는다.
+    for (const part of ['opening', 'areas'] as const) {
+      expect(user('christmas-love', part), part).toContain('크리스마스(2026년 12월 24일·25일): 세운 丙午(병오)')
+      expect(user('christmas-love', part), part).toContain("'일간 ○ ○행, 세운 ○○ 식신, 월운 ○○ 정재'")
+      expect(user('christmas-love', part), part).toContain('24일과 25일의 차이를 간지나 십신으로 설명하지 않는다.')
+      expect(user('christmas-love', part), part).toContain("'새해로 가는 길' 칸에서만 말한다.")
+    }
+    expect(user('christmas-love', 'areas')).toContain('이번 크리스마스 무렵에 해 볼 일 한 가지 2문장')
+    // 단정하는 낱말을 쓰지 말라는 줄은 조각마다 있다.
+    for (const part of partsOf('love-2027', false)) expect(user('love-2027', part), part).toContain('"반드시", "무조건"을 쓰지 않는다.')
+    expect(user('love-2027', 'areas')).toContain("- meeting: '새 인연' 칸.")
+    expect(user('money-work-2027', 'areas')).toContain("- income: '들어오는 돈' 칸.")
+    expect(user('money-work-2027', 'months')).toContain('2027 월운(')
   })
 
   it('asks for the three parts at once and joins them in order', async () => {
@@ -132,7 +195,7 @@ describe('a long reading in parts', () => {
       sections: ['총평', '타고난 결', '돈', '일', '관계', '몸과 생활', '열두 달', '좋은 때와 조심할 때', '행운과 습관'],
       approxChars: 5000,
     })
-    expect(outlineOf('natal', false)).toBeNull()
+    expect(outlineOf('natal', false)?.sections).toEqual(['총평', '타고난 결', '재능', '일과 자리', '돈의 결', '사람 사이', '대운의 흐름', '행운과 습관'])
     expect(outlineOf('compatibility', false)).toBeNull()
   })
 
@@ -203,12 +266,25 @@ describe('a long reading in parts', () => {
     expect(preview.outline).toEqual(full.outline)
     expect(preview.reading.sections.length).toBeLessThanOrEqual(2)
     expect(preview.reading.keywords).toBeUndefined()
-    // 긴 본편이 없는 주제에는 차례가 없다.
-    const natal = await app.request('/v1/readings/natal', {
+    // 달 표가 없는 주제의 본편은 두 조각이고, 달과 '좋은 때' 칸이 없다.
+    const natal = readingResponseSchema.parse(
+      await (
+        await app.request('/v1/readings/natal', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ person }),
+        })
+      ).json(),
+    )
+    expect(natal.outline).toEqual(outlineOf('natal', false))
+    expect(natal.reading.months).toBeUndefined()
+    expect(natal.reading.sections.map((section) => section.id)).toEqual(['natal', 'talent', 'work', 'wealth', 'relations', 'daeun'])
+    // 한 번에 받는 궁합에는 차례가 없다.
+    const pair = await app.request('/v1/readings/compatibility', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ person }),
+      body: JSON.stringify({ personA: person, personB: { ...person, nickname: '별', gender: 'male', date: '1990-05-15' } }),
     })
-    expect(readingResponseSchema.parse(await natal.json()).outline).toBeUndefined()
+    expect(readingResponseSchema.parse(await pair.json()).outline).toBeUndefined()
   })
 })

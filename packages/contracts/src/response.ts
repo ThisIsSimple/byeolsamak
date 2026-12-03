@@ -30,7 +30,7 @@ export const chartViewSchema = z.object({
  */
 export const readingViewSchema = z.object({
   intro: z.string(),
-  /** 한 해의 열쇠말 세 개. */
+  /** 풀이의 열쇠말 세 개. */
   keywords: z.array(z.string()).optional(),
   summary: z.string(),
   sections: z.array(

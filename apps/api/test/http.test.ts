@@ -254,12 +254,12 @@ describe('personal data', () => {
     const app = makeApp()
     const single = await send(app, '/v1/readings/natal', { person: guest })
     const pair = await send(app, '/v1/readings/compatibility', { personA: guest, personB: partner })
-    for (const response of [single, pair]) {
+    for (const [response, long] of [[single, true], [pair, false]] as const) {
       expect(response.status).toBe(200)
       const text = await response.text()
       const json = JSON.parse(text) as Record<string, unknown> & { requestId: string; charts: Array<Record<string, unknown>>; reading: unknown }
-      // 응답에는 계약에 적힌 필드만 있다. outline은 긴 본편이 있는 주제에만 온다(칸 제목뿐이다).
-      expect(Object.keys(json).sort()).toEqual(Object.keys(readingResponseSchema.shape).filter((key) => key !== 'outline').sort())
+      // 응답에는 계약에 적힌 필드만 있다. outline은 긴 본편이 있는 주제에만 온다(칸 제목뿐이다). 궁합에는 없다.
+      expect(Object.keys(json).sort()).toEqual(Object.keys(readingResponseSchema.shape).filter((key) => long || key !== 'outline').sort())
       for (const chart of json.charts) expect(Object.keys(chart).sort()).toEqual(['caveats', 'elements', 'pillars', 'uncertain'])
       expect(json.requestId).toMatch(UUID)
       expect(response.headers.get('x-request-id')).toBe(json.requestId)
@@ -338,9 +338,10 @@ describe('personal data', () => {
       },
     }
     const app = createApp({ provider, cache: spy, log: (entry) => logs.push(entry) })
-    const ok = await send(app, '/v1/readings/natal', { person: guest })
+    // 호출 순서로 오류를 내므로 한 번에 받는 미리보기로 본다. mock의 미리보기 문장에 '모래'라는 낱말이 있어 닉네임을 바꿔 보낸다.
+    const ok = await send(app, '/v1/readings/natal', { person: { ...guest, nickname: '은하수' }, preview: true })
     expect(ok.status).toBe(200)
-    const failed = await send(app, '/v1/readings/natal', { person: partner })
+    const failed = await send(app, '/v1/readings/natal', { person: partner, preview: true })
     expect(failed.status).toBe(500)
     expect(errorResponseSchema.parse(await failed.json()).requestId).toBe(failed.headers.get('x-request-id'))
 
@@ -352,7 +353,7 @@ describe('personal data', () => {
     expect(logs[1]).toMatchObject({ name: 'TypeError', message: 'unexpected ####-##-## ##:##' })
     const kept = JSON.stringify([logs, stored])
     expect(stored).toHaveLength(1)
-    for (const value of [...RECEIVED, '모래', '도토리']) expect(kept, value).not.toContain(value)
+    for (const value of [...RECEIVED, '은하수', '도토리']) expect(kept, value).not.toContain(value)
   })
 
   it('logs that the factLine was wrong without writing the pillars it should have been', async () => {
@@ -371,7 +372,7 @@ describe('personal data', () => {
       },
     }
     const app = createApp({ provider, cache: new MemoryCache(), log: (entry) => logs.push(entry) })
-    const response = await send(app, '/v1/readings/natal', { person: guest })
+    const response = await send(app, '/v1/readings/natal', { person: guest, preview: true })
     expect(response.status).toBe(200)
     const json = readingResponseSchema.parse(await response.json())
     expect(logs).toEqual([expect.objectContaining({ event: 'reading_invalid', requestId: json.requestId, reason: 'factLine이 [factLine]과 다릅니다.' })])
