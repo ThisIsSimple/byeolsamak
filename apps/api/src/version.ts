@@ -14,3 +14,9 @@ export const PROMPT_VERSION = '9'
 export const DAILY_PROMPT_VERSION = 'daily-1'
 
 export const TODAY_FORTUNE_PROMPT_VERSION = 'today-fortune-3'
+
+/**
+ * 오늘의 운세 점수(POST /v1/readings/today-score)의 프롬프트·검사 버전. 오늘의 운세 점수 캐시 키에만 들어간다.
+ * 점수 함수(엔진)를 바꾸면 CALC_VERSION이, 문장 틀·프롬프트·행운 표를 바꾸면 이 값이 오른다.
+ */
+export const TODAY_SCORE_PROMPT_VERSION = 'today-score-1'

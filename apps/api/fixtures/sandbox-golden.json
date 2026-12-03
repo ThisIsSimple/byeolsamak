@@ -19,8 +19,8 @@
       },
       "expect": {
         "status": 200,
-        "seed": "60eb6c7fb62341ef83c2bf89dda5f6b6f5db8e8489c634df0f67510b9ac2b611",
-        "bodySha256": "481b941d5d6a772ff9c3c89052a197b519fcc933b40f5edd67969a8f7fc75b11",
+        "seed": "f562c2b8b3e261cc45a4a3762d1c227a3ddd50a701b3f7c96addb2c9a7fa2bed",
+        "bodySha256": "5759d730fd568af019f9ce9e3914c4a4ab2733fb7109e45e7ff764eb76ecd676",
         "pillars": [
           [
             "乙亥",
@@ -48,8 +48,8 @@
       },
       "expect": {
         "status": 200,
-        "seed": "a5f3cf4b399addfdcc117a8aafaa43aaf930e23729588dc0c45ac91cba22be14",
-        "bodySha256": "ac10ea01c91a4fd6f58a5b8d0811ea166d5c3201da401e1aedf5b4a8baad53a9",
+        "seed": "217c592e8516d8af0eca5e833fb79934a903d4675aaf2fcdb436670c255d7fb0",
+        "bodySha256": "d981e1239e7754a4976d32c468d958ccdc086663d27ffb3900bd684470587ab4",
         "pillars": [
           [
             "戊辰",
@@ -78,8 +78,8 @@
       },
       "expect": {
         "status": 200,
-        "seed": "4b698332a23dafc866ee5861cbdee5a80cabaa45b4efafe3923847c8813c4bb7",
-        "bodySha256": "6037559c711dd6f9c989480110e158efcd9ab8734c6735d4d78707f4c9a505af",
+        "seed": "f962494907db98bcb43ff2b2a0f1ba8ea4fc4bde5fbab97646a2e1b126203e87",
+        "bodySha256": "a6364832d866ce39e812ede0d3eae81b3c73511bcf96a44d4ee1d78431b5e7d8",
         "pillars": [
           [
             "丁卯",
@@ -111,8 +111,8 @@
       },
       "expect": {
         "status": 200,
-        "seed": "5279df35d40ccc5e07f75a1651e401713f534026ea11ed28262e2622a4b6b086",
-        "bodySha256": "b58b1473ce866d579a96757f93428def4b2b59023217bc35dd828132417ffc72",
+        "seed": "a613a63bbb8b7dca7c3cca662febbe4d4d1e3e02d1e452fbb8648817f8f27c29",
+        "bodySha256": "dd5c6b89e08dcda5a3757a4a31ed90fd4263a4a80148deeac3ab1cabce2204e0",
         "pillars": [
           [
             "庚午",
@@ -140,8 +140,8 @@
       },
       "expect": {
         "status": 200,
-        "seed": "1016cd7dff25bbedfc4fd280adca118122d034bc995c3dca2fa0b20f55ee2e17",
-        "bodySha256": "ef1c26e4054107441e93384e789b079909ebf0deb7fc87ff29373a3a5f7b741b",
+        "seed": "ae8d27135412b9c772bbe47c1ae43ed4dea30096175f44a89539f5608680af0f",
+        "bodySha256": "7e46983129e137419b6fd8e79a3cb82c0e1e22baa5dd2ce63808482451dea2da",
         "pillars": [
           [
             "壬辰",
@@ -169,8 +169,8 @@
       },
       "expect": {
         "status": 200,
-        "seed": "7a97e4ce2cfd319a17489417c8a19e55bbce3c53a7de2a5835f5fae9f5d5a741",
-        "bodySha256": "4710eec1e6875ff9086227ca0f547bc6821a142409e7a025247e99bd0df98c2b",
+        "seed": "39286d26a369ec881fe4cf34ee5897fe53cc3a8d5c6a6ad9bdd005985610ad99",
+        "bodySha256": "b2d19b9a6b70722151723f5e79c26ccf069914fe5c99401e21cbc00098e946c7",
         "pillars": [
           [
             "乙未",
@@ -199,8 +199,8 @@
       },
       "expect": {
         "status": 200,
-        "seed": "3dc72929ed68a7381824b3c8cef684600076dd625edaf655f615545e8f148b53",
-        "bodySha256": "d57ac7146e06f32cae6d7d3b578c0f2e4d554024825995388f290097d1990a84",
+        "seed": "336d77e8194e21789781be9dc55c25d946cc2e94592c1663e0eac5309361637b",
+        "bodySha256": "54991510fc6a167e2732ce4d3d0f0a86408afa39c98e7589e49c8ac08f142365",
         "pillars": [
           [
             "壬申",
@@ -240,8 +240,8 @@
       },
       "expect": {
         "status": 200,
-        "seed": "fc193a2286254911e043131e14c5ad7d7d42395ea961d0852dd07c6ed87ac7fa",
-        "bodySha256": "c0dd9e7d6e8195d8513dfe8b10fcaa4f70b8801c25afd6fa40eaaac5ef542ea4",
+        "seed": "b0a94856b3ffb1d293db457168d2883c7ef0f34816e89d84730fa044cb12a4d0",
+        "bodySha256": "f926c01426159775f40622a429a26abd2e238a5b0ff9bf386a79b77022985766",
         "pillars": [
           [
             "乙亥",
@@ -277,8 +277,8 @@
       },
       "expect": {
         "status": 200,
-        "seed": "55e97962e383ff93a8c593f4ecd288dcc09927020b1168430bb995a7a5ab1e91",
-        "bodySha256": "3f29d36109a709ce6571e5f3a8d92fe3624680fa68a4a1b82545232eb213a813",
+        "seed": "cd08edf54eebf446ace8e97c46617fcf00fab091a545a68806ac4c1056637ed1",
+        "bodySha256": "68375c920c9f21673e7ce18f6e307986e0cea38fdf7bfd8ab972b5006035df48",
         "pillars": [
           [
             "乙亥",

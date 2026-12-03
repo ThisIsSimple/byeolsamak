@@ -88,7 +88,7 @@ describe('daily chart', () => {
     const chart = calculateDailyChart(tsugumi)
     expect(hanja(chart)).toEqual(['甲戌', '壬申', '乙亥', '癸未'])
     expect(Object.keys(chart).sort()).toEqual(
-      ['assumptions', 'boundary', 'caveats', 'clock', 'elements', 'engine', 'input', 'lunarDate', 'options', 'pillars', 'solarDate', 'timeKnown', 'uncertain', 'voidBranches'].sort(),
+      ['assumptions', 'boundary', 'caveats', 'clock', 'elements', 'engine', 'input', 'lunarDate', 'meanSolar', 'options', 'pillars', 'solarDate', 'timeKnown', 'uncertain', 'voidBranches'].sort(),
     )
     expect(JSON.stringify(chart)).not.toMatch(/daeun|fortune2027|tenGods2027|대운|nickname|gender/)
     expect(chart.input).toEqual({ calendar: 'lunar', isLeapMonth: false, date: '1994-07-11', time: null, hourBranch: '未', birthplace: null })

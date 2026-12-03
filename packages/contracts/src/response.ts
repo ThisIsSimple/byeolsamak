@@ -8,19 +8,36 @@ import { z } from 'zod'
  */
 export const pillarSchema = z.object({ hanja: z.string(), ko: z.string() })
 
+const elementSchema = z.enum(['목', '화', '토', '금', '수'])
+const charSchema = z.object({ hanja: z.string(), ko: z.string(), element: elementSchema, yinYang: z.enum(['양', '음']) })
+
+/**
+ * 원국 한 기둥. hanja·ko 밖의 칸은 엔진이 계산한 값이다(천간·지지의 오행과 음양, 일간 기준 십성, 일간이 그 지지에서 맞는 12운성).
+ * 일주의 천간 십성은 '일간'이다. 화면은 이 칸으로 나의 오행·일주 동물·원국 표를 그린다.
+ */
+export const chartPillarSchema = pillarSchema.extend({
+  stem: charSchema.optional(),
+  branch: charSchema.optional(),
+  tenGod: z.object({ stem: z.string(), branch: z.string() }).optional(),
+  stage: z.string().optional(),
+})
+
 /** 계산 결과만 담는다. 요청의 사람 순서와 같다(person, 또는 personA·personB). */
 export const chartViewSchema = z.object({
   elements: z.record(z.number()),
   pillars: z.object({
-    year: pillarSchema,
-    month: pillarSchema,
-    day: pillarSchema,
-    hour: pillarSchema.nullable(),
+    year: chartPillarSchema,
+    month: chartPillarSchema,
+    day: chartPillarSchema,
+    hour: chartPillarSchema.nullable(),
   }),
   /** 이 사람에게만 해당하는 계산 전제(시간 모름, 진태양시로 날짜가 넘어감, 절입 경계 등). 화면에 그대로 보여 줄 수 있다. 날짜와 시각은 적혀 있지 않다. */
   caveats: z.array(z.string()).optional(),
-  /** 절입 경계라 단정할 수 없는 값. 비어 있으면 없다. */
-  uncertain: z.array(z.enum(['year', 'month', 'daeun'])).optional(),
+  /**
+   * 단정할 수 없는 값. 비어 있으면 없다. year·month·daeun은 절입 경계라 갈린다.
+   * day·hour는 보정 방식에 따라 갈린다: 차트는 균시차까지 넣은 진태양시 값이고, 출생지 경도만 보정하면 그 기둥이 다르다(값은 caveats에 있다).
+   */
+  uncertain: z.array(z.enum(['year', 'month', 'day', 'hour', 'daeun'])).optional(),
 })
   
 
@@ -101,7 +118,7 @@ export const readingResponseSchema = z.object({
 
 /** 일일 풀이의 차트. 주제 풀이와 같은 네 칸이다. 대운을 계산하지 않으므로 `uncertain`에 daeun이 없다. */
 export const dailyChartViewSchema = chartViewSchema.extend({
-  uncertain: z.array(z.enum(['year', 'month'])).optional(),
+  uncertain: z.array(z.enum(['year', 'month', 'day', 'hour'])).optional(),
 })
 
 const ganjiPartSchema = z.object({ hanja: z.string(), ko: z.string().optional(), element: z.enum(['목', '화', '토', '금', '수']) })
@@ -173,6 +190,7 @@ export const personasResponseSchema = z.object({
 
 export type PersonasResponse = z.infer<typeof personasResponseSchema>
 export type Pillar =z.infer<typeof pillarSchema>
+export type ChartPillar = z.infer<typeof chartPillarSchema>
 export type ChartView = z.infer<typeof chartViewSchema>
 export type ReadingView = z.infer<typeof readingViewSchema>
 export type ReadingResponse = z.infer<typeof readingResponseSchema>

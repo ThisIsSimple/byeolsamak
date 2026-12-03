@@ -5,4 +5,6 @@ export const LEGACY_API_PREFIX = '/api/v1'
 
 export * from './request.js'
 export * from './response.js'
+export * from './manse.js'
+export * from './today-score.js'
 export * from './today-fortune.js'

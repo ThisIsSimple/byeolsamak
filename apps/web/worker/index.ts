@@ -5,7 +5,7 @@
  * 넘길 때 웹 전용 API 키(Worker 시크릿 `SAJU_API_KEY`, bsk_live_…)로 받은 액세스 토큰을 붙인다.
  * 키와 토큰은 브라우저로 나가지 않는다. 토큰은 isolate 메모리에만 두고 만료 5분 전에 새로 받는다.
  *
- * 넘기는 경로는 화면이 쓰는 것만이다: GET /v1/health, GET /v1/themes, GET /v1/personas, POST /v1/readings/<주제>.
+ * 넘기는 경로는 화면이 쓰는 것만이다: GET /v1/health, GET /v1/themes, GET /v1/personas, GET /v1/glossary, POST /v1/readings/<주제>, POST /v1/manse.
  * 풀이 요청 본문에는 이 Worker가 `persona: "yeoul"`을 적어 넣는다(worker/persona.ts). 화면은 persona를 보내지 않고, 보내도 덮어쓴다.
  * 토큰 발급 경로(/v1/auth/token)는 넘기지 않는다. 다른 출처에서 온 브라우저 요청(Origin이 다름)은 403이다.
  */
@@ -115,8 +115,8 @@ export default {
     if (origin && !SITE_ORIGINS.has(origin)) return json(403, 'forbidden_origin', '이 주소는 별사막 화면에서만 부를 수 있습니다.')
 
     const allowed =
-      (request.method === 'GET' && (path === '/v1/health' || path === '/v1/themes' || path === '/v1/personas')) ||
-      (request.method === 'POST' && READING_PATH.test(path))
+      (request.method === 'GET' && (path === '/v1/health' || path === '/v1/themes' || path === '/v1/personas' || path === '/v1/glossary')) ||
+      (request.method === 'POST' && (READING_PATH.test(path) || path === '/v1/manse'))
     if (!allowed) return json(404, 'not_found', '없는 경로입니다.')
     try {
       return await forward(env, request, path)

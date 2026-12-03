@@ -288,6 +288,12 @@ describe('personal data', () => {
       [{ date: '1992-01-01', time: '00:20' }, '전날', ['1992', '1991', '00:20', '23:4']],
       [{ date: '1961-08-10', time: '00:10' }, '건너뛴', ['1961', '00:10', '00:40']],
       [{ date: '2024-02-04', time: null }, '입춘', ['2024', '02-04', '17:2']],
+      // 균시차 하나로 시주가 갈린다(진태양시 14:51 未시, 경도만 보정하면 15:03 申시).
+      [
+        { calendar: 'lunar', date: '2000-01-26', time: '15:26', birthplace: { name: '울산 북구', longitude: 129.361 } },
+        '균시차',
+        ['2000', '03-01', '15:26', '15:03', '14:51', '울산', '129.36'],
+      ],
     ] as const) {
       const response = await send(app, '/v1/readings/natal', { person: { ...guest, ...patch }, preview: true })
       expect(response.status, word).toBe(200)
@@ -295,6 +301,7 @@ describe('personal data', () => {
       const notes = (json.charts[0].caveats ?? []).join(' ')
       expect(notes, word).toContain(word)
       for (const value of hidden) expect(notes, value).not.toContain(value)
+      if (word === '균시차') expect(json.charts[0].uncertain).toEqual(['hour'])
     }
   })
 

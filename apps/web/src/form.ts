@@ -1,4 +1,5 @@
 /** 입력 카드: 랜딩, 입력 페이지, 궁합이 같은 칸을 쓴다. prefix는 궁합의 두 번째 사람('b_')을 구분한다. */
+import { PLACE_NAMES } from '@byeolsamak/saju-engine/places'
 import { THEMES, type ThemeId } from './themes.js'
 import { esc, icon } from './ui.js'
 
@@ -88,11 +89,9 @@ export function personFields(prefix = '', namePlaceholder = '손님', birthOnly 
     </div>`
 }
 
+/** 출생지 자동 완성. 이름은 계산 패키지의 출생지 목록(시도 열일곱과 시군구)이고, 모두 서버가 경도를 찾는 이름이다. */
 export const placeList = `
-  <datalist id="places">
-    <option value="서울"></option><option value="부산"></option><option value="대구"></option>
-    <option value="광주"></option><option value="인천"></option><option value="제주"></option><option value="강릉"></option>
-  </datalist>`
+  <datalist id="places">${PLACE_NAMES.map((name) => `<option value="${name}"></option>`).join('')}</datalist>`
 
 /** 주제 칩. 궁합은 화면이 달라서 링크다. */
 export function themeChips(selected: ThemeId): string {

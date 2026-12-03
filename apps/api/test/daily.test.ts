@@ -694,7 +694,7 @@ describe('daily prompt and cache key', () => {
   it('leaves the shared version constants alone', () => {
     // 일일 풀이는 자기 버전만 쓴다. 이 값들을 올리면 주제 풀이의 캐시 키와 스테이징 골든이 같이 바뀐다.
     expect({ CALC_VERSION, PROMPT_VERSION, SANDBOX_TEMPLATE_VERSION, DAILY_PROMPT_VERSION }).toEqual({
-      CALC_VERSION: '3',
+      CALC_VERSION: '4',
       PROMPT_VERSION: '9',
       SANDBOX_TEMPLATE_VERSION: 'sandbox-1',
       DAILY_PROMPT_VERSION: 'daily-1',
@@ -712,8 +712,8 @@ interface DailyGoldenCase {
 describe('golden fixtures', () => {
   it('leaves the existing golden files byte-identical', () => {
     // 주제 풀이의 골든을 다시 만들었으면(UPDATE_GOLDEN=1) 이 두 값도 같이 적는다. 일일 풀이만 고쳤을 때는 바뀌지 않아야 한다.
-    expect(sha256(readFileSync(here('../fixtures/sandbox-golden.json')))).toBe('12c83cb49e140f8e5298e99d1154e59560011827d1a805b2b1a27316631a11ce')
-    expect(sha256(readFileSync(here('../fixtures/sandbox-golden-personas.json')))).toBe('169d4bc4d926a829e65e9dd363c624dce8ba7c39aa3dbf598f89e588b3331c02')
+    expect(sha256(readFileSync(here('../fixtures/sandbox-golden.json')))).toBe('ae3cfd5f128b9d6f9ec6efbaf621c942182f7b3d2570d438ceb1de2a2a594253')
+    expect(sha256(readFileSync(here('../fixtures/sandbox-golden-personas.json')))).toBe('93abcf3a45ab4976fc7a82d1016a895df330d42f4dd86992490ceb20a9d1d1fc')
   })
 
   const file = here('../fixtures/sandbox-golden-daily.json')

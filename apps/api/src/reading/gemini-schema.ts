@@ -1,7 +1,7 @@
 import { z } from 'zod'
 
 /**
- * Gemini responseSchema (Schema proto: STRING, INTEGER, OBJECT, ARRAY).
+ * Gemini responseSchema (Schema proto: STRING, INTEGER, OBJECT, ARRAY, 문자열 enum).
  * Built from the same zod object the server validates, so the two cannot drift.
  */
 export function toGeminiSchema(schema: z.ZodTypeAny): Record<string, unknown> {
@@ -10,6 +10,7 @@ export function toGeminiSchema(schema: z.ZodTypeAny): Record<string, unknown> {
   if (peeled instanceof z.ZodArray) return arraySchema(peeled)
   if (peeled instanceof z.ZodString) return stringSchema(peeled)
   if (peeled instanceof z.ZodNumber) return numberSchema(peeled)
+  if (peeled instanceof z.ZodEnum) return { type: 'STRING', format: 'enum', enum: [...peeled.options] }
   throw new Error(`Gemini 스키마로 바꿀 수 없습니다: ${peeled.constructor.name}`)
 }
 

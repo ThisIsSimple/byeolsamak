@@ -1,6 +1,7 @@
 import type { TodayFortuneResponse } from '@byeolsamak/contracts'
 /** 기다림과 결과 화면의 부품들. 기둥과 오행은 풀이 문장이 아니라 charts에서 읽는다. */
 import type { ChartView, ReadingResponse, ReadingView } from './api.js'
+import { ELEMENTS, columnsOf, elClass, natalTable, profileChips, profileOf } from './chart-table.js'
 import { drawShareCard, saveCanvas, shareLink } from './share.js'
 import { openPaySheet } from './sheet.js'
 import { THEMES, themeById, themeCard, type ThemeId, type ThemeMeta } from './themes.js'
@@ -69,35 +70,58 @@ function summaryHero(text: string): string {
   return `<h1 class="summary" tabindex="-1" data-summary>${esc(text)}</h1>`
 }
 
-const ELEMENTS = ['목', '화', '토', '금', '수'] as const
 
 /** 이름은 응답이 아니라 손님이 방금 적은 값에서 온다. API는 받은 닉네임을 차트에 실어 돌려주지 않는다. */
 function pillarsCard(charts: ChartView[], names: string[]): string {
+  const single = charts.length === 1
   const people = charts
     .map((chart, index) => {
-      const cells: Array<[string, { hanja: string; ko: string } | null]> = [
-        ['시주', chart.pillars.hour],
-        ['일주', chart.pillars.day],
-        ['월주', chart.pillars.month],
-        ['연주', chart.pillars.year],
-      ]
-      const tiles = cells
-        .map(([label, pillar]) =>
-          pillar
-            ? `<li class="pillar"><span class="pillar__label">${label}</span><b class="pillar__hanja" lang="zh-Hant">${esc(pillar.hanja)}</b><span class="pillar__ko">${esc(pillar.ko)}</span></li>`
-            : `<li class="pillar pillar--empty"><span class="pillar__label">${label}</span><b class="pillar__hanja" aria-hidden="true">·</b><span class="pillar__ko">모름</span></li>`,
-        )
-        .join('')
-      const elements = ELEMENTS.map((name) => `<li><span>${name}</span><b>${chart.elements[name] ?? 0}</b></li>`).join('')
+      const columns = columnsOf(chart)
+      const profile = profileOf(chart)
+      const elements = ELEMENTS.map((name) => `<li><i class="${elClass(name)} elements__dot" aria-hidden="true"></i><span>${name}</span><b>${chart.elements[name] ?? 0}</b></li>`).join('')
       return `
         <div class="pillars">
           <p class="pillars__name">${icon.star4}<span>${esc(honorific(names[index] ?? '손님'))}의 별 ${chart.pillars.hour ? '여덟' : '여섯'} 개</span></p>
-          <ul class="pillars__grid">${tiles}</ul>
+          ${profile ? profileChips(profile) : ''}
+          ${columns ? natalTable(columns, { caption: '사주 원국' }) : legacyTiles(chart)}
+          ${solarTimeNote(chart)}
           <ul class="elements" aria-label="오행 개수">${elements}</ul>
         </div>`
     })
     .join('')
-  return `<section class="glass" aria-label="사주 기둥">${people}</section>`
+  const more = single ? `<a class="pillars__more" href="/manse.html?go=1">${icon.star4}<span>만세력으로 자세히 보기</span>${icon.next}</a>` : ''
+  return `<section class="glass" aria-label="사주 기둥">${people}${more}</section>`
+}
+
+/** 기둥에 오행·십성이 없는 예전 응답의 네 칸. */
+function legacyTiles(chart: ChartView): string {
+  const cells: Array<[string, { hanja: string; ko: string } | null]> = [
+    ['시주', chart.pillars.hour],
+    ['일주', chart.pillars.day],
+    ['월주', chart.pillars.month],
+    ['연주', chart.pillars.year],
+  ]
+  const tiles = cells
+    .map(([label, pillar]) =>
+      pillar
+        ? `<li class="pillar"><span class="pillar__label">${label}</span><b class="pillar__hanja" lang="zh-Hant">${esc(pillar.hanja)}</b><span class="pillar__ko">${esc(pillar.ko)}</span></li>`
+        : `<li class="pillar pillar--empty"><span class="pillar__label">${label}</span><b class="pillar__hanja" aria-hidden="true">·</b><span class="pillar__ko">모름</span></li>`,
+    )
+    .join('')
+  return `<ul class="pillars__grid">${tiles}</ul>`
+}
+
+/**
+ * 시진 경계 가까이 태어나면 균시차 하나로 시주(자정 가까이면 일주도)가 갈린다.
+ * 경도만 보정하는 다른 만세력과 기둥이 다른 까닭을 한 줄로 적는다. 다른 쪽 값은 응답의 caveats에 있다.
+ */
+function solarTimeNote(chart: ChartView): string {
+  const split = [
+    ...(chart.uncertain?.includes('day') ? ['일주'] : []),
+    ...(chart.uncertain?.includes('hour') ? ['시주'] : []),
+  ]
+  if (split.length === 0) return ''
+  return `<p class="pillars__note">출생지 경도만 보정하는 만세력에서는 ${split.join('·')}가 다르게 나올 수 있어요. 별사막은 계절마다 달라지는 해의 움직임(균시차)까지 맞춰 읽었어요.</p>`
 }
 
 const R = 34

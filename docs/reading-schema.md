@@ -228,6 +228,10 @@
 
 일일 풀이의 프롬프트를 고치면 `DAILY_PROMPT_VERSION`(`apps/api/src/version.ts`)만 올린다. `PROMPT_VERSION`은 주제 풀이의 것이다.
 
+## 오늘의 운세 점수와 만세력
+
+오늘의 운세 점수(`POST /v1/readings/today-score`)는 [today-score.md](today-score.md), 만세력(`POST /v1/manse`)과 용어 풀이(`GET /v1/glossary`)는 [manse.md](manse.md). 응답 스키마는 `packages/contracts/src/manse.ts`. 주제 풀이·일일 풀이의 차트 기둥에는 `stem`·`branch`(오행·음양)·`tenGod`·`stage`(일간 기준 12운성)가 함께 온다(`chartPillarSchema`).
+
 ## 없는 음력 날짜
 
 음력 입력은 `calculateChart()`가 양력으로 바꾼 날을 다시 음력으로 되돌려 연·월·일·윤달이 입력과 같은지 본다. 그 달에 없는 날(29일까지인 달의 30일), 그 해에 없는 윤달은 400 `invalid_chart`다. 모든 풀이 경로에서 모델을 부르기 전에 걸린다. 음력 1994-02-30은 있는 날이다(그 달은 30일까지이고 양력 1994-04-10이다).
@@ -254,6 +258,7 @@ API는 받은 개인 정보(닉네임, 성별, 생년월일, 시간, 출생지)�
 - `requestId`는 요청마다 서버가 만드는 UUID다. 응답 헤더 `x-request-id`와 같고, 오류 응답(`{ "error": { "code", "message" }, "requestId" }`)에도 있다. 부른 쪽이 `x-request-id`를 보내도 쓰지 않는다. 그 값에 회원 번호나 생일이 섞여 올 수 있어서다. 부른 쪽은 자기 손님과 `requestId`를 자기 쪽에서 잇는다.
 - `charts`는 요청의 사람 순서 그대로다(`person`, 또는 `personA`·`personB`). 계산 결과인 `pillars`, `elements`, `caveats`, `uncertain`만 있다. 닉네임, 성별, 입력한 날짜·시간·출생지, 양력·음력 날짜, 보정한 시각, 대운 나이는 없다. 화면은 기둥을 풀이 문장에서 파싱하지 말고 `charts`를 쓰고, 이름은 자기가 받은 입력에서 읽는다.
 - `caveats`는 전제를 말로만 적는다(`진태양시 보정으로 태어난 시각이 자정을 넘어, 일주는 태어난 날의 전날 기준이다.`). 날짜와 시각은 적지 않는다.
+- `uncertain`은 단정할 수 없는 값이다. `year`·`month`·`daeun`은 절입 경계라 갈린다. `day`·`hour`는 보정 방식에 따라 갈린다: 기둥은 균시차까지 넣은 진태양시 값이고, 출생지 경도만 보정하는 만세력에서는 그 기둥이 다르다. 그 값은 `caveats`에 있다(`시주는 균시차까지 보정한 진태양시로 잡았다. 균시차 없이 출생지 경도만 보정하는 만세력에서는 시주 庚申(경신)이다.`). 계산 v4부터 있다. 일일 풀이의 `uncertain`에도 `day`·`hour`가 올 수 있다.
 - 닉네임은 `reading` 안에서 손님을 부르는 말로만 나온다. 풀이 문장에는 나이(만 나이, 세는나이)가 나올 수 있다.
 - 400 문장은 어느 칸이 왜 틀렸는지만 말하고, 받은 값을 되적지 않는다.
 

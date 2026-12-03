@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>만세력 · 별사막</title>
+    <meta name="description" content="생년월일시로 사주 원국, 지장간, 12운성, 합충, 신살, 대운·세운·월운을 한눈에 봐요. 무료예요." />
+    <meta name="theme-color" content="#070916" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="별사막" />
+    <meta property="og:title" content="만세력 · 별사막" />
+    <meta property="og:description" content="생년월일시로 사주 원국, 지장간, 12운성, 합충, 신살, 대운·세운·월운을 한눈에 봐요. 무료예요." />
+    <meta property="og:url" content="https://byeolsamak.com/manse.html" />
+    <meta property="og:image" content="https://byeolsamak.com/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Jua&display=swap" />
+  </head>
+  <body>
+    <div class="page has-sticky" data-page="manse">
+      <div class="sky" aria-hidden="true"></div>
+      <header class="site-header"></header>
+      <main class="col">
+        <div data-stage="form">
+          <div id="theme-head"></div>
+          <form id="birth" data-testid="birth-form" novalidate aria-label="만세력 생일 입력">
+            <div class="card form-card" id="fields"></div>
+            <div class="sticky-cta"><button class="btn btn--cta" type="submit" data-testid="cta-manse">만세력 펼치기</button></div>
+          </form>
+        </div>
+        <section id="loading" data-stage="loading" hidden></section>
+        <section id="result" class="result manse" data-testid="manse-result" data-stage="result" hidden></section>
+      </main>
+      <footer class="site-footer"></footer>
+    </div>
+    <script type="module" src="/src/manse.ts"></script>
+  </body>
+</html>

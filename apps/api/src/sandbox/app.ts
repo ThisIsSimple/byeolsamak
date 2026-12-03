@@ -8,18 +8,26 @@ import {
   LEGACY_API_PREFIX,
   compatibilityBodySchema,
   dailyBodySchema,
+  manseBodySchema,
   readingBodySchema,
+  todayScoreBodySchema,
   type ChartView,
+  type GlossaryResponse,
+  type ManseResponse,
+  type TodayScoreResponse,
   type DailyReadingResponse,
   type ErrorResponse,
   type PersonInput,
   type ReadingOptions,
   type ReadingResponse,
 } from '@byeolsamak/contracts'
-import { ChartError, calculateChart, calculateDailyChart, calculateToday, type Chart, type DailyChart } from '@byeolsamak/saju-engine'
+import { ChartError, calculateChart, calculateDailyChart, calculateManse, calculateToday, type Chart, type DailyChart } from '@byeolsamak/saju-engine'
 import { Hono, type Context as HonoContext } from 'hono'
 import { cors } from 'hono/cors'
+import { fortuneView, koreanToday, manseView } from '../api/views.js'
 import { inputError } from '../api/input.js'
+import { GLOSSARY, GLOSSARY_GROUPS, GLOSSARY_GROUP_TITLES, GLOSSARY_VERSION } from '../content/glossary.js'
+import { TODAY_SCORE_THEME, TODAY_SCORE_TITLE, draftTodayScore, finishTodayScore, todayScoreFactsOf, validateTodayScore, type TodayScoreFacts } from '../today-score/today-score.js'
 import { DAILY_THEME, DAILY_TITLE, dailyBirthRequest, type DailyFacts } from '../reading/daily.js'
 import { DEFAULT_PERSONA_ID, UNKNOWN_PERSONA, listPersonas, resolvePersona, type PersonaChoice } from '../reading/personas.js'
 import { THEMES, publicThemes, isThemeId } from '../reading/themes.js'
@@ -34,7 +42,7 @@ import {
   type AuthFailure,
 } from './auth.js'
 import { renderSandboxDaily, renderSandboxReading, type SandboxTheme } from './render.js'
-import { SANDBOX_TEMPLATE_VERSION, dailySandboxSeed, sandboxSeed } from './seed.js'
+import { SANDBOX_TEMPLATE_VERSION, dailySandboxSeed, sandboxSeed, seedNumber } from './seed.js'
 
 export {
   SANDBOX_DEMO_KEY,
@@ -191,6 +199,8 @@ export function createSandboxApp(deps: SandboxDeps = {}) {
   api.use('/themes', requireToken)
   api.use('/personas', requireToken)
   api.use('/readings/*', requireToken)
+  api.use('/manse', requireToken)
+  api.use('/glossary', requireToken)
 
   /**
    * API 키 → 액세스 토큰. 키는 본문 `{ "api_key": "..." }` 또는 `Authorization: Bearer <API 키>`.
@@ -414,6 +424,73 @@ export function createSandboxApp(deps: SandboxDeps = {}) {
     }
   })
 
+  /**
+   * 오늘의 운세 점수. 점수·시간대·흐름·행운 항목은 프로덕션과 같은 엔진 값이고, 문장은 점수 띠로 고른 문장 틀이다.
+   * 흐름은 일일 풀이와 같다. 미리보기에는 reading이 없다.
+   */
+  api.post(`/readings/${TODAY_SCORE_THEME}`, async (c) => {
+    const simulation = parseSimulate(c.req.header('x-saju-simulate'))
+    const done = early(c, simulation)
+    if (done) return done
+    const json = await readJson(c)
+    if (!json.ok) return errorJson(c, json.status, json.code, json.message)
+    const parsed = todayScoreBodySchema.safeParse(json.value)
+    if (!parsed.success) return errorJson(c, 400, 'invalid_input', inputError(parsed.error))
+    try {
+      const { on, options } = parsed.data
+      const preview = parsed.data.preview === true
+      const person = dailyBirthRequest(parsed.data.person)
+      let facts: TodayScoreFacts
+      let today
+      try {
+        today = calculateToday(on)
+        facts = todayScoreFactsOf(calculateDailyChart(person, options ?? {}), on)
+      } catch (error) {
+        if (error instanceof ChartError) return errorJson(c, 400, error.code, error.publicMessage)
+        throw error
+      }
+      if (simulation.kind === 'error') return simulated(c, simulation.error)
+      if (simulation.kind === 'slow') await sleep(simulation.ms)
+
+      const seed = await dailySandboxSeed({ on, preview, person, options, theme: TODAY_SCORE_THEME })
+      const etag = `"${seed}"`
+      c.set('requestId', sandboxRequestId(seed))
+      c.header('X-Saju-Sandbox-Seed', seed)
+      c.header('ETag', etag)
+      c.header('Cache-Control', 'private, max-age=0')
+      if (etagMatches(c.req.header('if-none-match'), etag)) return c.body(null, 304)
+
+      let reading: TodayScoreResponse['reading']
+      if (!preview) {
+        const checked = validateTodayScore(draftTodayScore(facts, (slot) => seedNumber(seed, slot)), facts)
+        if (!checked.ok) throw new Error(`sandbox today template: ${checked.reason}`)
+        reading = finishTodayScore(checked.draft, facts)
+      }
+      const body: TodayScoreResponse = {
+        requestId: c.get('requestId'),
+        theme: TODAY_SCORE_THEME,
+        title: TODAY_SCORE_TITLE,
+        on,
+        preview,
+        cache: 'none',
+        attempts: preview ? 0 : 1,
+        provider: SANDBOX_PROVIDER,
+        model: SANDBOX_MODEL,
+        sample: true,
+        environment: 'sandbox',
+        charts: [chartView(facts.chart)],
+        today,
+        fortune: fortuneView(facts.fortune),
+        lucky: facts.lucky,
+        ...(reading ? { reading } : {}),
+        usage: ZERO_USAGE,
+      }
+      return c.json(body)
+    } catch (error) {
+      return fail(c, error)
+    }
+  })
+
   api.post(`/readings/${TODAY_FORTUNE.id}`, async (c) => {
     const simulation = parseSimulate(c.req.header('x-saju-simulate'))
     const done = early(c, simulation)
@@ -448,6 +525,42 @@ export function createSandboxApp(deps: SandboxDeps = {}) {
       if (error instanceof ChartError) return errorJson(c, 400, error.code, error.publicMessage)
       return fail(c, error)
     }
+  })
+
+  /** 만세력. 프로덕션과 같은 계산이다(모델이 없으니 샌드박스와 프로덕션의 값이 같다). */
+  api.post('/manse', async (c) => {
+    const simulation = parseSimulate(c.req.header('x-saju-simulate'))
+    const done = early(c, simulation)
+    if (done) return done
+    const json = await readJson(c)
+    if (!json.ok) return errorJson(c, json.status, json.code, json.message)
+    const parsed = manseBodySchema.safeParse(json.value)
+    if (!parsed.success) return errorJson(c, 400, 'invalid_input', inputError(parsed.error))
+    try {
+      const on = parsed.data.on ?? koreanToday()
+      let body: ManseResponse
+      try {
+        const chart = calculateChart({ ...parsed.data.person, nickname: parsed.data.person.nickname ?? '' }, parsed.data.options ?? {})
+        body = { requestId: c.get('requestId'), on, environment: 'sandbox', charts: [chartView(chart)], manse: manseView(calculateManse(chart, on)) }
+      } catch (error) {
+        if (error instanceof ChartError) return errorJson(c, 400, error.code, error.publicMessage)
+        throw error
+      }
+      if (simulation.kind === 'error') return simulated(c, simulation.error)
+      if (simulation.kind === 'slow') await sleep(simulation.ms)
+      return c.json(body)
+    } catch (error) {
+      return fail(c, error)
+    }
+  })
+
+  api.get('/glossary', (c) => {
+    const body: GlossaryResponse = {
+      version: GLOSSARY_VERSION,
+      groups: GLOSSARY_GROUPS.map((id) => ({ id, title: GLOSSARY_GROUP_TITLES[id] })),
+      entries: GLOSSARY,
+    }
+    return c.json(body)
   })
 
   api.post('/readings/:theme', async (c) => {
