@@ -1,12 +1,21 @@
 {
   "$schema": "../../node_modules/wrangler/config-schema.json",
-  // 화면. 정적 자산만 올린다(main 없음). 이름은 한 Worker 시절 그대로라 saju.yeodam.ai 가 계속 붙어 있다.
-  // API 주소는 빌드할 때 VITE_API_BASE_URL(.env.production)로 들어간다. 여기 vars에는 두지 않는다.
+  // 화면. 정적 자산 + /v1/* 를 Reading API로 넘기는 작은 Worker(worker/index.ts).
+  // 이름은 한 Worker 시절 그대로라 saju.yeodam.ai 가 계속 붙어 있다.
+  // 화면은 같은 출처 /v1 로 부른다(.env.production의 VITE_API_BASE_URL은 비어 있다).
+  // 이 Worker가 서버 쪽에서 웹 전용 API 키로 토큰을 받아 붙인다. 키와 토큰은 브라우저로 나가지 않는다.
   // https://developers.cloudflare.com/workers/static-assets/
   "name": "byeolsamak",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-11-30",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": ["/v1/*"]
   },
+  "services": [{ "binding": "API", "service": "byeolsamak-api" }],
+  "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 1 } },
   "routes": [{ "pattern": "saju.yeodam.ai", "custom_domain": true }]
+  // SAJU_API_KEY 는 시크릿이다(vars에 적지 않는다). 프로덕션 키 bsk_live_saju-web_… (apps/web 에서 실행):
+  //   npx wrangler secret put SAJU_API_KEY
 }

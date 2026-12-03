@@ -1,0 +1,293 @@
+{
+  "note": "스테이징 샌드박스 골든. expect는 손으로 고치지 않는다. apps/api 에서 npm run golden:staging (= UPDATE_GOLDEN=1 npx vitest run test/sandbox.test.ts) 으로 다시 만든다.",
+  "cases": [
+    {
+      "id": "solar-seoul-with-time",
+      "path": "/v1/readings/natal",
+      "body": {
+        "person": {
+          "nickname": "모래",
+          "gender": "female",
+          "calendar": "solar",
+          "date": "1995-03-15",
+          "time": "14:30",
+          "birthplace": {
+            "name": "서울",
+            "longitude": 126.978
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "seed": "67cf8008ca8f474b2e1502844298267a516d754b64c22c5ade5fb4d030566ab6",
+        "bodySha256": "8b8a714ba9cfa5f26db2680cf436cdd3932639dc70b7a34411fdbb9cbb0655e3",
+        "pillars": [
+          [
+            "乙亥",
+            "己卯",
+            "乙巳",
+            "癸未"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "unknown-time",
+      "path": "/v1/readings/new-year-2027",
+      "body": {
+        "person": {
+          "nickname": "바람",
+          "gender": "male",
+          "calendar": "solar",
+          "date": "1988-11-02",
+          "time": null,
+          "birthplace": {
+            "name": "부산"
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "seed": "8e65ec21b359e746a2c26ccf81b443fffc0679d6972493ce95231ee000bc8e70",
+        "bodySha256": "fdbd12a026fdd3079875b7f987a9f8ce54902c00d8882733601513a95f458578",
+        "pillars": [
+          [
+            "戊辰",
+            "壬戌",
+            "辛酉",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lunar-leap-month",
+      "path": "/v1/readings/love-2027",
+      "body": {
+        "person": {
+          "nickname": "윤달",
+          "gender": "female",
+          "calendar": "lunar",
+          "isLeapMonth": true,
+          "date": "1987-06-10",
+          "time": "08:20",
+          "birthplace": {
+            "name": "대구"
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "seed": "98dac3abf5fffc79ca5933ef89c8b41372806cb297e4b00f2b1693760c642897",
+        "bodySha256": "e0851c07838db9413f8c65b76ba843cf14e137abfa2acb7ef789559e070ecee1",
+        "pillars": [
+          [
+            "丁卯",
+            "丁未",
+            "乙酉",
+            "己卯"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "jasi-boundary-2330",
+      "path": "/v1/readings/natal",
+      "body": {
+        "person": {
+          "nickname": "자시",
+          "gender": "male",
+          "calendar": "solar",
+          "date": "1990-05-15",
+          "time": "23:30",
+          "birthplace": {
+            "name": "서울",
+            "longitude": 126.978
+          }
+        },
+        "options": {
+          "dayBoundary": "jasi"
+        }
+      },
+      "expect": {
+        "status": 200,
+        "seed": "1e2a3fdaecf8fb13403e2d7b79fe323f059b8aa9c2d591cabe59697faf8d952c",
+        "bodySha256": "a809822d70ec95cc8c73a6e73b6e0aae1554fcb9955c1136b1f6502f7c01d8cf",
+        "pillars": [
+          [
+            "庚午",
+            "辛巳",
+            "辛巳",
+            "戊子"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "born-2012",
+      "path": "/v1/readings/money-work-2027",
+      "body": {
+        "person": {
+          "nickname": "열두해",
+          "gender": "female",
+          "calendar": "solar",
+          "date": "2012-08-20",
+          "time": "09:10",
+          "birthplace": {
+            "name": "인천"
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "seed": "8cb26864fc0bb7fe85f24ce7c615d4967cd12f9ef11c8d7501ab9fac39e6801f",
+        "bodySha256": "4e4c9ea8964fbacca160773ae15aa2c31d45de2e5bb9621816b7aafc194ad0b5",
+        "pillars": [
+          [
+            "壬辰",
+            "戊申",
+            "癸丑",
+            "丙辰"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "born-2015-minor-rewrite",
+      "path": "/v1/readings/love-2027",
+      "body": {
+        "person": {
+          "nickname": "새싹",
+          "gender": "male",
+          "calendar": "solar",
+          "date": "2015-04-03",
+          "time": "16:45",
+          "birthplace": {
+            "name": "광주"
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "seed": "f8065e3df39adf69d8cf5ebbecacfd09346a19fd28020a834fd2637452360110",
+        "bodySha256": "049c735684faa553606802d3635d23f8840afd44b7b8af860dc14118082b786d",
+        "pillars": [
+          [
+            "乙未",
+            "己卯",
+            "己酉",
+            "壬申"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "overseas-longitude",
+      "path": "/v1/readings/christmas-love",
+      "body": {
+        "person": {
+          "nickname": "먼곳",
+          "gender": "female",
+          "calendar": "solar",
+          "date": "1992-12-01",
+          "time": "06:05",
+          "birthplace": {
+            "name": "New York",
+            "longitude": -74.006
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "seed": "0f8a40f7e94b290be9239df1c1caf9e182b3975016e71a6ac383a0dc1beef017",
+        "bodySha256": "68026dff39992ce5a7290f7fd1d495bfc9ca15b20a9e740d55f0650b4ae70139",
+        "pillars": [
+          [
+            "壬申",
+            "辛亥",
+            "庚戌",
+            "甲申"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "compatibility-pair",
+      "path": "/v1/readings/compatibility",
+      "body": {
+        "personA": {
+          "nickname": "모래",
+          "gender": "female",
+          "calendar": "solar",
+          "date": "1995-03-15",
+          "time": "14:30",
+          "birthplace": {
+            "name": "서울",
+            "longitude": 126.978
+          }
+        },
+        "personB": {
+          "nickname": "별",
+          "gender": "male",
+          "calendar": "solar",
+          "date": "1990-05-15",
+          "time": "14:30",
+          "birthplace": {
+            "name": "서울",
+            "longitude": 126.978
+          }
+        }
+      },
+      "expect": {
+        "status": 200,
+        "seed": "11b968678cb24a8b6548c5210a3ab371fd84ae678ae0f45884d2cb76e9378d41",
+        "bodySha256": "6b977d084dea5c87b76a27c0afc1c4b7c4347ef0abf4e91006d92d8a9519b1c1",
+        "pillars": [
+          [
+            "乙亥",
+            "己卯",
+            "乙巳",
+            "癸未"
+          ],
+          [
+            "庚午",
+            "辛巳",
+            "庚辰",
+            "癸未"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "preview",
+      "path": "/v1/readings/new-year-2027",
+      "body": {
+        "person": {
+          "nickname": "모래",
+          "gender": "female",
+          "calendar": "solar",
+          "date": "1995-03-15",
+          "time": "14:30",
+          "birthplace": {
+            "name": "서울",
+            "longitude": 126.978
+          }
+        },
+        "preview": true
+      },
+      "expect": {
+        "status": 200,
+        "seed": "25cfcc74663cc4135a48e3a31c4753a0aa037924cda9d84fa3101a9b3b02bc23",
+        "bodySha256": "c9fbf91297b0cf86660c2b4bce670e160b639303009b1fe305d3905e12519f3d",
+        "pillars": [
+          [
+            "乙亥",
+            "己卯",
+            "乙巳",
+            "癸未"
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -9,6 +9,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "deploy:dry": "npm run build && wrangler deploy --dry-run",
+    "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

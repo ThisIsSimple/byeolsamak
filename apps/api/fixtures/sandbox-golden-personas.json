@@ -1,0 +1,60 @@
+{
+  "note": "스테이징 샌드박스에 persona를 적어 보낸 요청의 골든. 기본(persona 없음) 골든은 sandbox-golden.json에 따로 있다. test/personas.test.ts가 clientId의 bsk_test_ 키로 부른다. 다시 만들 때는 실패 메시지의 실제 값을 옮겨 적는다.",
+  "clientId": "tsugumi",
+  "cases": [
+    {
+      "id": "sarak-natal-full",
+      "path": "/v1/readings/natal",
+      "body": {
+        "person": { "nickname": "모래", "gender": "female", "calendar": "solar", "date": "1995-03-15", "time": "14:30", "birthplace": { "name": "서울", "longitude": 126.978 } },
+        "persona": "sarak"
+      },
+      "expect": {
+        "status": 200,
+        "seed": "3ab8b12affc3adb4049795f9afcb9f1f991be9ed722a1b141cf5c90c1eae1c4e",
+        "bodySha256": "65a2cac539be19189a07d5b994e55f062659000e52c965c18f3ef054cf0706dc"
+      }
+    },
+    {
+      "id": "sarak-new-year-preview",
+      "path": "/v1/readings/new-year-2027",
+      "body": {
+        "person": { "nickname": "모래", "gender": "female", "calendar": "solar", "date": "1995-03-15", "time": "14:30", "birthplace": { "name": "서울", "longitude": 126.978 } },
+        "preview": true,
+        "persona": "sarak"
+      },
+      "expect": {
+        "status": 200,
+        "seed": "05a90e1e196025ce36e77b1102d9636a0013fada648bf547620a5eb206534c83",
+        "bodySha256": "bf7c1bece6836546c47a9a3f3c6d12078b6dd57cf7cd4e484be198272254afb6"
+      }
+    },
+    {
+      "id": "sarak-compatibility-full",
+      "path": "/v1/readings/compatibility",
+      "body": {
+        "personA": { "nickname": "모래", "gender": "female", "calendar": "solar", "date": "1995-03-15", "time": "14:30", "birthplace": { "name": "서울", "longitude": 126.978 } },
+        "personB": { "nickname": "별", "gender": "male", "calendar": "solar", "date": "1990-05-15", "time": null, "birthplace": { "name": "부산" } },
+        "persona": "sarak"
+      },
+      "expect": {
+        "status": 200,
+        "seed": "d6310061983d4a9c902d694e1d5c37f5088f9283de85bde2a046d7f4faa101a6",
+        "bodySha256": "4f71e10f890e0caa2509f9e6fdeb147d0b8b036b611cc655e0385f910cf5701e"
+      }
+    },
+    {
+      "id": "yeoul-explicit-natal-full",
+      "path": "/v1/readings/natal",
+      "body": {
+        "person": { "nickname": "모래", "gender": "female", "calendar": "solar", "date": "1995-03-15", "time": "14:30", "birthplace": { "name": "서울", "longitude": 126.978 } },
+        "persona": "yeoul"
+      },
+      "expect": {
+        "status": 200,
+        "seed": "67cf8008ca8f474b2e1502844298267a516d754b64c22c5ade5fb4d030566ab6",
+        "bodySha256": "efeca90b3d041d58098438783457e3467504628f4e72fbf794be941623ccfe99"
+      }
+    }
+  ]
+}

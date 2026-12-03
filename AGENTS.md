@@ -87,7 +87,7 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 
 - 모델에게 연주·월주·일주·시주·오행 개수·대운·세운·월운을 계산하게 하지 않는다. `calculateChart()` 결과를 프롬프트에 넣고, 그 값만 인용하게 한다.
 - 풀이 JSON의 `factLine`은 서버가 만든 문자열과 같아야 한다. 본문의 한자 간지는 차트 허용 목록 안에 있어야 한다. `오행 목 N 화 N 토 N 금 N 수 N`이 있으면 개수가 차트와 같아야 한다. 틀리면 한 번 재시도하고, 또 틀리면 502다.
-- Gemini 호출은 `responseMimeType: application/json`과 zod에서 만든 `responseSchema`를 같이 보낸다. 검증 전에 `content`→`body` 같은 별칭을 고친다. 기본 모델은 `gemini-3.8-flash`이고, 2026-12-31까지 소개 단가는 입력 $0.75, 출력 $3.75 / 100만 토큰이다.
+- Gemini 호출은 `responseMimeType: application/json`과 zod에서 만든 `responseSchema`를 같이 보낸다. 검증 전에 `content`→`body` 같은 별칭을 고친다. 기본 모델은 `gemini-4-hydrogen`이고, 유료 단가는 입력 $1.50, 출력 $7.50 / 100만 토큰이다.
 - 2027년 세는나이가 15세 미만이면 연애, 크리스마스 연애, 돈·일의 투자·계약을 친구·가족·공부·용돈으로 바꾼다. 그 표현이 본문에 남으면 재시도한다.
 - 2027 달별 칸은 `keyword`, `score`, 조언 한 문장이다. 절기와 간지를 달별 문장에 다시 적지 않는다. 본문은 해요체다. intro는 손님마다 다르게 연다.
 - 여울이 말투는 intro와 outro에만 둔다. 본문은 해요체의 풀이다. 노란 털, 초록 옷으로 여울이를 그리지 않는다. 화면의 앞 이름은 별사막과 여울이. 여담은 푸터의 시리즈 표기이고, 상품 이름이 아니다. 자세한 말은 [docs/product.md](docs/product.md).
@@ -106,10 +106,13 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 
 궁합은 주제가 아니라 `POST /v1/readings/compatibility`다. 두 차트를 평균내지 않는다.
 
+일일 풀이도 주제가 아니라 `POST /v1/readings/daily`다. `THEME_IDS`와 `GET /v1/themes`에 넣지 않는다(화면이 버튼으로 그리지 않는다). 이 경로에서만 `gender`, `birthplace`, `nickname`이 선택이고 `time` 대신 시진(`hourBranch`)을 받는다. 그날의 일진과 오행(`today`)은 `calculateToday()`가, 원국은 `calculateDailyChart()`가 만든다. 대운은 계산하지 않는다. `line` 60자, `body` 200자를 넘으면 자르지 않고 한 번 다시 받고, 또 넘으면 502다. 프롬프트를 고치면 `DAILY_PROMPT_VERSION`(`apps/api/src/version.ts`)만 올린다. 모양은 [docs/reading-schema.md](docs/reading-schema.md).
+
 ## 테스트
 
 - `packages/saju-engine/test/calc.test.ts`는 `fixtures/golden.json`과 기둥, 대운 방향, 대운수, 양력 날짜를 비교한다. 진태양시를 끈 경우와 야자시 세 관법도 본다.
 - `apps/api/test/reading.test.ts`는 스키마, 거짓 간지 거절, 재시도 한 번, 두 번째 실패, HTTP, 캐시 히트를 본다.
+- `apps/api/test/daily.test.ts`와 `packages/saju-engine/test/daily.test.ts`는 일일 풀이(프로덕션 앱과 샌드박스), 시진으로 세운 시주, 없는 음력 날짜의 400, 일일 풀이의 캐시 키와 골든(`apps/api/fixtures/sandbox-golden-daily.json`)을 본다.
 - `apps/api/test/http.test.ts`는 `/v1`과 `/api/v1` 별칭, 응답이 contracts 스키마와 맞는지, CORS 허용 출처와 거부 출처를 본다.
 - 화면은 스크린샷으로 본다. 방법은 `byeolsamak-design` 스킬의 검증 절.
 - 골든값을 바꿀 때는 saju-verify를 따로 돌린 결과로만 바꾼다. 기억으로 기둥을 고치지 않는다.

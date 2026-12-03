@@ -58,13 +58,13 @@ describe('reading schema and claims', () => {
     expect(checkClaims({ ...reading, factLine: expectedFactLine([chart]) }, [chart]).ok).toBe(false)
   })
 
-  it('prices the gemini-3.8-flash intro list price at 1400 KRW per USD', () => {
+  it('prices the gemini-4-hydrogen list price at 1400 KRW per USD', () => {
     const fromEnv = priceRatesFromEnv({})
-    expect(fromEnv).toMatchObject({ inputUsdPerMtok: 0.75, outputUsdPerMtok: 3.75, usdKrw: 1400 })
-    // $0.75 × 1,400 = 1,050원 per 1,000,000 input tokens. $3.75 × 1,400 = 5,250원 per 1,000,000 output tokens.
-    expect(estimateKrw({ inputTokens: 1_000_000, outputTokens: 0 }, fromEnv)).toBe(1050)
-    expect(estimateKrw({ inputTokens: 0, outputTokens: 1_000_000 }, fromEnv)).toBe(5250)
-    expect(estimateKrw({ inputTokens: 0, outputTokens: 0, thoughtsTokens: 1_000_000 }, fromEnv)).toBe(5250)
+    expect(fromEnv).toMatchObject({ inputUsdPerMtok: 1.5, outputUsdPerMtok: 7.5, usdKrw: 1400 })
+    // $1.50 × 1,400 = 2,100원 per 1,000,000 input tokens. $7.50 × 1,400 = 10,500원 per 1,000,000 output tokens.
+    expect(estimateKrw({ inputTokens: 1_000_000, outputTokens: 0 }, fromEnv)).toBe(2100)
+    expect(estimateKrw({ inputTokens: 0, outputTokens: 1_000_000 }, fromEnv)).toBe(10500)
+    expect(estimateKrw({ inputTokens: 0, outputTokens: 0, thoughtsTokens: 1_000_000 }, fromEnv)).toBe(10500)
   })
 
   it('retries once when the first model output is not JSON', async () => {

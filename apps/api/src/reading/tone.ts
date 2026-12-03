@@ -23,6 +23,15 @@ const FEAR_PATTERNS: Array<{ pattern: RegExp; label: string }> = [
 const FORMAL_ENDING_LIMIT = 3
 const FORMAL_ENDING = /니다(?=[.!?…"'\s]|$)/g
 
+/** 겁주는 예언과 단정의 첫 번째 것. 주제 풀이(checkTone)와 일일 풀이(daily.ts)가 같은 목록을 쓴다. */
+export function findFear(text: string): { found: string; label: string } | null {
+  for (const { pattern, label } of FEAR_PATTERNS) {
+    const found = pattern.exec(text)
+    if (found) return { found: found[0].trim(), label }
+  }
+  return null
+}
+
 export function checkTone(reading: Reading, _charts: Chart[]): { ok: true } | { ok: false; reason: string } {
   const body = [
     reading.summary,
@@ -31,13 +40,11 @@ export function checkTone(reading: Reading, _charts: Chart[]): { ok: true } | { 
     ...(reading.months ?? []).flatMap((month) => [month.keyword, month.body]),
   ].join('\n')
   const text = [reading.intro, body, reading.outro, reading.lucky.item].join('\n')
-  for (const { pattern, label } of FEAR_PATTERNS) {
-    const found = pattern.exec(text)
-    if (found) {
-      return {
-        ok: false,
-        reason: `'${found[0].trim()}'(${label})처럼 겁주거나 단정하는 표현이 있다. 예언하거나 진단하지 말고, 조심할 때와 방법을 부드럽게 적는다.`,
-      }
+  const fear = findFear(text)
+  if (fear) {
+    return {
+      ok: false,
+      reason: `'${fear.found}'(${fear.label})처럼 겁주거나 단정하는 표현이 있다. 예언하거나 진단하지 말고, 조심할 때와 방법을 부드럽게 적는다.`,
     }
   }
   const formal = body.match(FORMAL_ENDING)?.length ?? 0

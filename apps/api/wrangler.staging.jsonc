@@ -1,0 +1,28 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // 스테이징(샌드박스) Reading API. 프로덕션 Worker(byeolsamak-api, wrangler.jsonc)와 따로 배포한다.
+  // 실제 만세력 계산 + 정해진 문장 틀 풀이 + 인증(API 키 → POST /v1/auth/token → 액세스 토큰).
+  // 모델을 부르지 않는다. KV와 GEMINI 변수가 없다. 시크릿은 API_KEY_SIGNING_SECRET 하나다(아래). 설명은 docs/staging-sandbox.md.
+  //   번들 확인: npm run build:staging   (apps/api/dist-staging)
+  //   배포:      npx wrangler deploy --config wrangler.staging.jsonc
+  "name": "byeolsamak-api-staging",
+  "main": "src/staging.ts",
+  "compatibility_date": "2026-11-30",
+  "upload_source_maps": true,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 1 }
+  },
+  // Custom domain. yeodam.ai nameservers must be on Cloudflare.
+  "routes": [{ "pattern": "api-staging.saju.yeodam.ai", "custom_domain": true }],
+  "vars": {
+    "SAJU_ENV": "staging",
+    // 샌드박스만 모든 출처를 받는다. 쿠키가 없고 데모 키가 공개라서다. 프로덕션은 `*`를 쓰지 않는다.
+    "CORS_ALLOW_ORIGINS": "*"
+  }
+  // API_KEY_SIGNING_SECRET은 여기 vars에 적지 않는다. Worker 시크릿으로 넣는다:
+  //   npx wrangler secret put API_KEY_SIGNING_SECRET --config wrangler.staging.jsonc
+  // 서비스별 키(bsk_test_<clientId>_<sig>)와 액세스 토큰을 이 값으로 서명·검증한다.
+  // 없어도 Worker는 뜬다. 그때는 공개 데모 키(bsk_test_demo)만 통한다.
+}

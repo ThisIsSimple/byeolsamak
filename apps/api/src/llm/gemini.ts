@@ -1,8 +1,8 @@
 import { LlmError, type LlmProvider, type LlmRequest, type LlmResponse } from './types.js'
 
-const DEFAULT_MODEL = 'gemini-3.8-flash'
+const DEFAULT_MODEL = 'gemini-4-hydrogen'
 
-/** gemini-3.8-flash는 기본이 생각 켬이다. low면 생각 토큰이 0에 가깝고 응답이 빨라진다. minimal은 이 모델에서 400이다. */
+/** gemini-4-hydrogen 기본 생각 수준은 high다. 우리는 low를 보낸다. 생각 토큰은 출력 단가다. */
 export const DEFAULT_THINKING_LEVEL = 'low'
 
 /** GEMINI_THINKING_LEVEL. 없으면 low, 빈 값이나 off면 필드를 보내지 않는다(모델 기본값). */

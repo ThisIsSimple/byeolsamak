@@ -17,6 +17,8 @@ const app = createApp({
   rates: priceRatesFromEnv(env),
   corsOrigins: corsOriginsFromEnv(env),
   deadlineMs: deadlineFromEnv(env.READING_DEADLINE_MS),
+  // 로컬 개발 서버는 API_KEY_SIGNING_SECRET을 두었을 때만 인증을 건다. 없으면 Vite 화면이 바로 부를 수 있게 열어 둔다.
+  ...(env.API_KEY_SIGNING_SECRET?.trim() ? { auth: { signingSecret: env.API_KEY_SIGNING_SECRET } } : {}),
 })
 
 const port = Number(env.PORT ?? 3000)
