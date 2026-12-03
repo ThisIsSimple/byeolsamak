@@ -141,6 +141,19 @@ Worker마다 따로 한다. 각 앱 폴더에서 `npx wrangler deployments list`
 
 ## 테마 도감
 
-`apps/catalog`은 [별사막 테마 도감](https://theme.byeolsamak.com)을 제공하는 정적 Worker `byeolsamak-theme`이다. 테마·캐릭터 등록부, 요청 계약, 프롬프트, 출력 스키마를 읽고 가상 입력으로 Reading API를 로컬에서 실행해 캐릭터별 미리보기와 본편을 만든다. 화면의 모델 이름은 테마 설정이고 응답 JSON의 `mock`은 예시 생성에 쓴 제공자다. 도감에는 여울이와 공개 승인을 받은 사락의 예시가 실린다. 실제 풀이의 캐릭터 권한은 Reading API에서 검사한다.
+`apps/catalog`은 [별사막 테마 도감](https://theme.byeolsamak.com)을 내는 Worker `byeolsamak-theme`이다. 정적 자산(`dist/`)을 내고, 자산에 없는 `/json`과 `/json/lite`만 Worker(`worker.ts`)가 OpenAPI 3.1 명세로 돌린다. 외부 연동 쪽 에이전트에게는 이 주소를 넘긴다.
 
-로컬 확인은 `npm run build -w apps/catalog` 후 `npm run preview -w apps/catalog`으로 한다. 배포는 `npm run deploy -w apps/catalog`이다. 도감에 표시되는 내용은 빌드 시점 기준이므로 테마·캐릭터·계약을 바꿨을 때 다시 배포한다.
+- `/json`: 전 경로의 요청·응답 스키마(contracts의 zod에서 만든다), 인증 순서, 오류, 그리고 경로마다 실측 응답 예시와 그 길이·지연·토큰·비용(`x-measured`, 한 표로는 `x-byeolsamak.measurements`). 약 240KB.
+- `/json/lite`: 응답 예시 본문을 뺀 판. 스키마와 숫자만 있다. 약 90KB.
+
+예시는 Gemini 실측이다. `apps/catalog/record.ts`가 `fixtures/personas.json`에서 어른 페르소나 하나(궁합은 둘)를 무작위로 골라 `recorded/subject.json`에 적고, 프로덕션과 같은 앱(`createApp`, 모델 설정은 `apps/api/wrangler.jsonc`의 vars)을 이 프로세스에서 돌려 테마 × 캐릭터 × 본편·미리보기와 오늘의 운세 점수를 부른다. 응답은 `apps/catalog/recorded/`에 커밋한다. 빌드(`generate.ts`)는 같은 입력으로 앱을 mock으로 돌려 프롬프트와 응답 스키마를 모으고, 응답은 실측 파일을 싣는다. 입력이 달라졌거나 실측이 없으면 mock 응답을 싣고 화면과 명세에 `mock`이라고 적는다. 실측 뒤에 프롬프트·계산 버전이 바뀌면 빌드가 경고한다.
+
+```bash
+GEMINI_API_KEY=… npx tsx apps/catalog/record.ts            # 없는 것만 실측
+GEMINI_API_KEY=… npx tsx apps/catalog/record.ts --repick   # 페르소나를 다시 뽑고 전부(34건, 약 1,500원)
+GEMINI_API_KEY=… npx tsx apps/catalog/record.ts --force    # 같은 페르소나로 전부
+```
+
+실측은 실제 실패도 그대로 겪는다. 검사에 두 번 걸리면 502, 45초를 넘기면 504로 끝나고 그 건은 파일이 생기지 않는다. 다시 실행하면 빠진 것만 부른다. 도감에는 여울이와 공개 승인을 받은 사락의 예시가 실리고, 명세에는 여울이의 예시만 싣는다. 실제 풀이의 캐릭터 권한은 Reading API에서 검사한다.
+
+로컬 확인은 `npm run build -w apps/catalog` 후 `npx wrangler dev`(apps/catalog)로 한다(`/json`은 Worker가 내므로 `vite preview`에서는 열리지 않는다). 배포는 `npm run deploy -w apps/catalog`이다. 도감의 내용은 빌드 시점 기준이므로 테마·캐릭터·계약을 바꿨을 때 다시 배포한다.

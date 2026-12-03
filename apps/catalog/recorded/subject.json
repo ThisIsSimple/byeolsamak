@@ -1,0 +1,37 @@
+{
+  "pickedAt": "2026-12-03T19:01:23.942Z",
+  "fixtures": {
+    "main": {
+      "id": "P01",
+      "title": "음력 2000-01-26 15:26 울산 북구 (진태양시로 시주 申 → 未)"
+    },
+    "partner": {
+      "id": "D07",
+      "title": "1988 서머타임 자정 직후(기존 조사 케이스)"
+    }
+  },
+  "person": {
+    "nickname": "해솔",
+    "gender": "male",
+    "calendar": "lunar",
+    "isLeapMonth": false,
+    "date": "2000-01-26",
+    "time": "15:26",
+    "birthplace": {
+      "name": "울산 북구",
+      "longitude": 129.361
+    }
+  },
+  "partner": {
+    "nickname": "달이",
+    "gender": "female",
+    "calendar": "solar",
+    "isLeapMonth": false,
+    "date": "1988-07-01",
+    "time": "00:10",
+    "birthplace": {
+      "name": "서울",
+      "longitude": 126.978
+    }
+  }
+}

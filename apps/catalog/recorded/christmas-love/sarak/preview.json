@@ -1,0 +1,191 @@
+{
+  "recordedAt": "2026-12-03T19:02:47.260Z",
+  "versions": {
+    "CALC_VERSION": "4",
+    "ENGINE": "manseryeok@2.0.0",
+    "PROMPT_VERSION": "9",
+    "DAILY_PROMPT_VERSION": "daily-1",
+    "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
+    "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
+  },
+  "path": "/v1/readings/christmas-love",
+  "input": {
+    "persona": "sarak",
+    "preview": true,
+    "person": {
+      "nickname": "해솔",
+      "gender": "male",
+      "calendar": "lunar",
+      "isLeapMonth": false,
+      "date": "2000-01-26",
+      "time": "15:26",
+      "birthplace": {
+        "name": "울산 북구",
+        "longitude": 129.361
+      }
+    }
+  },
+  "status": 200,
+  "wallMs": 4202,
+  "response": {
+    "requestId": "8170d73d-d613-4d84-a3a6-6cbe31d54c81",
+    "theme": "christmas-love",
+    "title": "이브 연애 일기예보",
+    "preview": true,
+    "persona": "sarak",
+    "cache": "miss",
+    "attempts": 1,
+    "provider": "gemini",
+    "model": "gemini-4-hydrogen",
+    "sample": false,
+    "charts": [
+      {
+        "pillars": {
+          "year": {
+            "ko": "경진",
+            "hanja": "庚辰",
+            "stem": {
+              "ko": "경",
+              "hanja": "庚",
+              "element": "금",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "비견"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무인",
+            "hanja": "戊寅",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "인",
+              "hanja": "寅",
+              "element": "목",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "비견",
+              "branch": "편관"
+            },
+            "stage": "장생"
+          },
+          "day": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "정인"
+            },
+            "stage": "제왕"
+          },
+          "hour": {
+            "ko": "기미",
+            "hanja": "己未",
+            "stem": {
+              "ko": "기",
+              "hanja": "己",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "branch": {
+              "ko": "미",
+              "hanja": "未",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "tenGod": {
+              "stem": "겁재",
+              "branch": "겁재"
+            },
+            "stage": "쇠"
+          }
+        },
+        "elements": {
+          "목": 1,
+          "화": 1,
+          "토": 5,
+          "금": 1,
+          "수": 0
+        },
+        "caveats": [
+          "시주는 균시차까지 보정한 진태양시로 잡았다. 균시차 없이 출생지 경도만 보정하는 만세력에서는 시주 庚申(경신)이다."
+        ],
+        "uncertain": [
+          "hour"
+        ]
+      }
+    ],
+    "reading": {
+      "intro": "모래판 위에 두터운 흙이 자리하고, 그 사이로 맑은 물이 스며드는 날이에요.",
+      "summary": "타고난 흙의 기운이 두터운 바탕에, 불의 기운이 따뜻하게 내려앉고 쇠와 물이 가볍게 흐르는 때예요. 서두르지 않고 손에 익은 것들을 곁에 두면 마음이 한결 편안해져요.",
+      "scores": [
+        {
+          "key": "love",
+          "label": "마음의 온도",
+          "score": 76,
+          "note": "두터운 흙 위로 따뜻한 불이 비추어, 조용히 마음이 데워지는 모습이에요."
+        },
+        {
+          "key": "flow",
+          "label": "흐름의 결",
+          "score": 68,
+          "note": "없던 물의 기운이 천천히 스며들어, 굳어 있던 자리가 부드러워져요."
+        }
+      ],
+      "lucky": {
+        "color": "남색",
+        "direction": "북쪽",
+        "number": 1,
+        "item": "유리컵"
+      },
+      "outro": "따뜻한 차를 담은 맑은 컵을 곁에 두고, 느린 걸음으로 하루를 보내면 좋아요.",
+      "factLine": "해솔 사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 己未(기미) | 오행 목 1 화 1 토 5 금 1 수 0 | 2027세운 丁未(정미)",
+      "sections": [
+        {
+          "id": "nature",
+          "title": "두터운 흙과 스미는 물",
+          "body": "타고난 기운 가운데 흙이 다섯으로 가장 두텁고, 물은 보이지 않아 차분하고 단단한 바탕을 지녔어요. 이 무렵에는 쇠와 물의 기운이 함께 들어와, 마른 땅에 단비가 내리듯 생각과 마음이 부드럽게 풀려요. 힘을 뺀 차림으로 가볍게 거닐면 좋아요."
+        },
+        {
+          "id": "warmth",
+          "title": "겨울에 닿는 따뜻한 불",
+          "body": "한 해의 기운에서 불이 넉넉히 들어와, 두터운 흙을 천천히 데워 주는 때예요. 오래 입어 손에 익은 도톰한 옷을 걸치고, 오래 곁에 둔 물건을 꺼내 보면 따뜻한 기운이 잘 어울려요."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 3818,
+      "outputTokens": 641,
+      "thoughtsTokens": 0,
+      "estimatedTokens": false,
+      "estimatedKrw": 14.75,
+      "latencyMs": 4199
+    }
+  }
+}

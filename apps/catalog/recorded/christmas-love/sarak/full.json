@@ -1,0 +1,205 @@
+{
+  "recordedAt": "2026-12-03T19:04:59.991Z",
+  "versions": {
+    "CALC_VERSION": "4",
+    "ENGINE": "manseryeok@2.0.0",
+    "PROMPT_VERSION": "9",
+    "DAILY_PROMPT_VERSION": "daily-1",
+    "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
+    "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
+  },
+  "path": "/v1/readings/christmas-love",
+  "input": {
+    "persona": "sarak",
+    "preview": false,
+    "person": {
+      "nickname": "해솔",
+      "gender": "male",
+      "calendar": "lunar",
+      "isLeapMonth": false,
+      "date": "2000-01-26",
+      "time": "15:26",
+      "birthplace": {
+        "name": "울산 북구",
+        "longitude": 129.361
+      }
+    }
+  },
+  "status": 200,
+  "wallMs": 30027,
+  "response": {
+    "requestId": "f907bff1-f7b8-47a6-b8c2-1ff692faa9a9",
+    "theme": "christmas-love",
+    "title": "이브 연애 일기예보",
+    "preview": false,
+    "persona": "sarak",
+    "cache": "miss",
+    "attempts": 1,
+    "provider": "gemini",
+    "model": "gemini-4-hydrogen",
+    "sample": false,
+    "charts": [
+      {
+        "pillars": {
+          "year": {
+            "ko": "경진",
+            "hanja": "庚辰",
+            "stem": {
+              "ko": "경",
+              "hanja": "庚",
+              "element": "금",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "비견"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무인",
+            "hanja": "戊寅",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "인",
+              "hanja": "寅",
+              "element": "목",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "비견",
+              "branch": "편관"
+            },
+            "stage": "장생"
+          },
+          "day": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "정인"
+            },
+            "stage": "제왕"
+          },
+          "hour": {
+            "ko": "기미",
+            "hanja": "己未",
+            "stem": {
+              "ko": "기",
+              "hanja": "己",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "branch": {
+              "ko": "미",
+              "hanja": "未",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "tenGod": {
+              "stem": "겁재",
+              "branch": "겁재"
+            },
+            "stage": "쇠"
+          }
+        },
+        "elements": {
+          "목": 1,
+          "화": 1,
+          "토": 5,
+          "금": 1,
+          "수": 0
+        },
+        "caveats": [
+          "시주는 균시차까지 보정한 진태양시로 잡았다. 균시차 없이 출생지 경도만 보정하는 만세력에서는 시주 庚申(경신)이다."
+        ],
+        "uncertain": [
+          "hour"
+        ]
+      }
+    ],
+    "reading": {
+      "intro": "모래판 위에 두터운 흙과 따뜻한 불이 자리한 겨울밤이에요. 차가운 공기 속에서도 마음 한쪽이 천천히 데워지는 날이에요.",
+      "summary": "이틀 동안 맑은 바람이 불다가 가벼운 눈이 내리는 듯한 기운이 스며들어요. 서두르지 않고 곁을 살피면 부드러운 온기가 오래 남아요.",
+      "scores": [
+        {
+          "key": "warmth",
+          "label": "마음의 온기",
+          "score": 82,
+          "note": "타고난 흙 위에 불이 닿아 서서히 따뜻해지는 기운이에요."
+        },
+        {
+          "key": "clarity",
+          "label": "대화의 결",
+          "score": 74,
+          "note": "맑은 쇠의 기운이 스쳐 말이 차분하고 또렷해져요."
+        },
+        {
+          "key": "flow",
+          "label": "인연의 흐름",
+          "score": 61,
+          "note": "물의 기운이 옅어 천천히 스미듯 다가가야 오래 남아요."
+        }
+      ],
+      "lucky": {
+        "color": "남색",
+        "direction": "북쪽",
+        "number": 1,
+        "item": "남색 목도리"
+      },
+      "outro": "차가운 겨울 공기 속에서도 나만의 속도를 지키면 좋아요. 고요한 밤이 지나고 나면, 마음의 자리가 한결 편안해져요.",
+      "factLine": "해솔 사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 己未(기미) | 오행 목 1 화 1 토 5 금 1 수 0 | 2027세운 丁未(정미)",
+      "sections": [
+        {
+          "id": "eve-weather",
+          "title": "이브의 공기",
+          "basis": "두터운 흙에 쇠와 물이 닿는 기운",
+          "body": "타고난 흙이 두터운 자리에 맑은 쇠와 물의 기운이 가볍게 닿는 날이에요. 맑게 갠 하늘에 찬 바람이 스치듯, 생각이 또렷해지고 말투가 단정해져요. 혼자 머무는 시간도 좋고, 누군가와 마주 앉아도 부담이 적어요. 힘을 뺀 차림에 남색 목도리를 두르면 그 공기가 한결 편안해져요."
+        },
+        {
+          "id": "christmas-breeze",
+          "title": "눈 내리는 오후",
+          "basis": "불의 기운과 물의 기운이 만나는 흐름",
+          "body": "오래 품어 온 불의 기운이 겉으로 드러나며, 차가운 공기와 만나 부드러운 눈처럼 내려앉아요. 곁에 있는 사람에게는 다정한 눈빛이, 홀로 보내는 시간에는 고요한 여운이 남아요. 억지로 분위기를 띄우기보다, 평소 손에 익은 따뜻한 차 한 잔을 나누면 좋아요. 말수를 조금 줄이고 천천히 걸을수록 마음이 더 잘 전해져요."
+        },
+        {
+          "id": "new-year-path",
+          "title": "새해로 가는 길",
+          "basis": "새해에 불이 흙을 데우는 기운",
+          "body": "겨울이 깊어지고 새해로 넘어가는 길목에는 다시 불이 흙을 데우는 기운이 찾아와요. 마음이 한결 단단해지고, 내실을 다지며 곁을 지키는 힘이 커져요. 새로운 인연을 급히 찾기보다, 지금 곁에 있는 온기를 오래 이어 가는 쪽에 마음이 가요. 따뜻한 색의 작은 물건 하나를 가까이 두면 그 흐름이 편안하게 이어져요."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 4072,
+      "outputTokens": 940,
+      "thoughtsTokens": 2266,
+      "estimatedTokens": false,
+      "estimatedKrw": 42.21,
+      "latencyMs": 30009
+    }
+  }
+}

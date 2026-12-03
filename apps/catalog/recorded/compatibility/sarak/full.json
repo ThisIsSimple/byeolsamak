@@ -1,0 +1,316 @@
+{
+  "recordedAt": "2026-12-03T19:03:23.630Z",
+  "versions": {
+    "CALC_VERSION": "4",
+    "ENGINE": "manseryeok@2.0.0",
+    "PROMPT_VERSION": "9",
+    "DAILY_PROMPT_VERSION": "daily-1",
+    "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
+    "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
+  },
+  "path": "/v1/readings/compatibility",
+  "input": {
+    "persona": "sarak",
+    "preview": false,
+    "personA": {
+      "nickname": "해솔",
+      "gender": "male",
+      "calendar": "lunar",
+      "isLeapMonth": false,
+      "date": "2000-01-26",
+      "time": "15:26",
+      "birthplace": {
+        "name": "울산 북구",
+        "longitude": 129.361
+      }
+    },
+    "personB": {
+      "nickname": "달이",
+      "gender": "female",
+      "calendar": "solar",
+      "isLeapMonth": false,
+      "date": "1988-07-01",
+      "time": "00:10",
+      "birthplace": {
+        "name": "서울",
+        "longitude": 126.978
+      }
+    }
+  },
+  "status": 200,
+  "wallMs": 19381,
+  "response": {
+    "requestId": "a3824135-eb63-4fc7-8a3a-236bdeff76aa",
+    "theme": "compatibility",
+    "title": "궁합",
+    "preview": false,
+    "persona": "sarak",
+    "cache": "miss",
+    "attempts": 1,
+    "provider": "gemini",
+    "model": "gemini-4-hydrogen",
+    "sample": false,
+    "charts": [
+      {
+        "pillars": {
+          "year": {
+            "ko": "경진",
+            "hanja": "庚辰",
+            "stem": {
+              "ko": "경",
+              "hanja": "庚",
+              "element": "금",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "비견"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무인",
+            "hanja": "戊寅",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "인",
+              "hanja": "寅",
+              "element": "목",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "비견",
+              "branch": "편관"
+            },
+            "stage": "장생"
+          },
+          "day": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "정인"
+            },
+            "stage": "제왕"
+          },
+          "hour": {
+            "ko": "기미",
+            "hanja": "己未",
+            "stem": {
+              "ko": "기",
+              "hanja": "己",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "branch": {
+              "ko": "미",
+              "hanja": "未",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "tenGod": {
+              "stem": "겁재",
+              "branch": "겁재"
+            },
+            "stage": "쇠"
+          }
+        },
+        "elements": {
+          "목": 1,
+          "화": 1,
+          "토": 5,
+          "금": 1,
+          "수": 0
+        },
+        "caveats": [
+          "시주는 균시차까지 보정한 진태양시로 잡았다. 균시차 없이 출생지 경도만 보정하는 만세력에서는 시주 庚申(경신)이다."
+        ],
+        "uncertain": [
+          "hour"
+        ]
+      },
+      {
+        "pillars": {
+          "year": {
+            "ko": "무진",
+            "hanja": "戊辰",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "식신"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "겁재"
+            },
+            "stage": "제왕"
+          },
+          "day": {
+            "ko": "병진",
+            "hanja": "丙辰",
+            "stem": {
+              "ko": "병",
+              "hanja": "丙",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "식신"
+            },
+            "stage": "관대"
+          },
+          "hour": {
+            "ko": "기해",
+            "hanja": "己亥",
+            "stem": {
+              "ko": "기",
+              "hanja": "己",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "branch": {
+              "ko": "해",
+              "hanja": "亥",
+              "element": "수",
+              "yinYang": "음"
+            },
+            "tenGod": {
+              "stem": "상관",
+              "branch": "편관"
+            },
+            "stage": "절"
+          }
+        },
+        "elements": {
+          "목": 0,
+          "화": 2,
+          "토": 5,
+          "금": 0,
+          "수": 1
+        },
+        "caveats": [
+          "진태양시 보정으로 태어난 시각이 자정을 넘어, 일주는 태어난 날의 전날 기준이다."
+        ],
+        "uncertain": []
+      }
+    ],
+    "reading": {
+      "intro": "모래판 위에 두 사람의 기운이 나란히 놓여 있어요. 묵직한 땅과 따뜻한 볕이 만나, 천천히 온기를 나누는 모습이에요.",
+      "summary": "두 사람 모두 흙의 기운이 두터워, 한 번 마음을 주면 오래도록 곁을 지키는 힘이 있어요. 다만 기운이 한곳에 머물기 쉬우니, 가끔은 바람이 통하도록 여유를 두면 좋아요.",
+      "scores": [
+        {
+          "key": "harmony",
+          "label": "편안함",
+          "score": 84,
+          "note": "두터운 흙이 서로를 받쳐 주어, 함께 있을 때 마음이 놓이는 기운이에요."
+        },
+        {
+          "key": "communication",
+          "label": "흐름",
+          "score": 62,
+          "note": "각자의 자리가 뚜렷해, 천천히 말을 건네며 숨을 고를 필요가 있어요."
+        },
+        {
+          "key": "warmth",
+          "label": "온기",
+          "score": 78,
+          "note": "따뜻한 불빛이 땅을 데우듯, 시간이 지날수록 정이 깊어지는 모습이에요."
+        }
+      ],
+      "lucky": {
+        "color": "남색",
+        "direction": "북쪽",
+        "number": 1,
+        "item": "검은 조약돌"
+      },
+      "outro": "두 사람의 기운이 흙처럼 단단하니, 서두르지 않고 천천히 걸음을 맞추면 좋아요. 조용하고 편안한 하루가 되기를 바라요.",
+      "factLine": "해솔 사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 己未(기미) | 오행 목 1 화 1 토 5 금 1 수 0 || 달이 사주 연주 戊辰(무진) 월주 戊午(무오) 일주 丙辰(병진) 시주 己亥(기해) | 오행 목 0 화 2 토 5 금 0 수 1 | 2027세운 丁未(정미)",
+      "sections": [
+        {
+          "id": "personality",
+          "title": "두 사람의 타고난 기운",
+          "basis": "한쪽은 흙이 다섯이고 물이 없으며, 다른 한쪽은 불과 흙이 두텁고 나무와 쇠가 없어요.",
+          "body": "한쪽은 넓은 땅처럼 묵직하고, 쉽게 흔들리지 않는 기운을 타고났어요. 다른 한쪽은 볕을 머금은 흙처럼 따뜻하고, 주변을 밝히는 힘이 있어요. 두 사람 다 흙이 두터워 말수가 적더라도 속이 깊고, 손에 익은 것을 오래 아끼는 편이에요. 다만 한쪽은 물이 없고 다른 한쪽은 나무가 없어, 새로운 변화를 받아들이는 데는 시간이 조금 걸려요."
+        },
+        {
+          "id": "harmony",
+          "title": "함께할 때 편안한 자리",
+          "basis": "두 사람 모두 흙의 기운이 두텁고, 불의 기운이 땅을 따뜻하게 감싸는 흐름이에요.",
+          "body": "두 사람이 마주 앉으면 서두르지 않는 고요함이 먼저 찾아와요. 흙의 기운이 서로 맞닿아 있어, 굳이 많은 말을 나누지 않아도 곁에 있는 것만으로 안심이 돼요. 불의 기운이 차가운 땅을 천천히 데워 주듯, 함께 있는 시간이 쌓일수록 온기가 깊어져요. 오래 입어 부드러운 옷감처럼, 편안하고 익숙한 차림으로 만나는 자리가 잘 어울려요."
+        },
+        {
+          "id": "caution",
+          "title": "서로 조심할 자리",
+          "basis": "두 사람 모두 흙이 많아 고집이 생기기 쉽고, 물과 나무의 기운이 옅어요.",
+          "body": "기운이 한쪽으로 두텁게 쏠려 있어, 각자의 방식을 쉽게 꺾지 않는 면이 있어요. 두 사람 모두 물이나 나무의 흐름이 넉넉하지 않아, 서운한 마음이 쌓이면 제자리에서 맴돌기 쉬워요. 이럴 때는 옳고 그름을 따지기보다, 잠시 자리를 옮겨 바깥 바람을 쐬는 편이 좋아요. 어두운 남색이나 풀빛이 도는 작은 물건을 곁에 두면, 답답한 기운을 가라앉히는 데 도움이 돼요."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 4396,
+      "outputTokens": 1090,
+      "thoughtsTokens": 2602,
+      "estimatedTokens": false,
+      "estimatedKrw": 48,
+      "latencyMs": 19378
+    }
+  }
+}

@@ -1,0 +1,394 @@
+{
+  "recordedAt": "2026-12-03T19:03:18.519Z",
+  "versions": {
+    "CALC_VERSION": "4",
+    "ENGINE": "manseryeok@2.0.0",
+    "PROMPT_VERSION": "9",
+    "DAILY_PROMPT_VERSION": "daily-1",
+    "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
+    "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
+  },
+  "path": "/v1/readings/today-score",
+  "input": {
+    "on": "2026-12-04",
+    "preview": true,
+    "person": {
+      "date": "2000-01-26",
+      "calendar": "lunar"
+    }
+  },
+  "status": 200,
+  "wallMs": 15,
+  "response": {
+    "requestId": "86573e00-9b91-441d-8641-b79668e4e685",
+    "theme": "today-score",
+    "title": "오늘의 운세 점수",
+    "on": "2026-12-04",
+    "preview": true,
+    "cache": "none",
+    "attempts": 0,
+    "provider": "gemini",
+    "model": "gemini-4-hydrogen",
+    "sample": false,
+    "charts": [
+      {
+        "pillars": {
+          "year": {
+            "ko": "경진",
+            "hanja": "庚辰",
+            "stem": {
+              "ko": "경",
+              "hanja": "庚",
+              "element": "금",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "비견"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무인",
+            "hanja": "戊寅",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "인",
+              "hanja": "寅",
+              "element": "목",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "비견",
+              "branch": "편관"
+            },
+            "stage": "장생"
+          },
+          "day": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "정인"
+            },
+            "stage": "제왕"
+          },
+          "hour": null
+        },
+        "elements": {
+          "목": 1,
+          "화": 1,
+          "토": 3,
+          "금": 1,
+          "수": 0
+        },
+        "caveats": [
+          "태어난 시간을 몰라 12:00으로 연·월·일주를 잡고 시주는 비웠다.",
+          "출생지를 받지 않아 진태양시 보정을 하지 않았다."
+        ],
+        "uncertain": []
+      }
+    ],
+    "today": {
+      "pillar": {
+        "hanja": "壬子",
+        "ko": "임자",
+        "stem": {
+          "hanja": "壬",
+          "ko": "임",
+          "element": "수"
+        },
+        "branch": {
+          "hanja": "子",
+          "ko": "자",
+          "element": "수"
+        }
+      },
+      "element": "수"
+    },
+    "fortune": {
+      "month": {
+        "hanja": "己亥",
+        "ko": "기해"
+      },
+      "total": 74,
+      "factors": [
+        {
+          "label": "일진 천간 壬은 재성, 중화에 돕는 기운",
+          "delta": 10
+        },
+        {
+          "label": "일진 지지 子는 재성, 중화에 돕는 기운",
+          "delta": 8
+        },
+        {
+          "label": "일진 지지 子와 연지 辰의 반합",
+          "delta": 2
+        },
+        {
+          "label": "일진 지지 子와 일지 午의 충",
+          "delta": -10
+        },
+        {
+          "label": "원국에 없는 수를 일진 천간이 채움",
+          "delta": 3
+        },
+        {
+          "label": "원국에 없는 수를 일진 지지가 채움",
+          "delta": 3
+        },
+        {
+          "label": "월운 천간 己는 비겁",
+          "delta": -2
+        }
+      ],
+      "areas": [
+        {
+          "id": "wealth",
+          "title": "재물운",
+          "score": 79,
+          "factors": [
+            {
+              "label": "재성이 드는 날",
+              "delta": 8
+            },
+            {
+              "label": "일지나 월지와 충",
+              "delta": -3
+            }
+          ]
+        },
+        {
+          "id": "love",
+          "title": "연애운",
+          "score": 74,
+          "factors": [
+            {
+              "label": "재성·관성(이성의 자리)이 드는 날",
+              "delta": 8
+            },
+            {
+              "label": "일지(배우자 자리)와 충",
+              "delta": -8
+            }
+          ]
+        },
+        {
+          "id": "work",
+          "title": "사업운",
+          "score": 76,
+          "factors": [
+            {
+              "label": "재성이 드는 날",
+              "delta": 2
+            }
+          ]
+        },
+        {
+          "id": "health",
+          "title": "건강운",
+          "score": 68,
+          "factors": [
+            {
+              "label": "일지와 충",
+              "delta": -6
+            }
+          ]
+        },
+        {
+          "id": "study",
+          "title": "학업운",
+          "score": 74,
+          "factors": []
+        }
+      ],
+      "slots": [
+        {
+          "id": "morning",
+          "title": "오전",
+          "score": 75,
+          "pillars": [
+            {
+              "hanja": "癸卯",
+              "ko": "계묘"
+            },
+            {
+              "hanja": "甲辰",
+              "ko": "갑진"
+            },
+            {
+              "hanja": "乙巳",
+              "ko": "을사"
+            }
+          ]
+        },
+        {
+          "id": "afternoon",
+          "title": "오후",
+          "score": 70,
+          "pillars": [
+            {
+              "hanja": "丙午",
+              "ko": "병오"
+            },
+            {
+              "hanja": "丁未",
+              "ko": "정미"
+            },
+            {
+              "hanja": "戊申",
+              "ko": "무신"
+            }
+          ]
+        },
+        {
+          "id": "night",
+          "title": "밤",
+          "score": 71,
+          "pillars": [
+            {
+              "hanja": "己酉",
+              "ko": "기유"
+            },
+            {
+              "hanja": "庚戌",
+              "ko": "경술"
+            },
+            {
+              "hanja": "辛亥",
+              "ko": "신해"
+            }
+          ]
+        }
+      ],
+      "trend": [
+        {
+          "offset": -2,
+          "on": "2026-12-02",
+          "pillar": {
+            "hanja": "庚戌",
+            "ko": "경술"
+          },
+          "total": 64
+        },
+        {
+          "offset": -1,
+          "on": "2026-12-03",
+          "pillar": {
+            "hanja": "辛亥",
+            "ko": "신해"
+          },
+          "total": 76
+        },
+        {
+          "offset": 0,
+          "on": "2026-12-04",
+          "pillar": {
+            "hanja": "壬子",
+            "ko": "임자"
+          },
+          "total": 74
+        },
+        {
+          "offset": 1,
+          "on": "2026-12-05",
+          "pillar": {
+            "hanja": "癸丑",
+            "ko": "계축"
+          },
+          "total": 65
+        },
+        {
+          "offset": 2,
+          "on": "2026-12-06",
+          "pillar": {
+            "hanja": "甲寅",
+            "ko": "갑인"
+          },
+          "total": 82
+        }
+      ],
+      "strength": {
+        "score": 48,
+        "label": "중화",
+        "favorable": [
+          "식상",
+          "재성",
+          "관성",
+          "인성"
+        ],
+        "unfavorable": [
+          "비겁"
+        ]
+      }
+    },
+    "lucky": {
+      "element": "수",
+      "basis": "중화인 원국을 돕는 재성 자리의 수 기운",
+      "colors": [
+        "남색",
+        "파랑"
+      ],
+      "direction": "북쪽",
+      "numbers": [
+        1,
+        6
+      ],
+      "foods": [
+        "미역국",
+        "생선구이"
+      ],
+      "items": [
+        "물병",
+        "유리컵"
+      ],
+      "place": "수영장",
+      "zodiac": {
+        "branch": "未",
+        "animal": "양",
+        "basis": "일지 午의 육합 짝 未"
+      },
+      "person": "계산이 밝고 꼼꼼한 사람",
+      "outfit": {
+        "colors": [
+          "파랑",
+          "검정"
+        ],
+        "top": "검정 니트",
+        "bottom": "진청 데님",
+        "accessory": "파란 우산"
+      }
+    },
+    "usage": {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "thoughtsTokens": 0,
+      "estimatedTokens": false,
+      "estimatedKrw": 0,
+      "latencyMs": 0
+    }
+  }
+}
