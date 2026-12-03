@@ -15,7 +15,7 @@ export const SANDBOX_DEMO_KEY = 'bsk_test_demo'
 export const DEMO_CLIENT_ID = 'demo'
 
 export const TOKEN_ENDPOINT = '/auth/token'
-export const TOKEN_ISSUER = 'api-staging.saju.yeodam.ai'
+export const TOKEN_ISSUER = 'api-staging.byeolsamak.com'
 export const TOKEN_ENV = 'staging'
 export const TOKEN_TTL_SECONDS = 3600
 

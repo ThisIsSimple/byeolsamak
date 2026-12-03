@@ -7,7 +7,7 @@ import { MemoryCache } from '../src/cache/memory.js'
 import { MockProvider } from '../src/llm/mock.js'
 import { LlmError, type LlmProvider } from '../src/llm/types.js'
 
-const WEB = 'https://saju.yeodam.ai'
+const WEB = 'https://byeolsamak.com'
 const OTHER = 'https://evil.example'
 
 function makeApp(corsOrigins?: string[]) {
@@ -229,7 +229,7 @@ describe('worker execution context', () => {
     const app = makeApp()
     const kept: Array<Promise<unknown>> = []
     const ctx = { waitUntil: (work: Promise<unknown>) => void kept.push(work), passThroughOnException: () => {}, props: {} }
-    const post = () => new Request('https://api.saju.yeodam.ai/v1/readings/natal', { method: 'POST', headers: { 'content-type': 'application/json' }, body })
+    const post = () => new Request('https://api.byeolsamak.com/v1/readings/natal', { method: 'POST', headers: { 'content-type': 'application/json' }, body })
     // Worker: fetch(request, env, ctx). 생성 한 번이 waitUntil에 걸린다.
     expect((await app.fetch(post(), {}, ctx)).status).toBe(200)
     expect(kept).toHaveLength(1)

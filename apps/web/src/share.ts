@@ -184,7 +184,7 @@ export async function drawShareCard(canvas: HTMLCanvasElement, data: ShareCardDa
   ctx.fillText('별사막', 90, 1230)
   ctx.fillStyle = token('--c-muted-on-night')
   ctx.font = `500 34px ${body}`
-  ctx.fillText('saju.yeodam.ai · 미리보기 무료', 90, 1284)
+  ctx.fillText('byeolsamak.com · 미리보기 무료', 90, 1284)
 }
 
 export function saveCanvas(canvas: HTMLCanvasElement, filename: string): void {

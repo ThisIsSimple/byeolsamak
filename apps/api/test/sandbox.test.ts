@@ -128,7 +128,7 @@ describe('auth: API key → access token', () => {
       expect(json).toMatchObject({ token_type: 'Bearer', expires_in: 3600 })
       const token = json.access_token as string
       expect(JSON.parse(Buffer.from(token.split('.')[0], 'base64url').toString('utf8'))).toEqual({ alg: 'HS256', typ: 'JWT' })
-      expect(claimsOf(token)).toEqual({ iss: 'api-staging.saju.yeodam.ai', sub: 'demo', env: 'staging', iat: START_S, exp: START_S + 3600 })
+      expect(claimsOf(token)).toEqual({ iss: 'api-staging.byeolsamak.com', sub: 'demo', env: 'staging', iat: START_S, exp: START_S + 3600 })
       // 서명은 HMAC(secret, "access-token-v1")에서 나온 키의 HS256이다.
       const [header, payload, signature] = token.split('.')
       expect(signature).toBe(createHmac('sha256', tokenKey(secret)).update(`${header}.${payload}`).digest('base64url'))
@@ -303,7 +303,7 @@ describe('auth: API key → access token', () => {
       garbage: 'abc',
       'env production': forge(key, { ...goodClaims, env: 'production' }),
       'env missing': forge(key, { iss: goodClaims.iss, sub: goodClaims.sub, iat: goodClaims.iat, exp: goodClaims.exp }),
-      'other issuer': forge(key, { ...goodClaims, iss: 'api.saju.yeodam.ai' }),
+      'other issuer': forge(key, { ...goodClaims, iss: 'api.byeolsamak.com' }),
       'no exp': forge(key, { iss: goodClaims.iss, sub: goodClaims.sub, env: goodClaims.env, iat: goodClaims.iat }),
       'exp as string': forge(key, { ...goodClaims, exp: String(START_S + 3600) }),
       'sub not a client id': forge(key, { ...goodClaims, sub: 'Not_A_Client' }),
@@ -428,7 +428,7 @@ describe('auth: API key → access token', () => {
   })
 
   it('the worker entry reads API_KEY_SIGNING_SECRET, and boots without it', async () => {
-    const origin = 'https://api-staging.saju.yeodam.ai'
+    const origin = 'https://api-staging.byeolsamak.com'
     type Entry = typeof staging
     const tokenFrom = async (entry: Entry, env: Record<string, string>, apiKey: string) =>
       entry.fetch(new Request(`${origin}/v1/auth/token`, { method: 'POST', headers: { authorization: `Bearer ${apiKey}` } }), env)

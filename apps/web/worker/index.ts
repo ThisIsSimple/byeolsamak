@@ -1,5 +1,5 @@
 /**
- * 화면 Worker(byeolsamak, https://saju.yeodam.ai). 정적 자산은 ASSETS가 그대로 내고, `/v1/*`만 이 코드가 받는다.
+ * 화면 Worker(byeolsamak, https://byeolsamak.com). 정적 자산은 ASSETS가 그대로 내고, `/v1/*`만 이 코드가 받는다.
  *
  * 브라우저는 같은 출처(`/v1/...`)로 부르고, 이 Worker가 서버 쪽에서 Reading API(byeolsamak-api)로 넘긴다.
  * 넘길 때 웹 전용 API 키(Worker 시크릿 `SAJU_API_KEY`, bsk_live_…)로 받은 액세스 토큰을 붙인다.
@@ -24,8 +24,8 @@ export interface WebEnv {
   SAJU_API_KEY?: string
 }
 
-const DEFAULT_API_ORIGIN = 'https://api.saju.yeodam.ai'
-const SITE_ORIGINS = new Set(['https://saju.yeodam.ai'])
+const DEFAULT_API_ORIGIN = 'https://api.byeolsamak.com'
+const SITE_ORIGINS = new Set(['https://byeolsamak.com'])
 const REFRESH_MARGIN_MS = 5 * 60 * 1000
 const MAX_BODY_BYTES = 16 * 1024
 

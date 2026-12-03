@@ -83,7 +83,7 @@ class TtlCache extends MemoryCache {
 }
 
 const post = (path: string, payload: unknown) =>
-  new Request(`https://api.saju.yeodam.ai${path}`, {
+  new Request(`https://api.byeolsamak.com${path}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(payload),
@@ -279,7 +279,7 @@ describe('keeping a generation alive', () => {
     expect(((await again.json()) as { cache: string }).cache).toBe('hit')
     expect(kept).toHaveLength(1)
     // 풀이가 아닌 경로는 맡기는 것이 없다.
-    expect((await worker.fetch(new Request('https://api.saju.yeodam.ai/v1/health'), env, ctx)).status).toBe(200)
+    expect((await worker.fetch(new Request('https://api.byeolsamak.com/v1/health'), env, ctx)).status).toBe(200)
     expect(kept).toHaveLength(1)
   })
 })

@@ -256,7 +256,7 @@ export function createApp(deps: AppDeps) {
   })
 
   app.route(API_PREFIX, api)
-  // 전환용 별칭. 웹이 api.saju.yeodam.ai/v1 로 옮긴 것을 확인한 뒤 지운다.
+  // 전환용 별칭. 웹이 api.byeolsamak.com/v1 로 옮긴 것을 확인한 뒤 지운다.
   app.route(LEGACY_API_PREFIX, api)
   return app
 }

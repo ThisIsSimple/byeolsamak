@@ -1,6 +1,6 @@
 /** 프로덕션 웹과 로컬 Vite. 다른 서비스가 브라우저에서 부르려면 CORS_ALLOW_ORIGINS에 출처를 더한다. */
 export const DEFAULT_CORS_ORIGINS = [
-  'https://saju.yeodam.ai',
+  'https://byeolsamak.com',
   'http://localhost:5173',
   'http://127.0.0.1:5173',
 ] as const

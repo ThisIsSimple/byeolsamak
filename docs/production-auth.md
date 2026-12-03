@@ -1,6 +1,6 @@
 # 프로덕션 인증 (2026-12-01)
 
-- `https://api.saju.yeodam.ai/v1`: 스테이징과 같은 흐름. `bsk_live_<clientId>_<sig>` → `POST /v1/auth/token` → 1시간 HS256 토큰 → `Authorization: Bearer`.
+- `https://api.byeolsamak.com/v1`: 스테이징과 같은 흐름. `bsk_live_<clientId>_<sig>` → `POST /v1/auth/token` → 1시간 HS256 토큰 → `Authorization: Bearer`.
 - 코드: `apps/api/src/auth/live.ts`(키·토큰), `apps/api/src/api/auth.ts`(라우트·미들웨어), `apps/api/src/index.ts`가 늘 켠다. 테스트 `apps/api/test/live-auth.test.ts`.
 - 시크릿: Worker 시크릿 `API_KEY_SIGNING_SECRET`(byeolsamak-api). 스테이징과 다른 값. 비면 503 `auth_unavailable`로 닫힌다.
 - 공개 데모 키 없음. `bsk_test_` → 403 `test_key_on_live`. `X-Saju-Simulate` 없음.
@@ -10,7 +10,7 @@
 - 인증 오류의 본문도 다른 오류와 같다: `{ "error": { "code", "message" }, "requestId" }`. 키와 토큰은 응답과 로그에 되돌려 적지 않는다. 로그에는 `requestId`, 사건, clientId만 남는다.
 - `GET /v1/personas`도 토큰이 필요하다. private 페르소나(`sarak`)는 토큰의 clientId가 `tsugumi`일 때만 보이고 쓸 수 있다. [personas.md](personas.md).
 
-## 공식 웹(saju.yeodam.ai)
+## 공식 웹(byeolsamak.com)
 
 - 화면은 같은 출처 `/v1/...`로 부른다(`apps/web/.env.production`의 `VITE_API_BASE_URL`이 비어 있다).
 - 웹 Worker `byeolsamak`(`apps/web/worker/index.ts`)가 `run_worker_first: ["/v1/*"]`로 받아 서비스 바인딩 `API`(byeolsamak-api)로 넘긴다.

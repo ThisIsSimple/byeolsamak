@@ -4,7 +4,7 @@
 
 | | 프로덕션 | 스테이징(샌드박스) |
 | --- | --- | --- |
-| 주소 | https://api.saju.yeodam.ai | https://api-staging.saju.yeodam.ai |
+| 주소 | https://api.byeolsamak.com | https://api-staging.byeolsamak.com |
 | Worker | `byeolsamak-api` (`wrangler.jsonc`, `src/index.ts`) | `byeolsamak-api-staging` (`wrangler.staging.jsonc`, `src/staging.ts`) |
 | 사주 계산 | `packages/saju-engine` | 같다 |
 | 풀이 | Gemini | 문장 틀 (`apps/api/src/sandbox/`) |
@@ -53,22 +53,22 @@ API_KEY_SIGNING_SECRET=... npx tsx scripts/issue-sandbox-key.ts partner-app
 키는 본문 `{ "api_key": "..." }` 또는 `Authorization: Bearer <API 키>`로 보낸다. 둘 다 있으면 본문이 먼저다.
 
 ```bash
-curl -s https://api-staging.saju.yeodam.ai/v1/auth/token \
+curl -s https://api-staging.byeolsamak.com/v1/auth/token \
   -H 'Content-Type: application/json' -d '{"api_key":"bsk_test_demo"}'
 # {"access_token":"eyJ...","token_type":"Bearer","expires_in":3600}
 ```
 
 ```bash
-TOKEN=$(curl -s https://api-staging.saju.yeodam.ai/v1/auth/token \
+TOKEN=$(curl -s https://api-staging.byeolsamak.com/v1/auth/token \
   -H 'Authorization: Bearer bsk_test_demo' | jq -r .access_token)
 
-curl -s https://api-staging.saju.yeodam.ai/v1/readings/natal \
+curl -s https://api-staging.byeolsamak.com/v1/readings/natal \
   -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
   -d '{"person":{"nickname":"모래","gender":"female","calendar":"solar","date":"1995-03-15","time":"14:30","birthplace":{"name":"서울"}}}'
 ```
 
 - 토큰은 1시간(`expires_in: 3600`) 동안 쓴다. 갱신 토큰은 없다. 만료되면(401 `token_expired`) 같은 키로 다시 받는다.
-- 토큰은 HS256 JWT다. 클레임은 `sub`(clientId), `env: "staging"`, `iat`, `exp`, `iss: "api-staging.saju.yeodam.ai"`.
+- 토큰은 HS256 JWT다. 클레임은 `sub`(clientId), `env: "staging"`, `iat`, `exp`, `iss: "api-staging.byeolsamak.com"`.
 - 서명 키는 `HMAC-SHA256(API_KEY_SIGNING_SECRET, "access-token-v1")`이다. API 키를 서명하는 키와 다르다.
 - 시크릿이 없는 스테이징에서는 데모 토큰을 코드에 적힌 **공개 고정 키**(`DEMO_TOKEN_SIGNING_KEY`)로 서명한다. 이 키는 비밀이 아니고, `sub`가 `demo`인 토큰에만 통한다. 데모 키가 원래 공개이고 스테이징은 예시 풀이만 돌려주므로 받아들인 선택이다. 시크릿을 넣으면 이 키는 쓰지 않는다.
 - 토큰 응답에는 `Cache-Control: no-store`가 붙는다. 키와 토큰은 응답 문장과 로그에 되돌려 적지 않는다.
@@ -92,7 +92,7 @@ curl -s https://api-staging.saju.yeodam.ai/v1/readings/natal \
 
 ### 프로덕션
 
-프로덕션(`api.saju.yeodam.ai`)도 같은 두 단계 인증을 쓴다(키는 `bsk_live_`, 시크릿은 따로). [production-auth.md](production-auth.md). 화면(`saju.yeodam.ai`)은 브라우저에 키를 두지 않고, 화면 Worker가 서버 쪽에서 토큰을 받아 붙인다.
+프로덕션(`api.byeolsamak.com`)도 같은 두 단계 인증을 쓴다(키는 `bsk_live_`, 시크릿은 따로). [production-auth.md](production-auth.md). 화면(`byeolsamak.com`)은 브라우저에 키를 두지 않고, 화면 Worker가 서버 쪽에서 토큰을 받아 붙인다.
 
 ## 응답
 
@@ -189,4 +189,4 @@ npx wrangler deploy --config wrangler.staging.jsonc
 npx wrangler secret put API_KEY_SIGNING_SECRET --config wrangler.staging.jsonc   # 값은 프롬프트에 붙여 넣는다
 ```
 
-KV가 없다. 시크릿은 `API_KEY_SIGNING_SECRET` 하나이고, 넣지 않으면 데모 키만 통한다. `yeodam.ai` 존에 `api-staging.saju.yeodam.ai` 커스텀 도메인이 붙는다. `src/staging.ts`에서 `llm/gemini.ts`, `llm/index.ts`, `reading/service.ts`로 닿는 import를 만들지 않는다. `test/sandbox.test.ts`가 import 그래프와 esbuild 번들 양쪽에서 확인한다.
+KV가 없다. 시크릿은 `API_KEY_SIGNING_SECRET` 하나이고, 넣지 않으면 데모 키만 통한다. `byeolsamak.com` 존에 `api-staging.byeolsamak.com` 커스텀 도메인이 붙는다. `src/staging.ts`에서 `llm/gemini.ts`, `llm/index.ts`, `reading/service.ts`로 닿는 import를 만들지 않는다. `test/sandbox.test.ts`가 import 그래프와 esbuild 번들 양쪽에서 확인한다.
