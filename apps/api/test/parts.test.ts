@@ -125,24 +125,24 @@ describe('a long reading in parts', () => {
   it('words the opening and the area cards for the theme, not for the year, where the theme is not about 2027', () => {
     const user = (theme: ThemeId, part: PartId) => buildMessages({ theme, preview: false, charts: [chart], part })[1].content
     expect(user('new-year-2027', 'opening')).toContain('- keywords: 한 해의 열쇠말 3개.')
-    expect(user('new-year-2027', 'areas-a')).toContain('2027년에 해 볼 일 한 가지 2문장')
+    expect(user('new-year-2027', 'areas-a')).toContain('2027년에 생기기 쉬운 일 2문장 → 2027년에 해 볼 일 한 가지를 구체적으로 2문장')
     expect(user('natal', 'opening')).toContain('- keywords: 타고난 결의 열쇠말 3개.')
     expect(user('natal', 'opening')).toContain("긴 풀이라 2부분(")
     // 영역 칸을 두 번에 받아도 모델에게는 한 부분이다.
     expect(user('natal', 'areas-b')).toContain("긴 풀이라 2부분(")
     expect(user('new-year-2027', 'areas-a')).toContain("긴 풀이라 3부분(")
-    expect(user('natal', 'areas-a')).toContain('평소에 해 볼 일 한 가지 2문장')
+    expect(user('natal', 'areas-a')).toContain('살면서 되풀이되기 쉬운 일 2문장 → 평소에 해 볼 일 한 가지를 구체적으로 2문장')
     expect(user('natal', 'areas-b')).toContain("- daeun: '대운의 흐름' 칸.")
     expect(user('natal', 'areas-a')).not.toContain("- daeun:")
     for (const part of ['areas-a', 'areas-b'] as const) expect(user('natal', part), part).not.toContain('2027년에 해 볼 일')
     // 크리스마스: 이틀이 드는 세운·월운 줄이 조각 모두에 있고, 근거 줄의 보기에 2027 세운을 적지 않는다.
     for (const part of ['opening', 'areas-a', 'areas-b'] as const) {
-      expect(user('christmas-love', part), part).toContain('크리스마스(2026년 12월 24일·25일): 세운 丙午(병오)')
-      expect(user('christmas-love', part), part).toContain("'일간 ○ ○행, 세운 ○○ 식신, 월운 ○○ 정재'")
+      expect(user('christmas-love', part), part).toContain('크리스마스(2026년 12월 24일·25일): 세운 병오')
+      expect(user('christmas-love', part), part).toContain("'일간 ○○ · 세운 ○○ 식신 · 월운 ○○ 정재'")
       expect(user('christmas-love', part), part).toContain('24일과 25일의 차이를 간지나 십신으로 설명하지 않는다.')
       expect(user('christmas-love', part), part).toContain("'새해로 가는 길' 칸에서만 말한다.")
     }
-    for (const part of ['areas-a', 'areas-b'] as const) expect(user('christmas-love', part), part).toContain('이번 크리스마스 무렵에 해 볼 일 한 가지 2문장')
+    for (const part of ['areas-a', 'areas-b'] as const) expect(user('christmas-love', part), part).toContain('이번 연말에 생기기 쉬운 일 2문장 → 이번 크리스마스 무렵에 해 볼 일 한 가지를 구체적으로 2문장')
     // 단정하는 낱말을 쓰지 말라는 줄은 조각마다 있다.
     for (const part of partsOf('love-2027', false)) expect(user('love-2027', part), part).toContain('"반드시", "무조건"을 쓰지 않는다.')
     expect(user('love-2027', 'areas-a')).toContain("- meeting: '새 인연' 칸.")

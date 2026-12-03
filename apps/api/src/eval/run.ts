@@ -274,7 +274,7 @@ function renderReport(input: {
     `- 추정 원화: ${krw} KRW`,
     `- 단가: 입력 $${input.rates.inputUsdPerMtok}/1M, 출력 $${input.rates.outputUsdPerMtok}/1M, 1 USD = ${input.rates.usdKrw} KRW`,
     '',
-    '검사: 출력 JSON 스키마, factLine이 계산값과 일치, 본문의 한자 간지가 차트 허용 목록 안, `오행 목 N 화 N 토 N 금 N 수 N` 개수 일치, 미성년 표현, 절입 경계 안내, 겁주는 예언·단정과 해요체. 기둥은 모델이 계산하지 않고 만세력 결과만 전달합니다.',
+    '검사: 출력 JSON 스키마, factLine이 계산값과 일치, 본문의 한자 간지가 차트 허용 목록 안, `오행 목 N 화 N 토 N 금 N 수 N` 개수 일치, 미성년 표현, 절입 경계 안내, 겁주는 예언·단정과 해요체, 기본 풀이의 쉬운 말(본문의 한자와 사주 용어, 근거 줄의 간지). 기둥은 모델이 계산하지 않고 만세력 결과만 전달합니다.',
     '',
     '## 실패',
     '',

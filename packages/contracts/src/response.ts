@@ -25,7 +25,8 @@ export const chartViewSchema = z.object({
   
 
 /**
- * 긴 본편(outline이 있는 주제의 본편)에서만 오는 칸: keywords, sections[].basis, lucky.note.
+ * 긴 본편(outline이 있는 주제의 본편)에서만 오는 칸: keywords, lucky.note.
+ * sections[].basis(근거 한 줄)는 기본 풀이의 미리보기와 궁합에도 온다. 용어와 간지는 이 줄에만 한글로 있다.
  * 긴 본편의 sections는 서버가 정한 id와 제목을 쓴다(natal, 영역 칸들, timing). months의 body는 3~4문장이다.
  */
 export const readingViewSchema = z.object({

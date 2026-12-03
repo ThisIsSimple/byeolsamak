@@ -75,8 +75,14 @@ function pad(text: string, min: number): string {
   return out
 }
 
+/** 근거 한 줄. 용어와 간지는 이 줄에만, 한글로 적는다. */
 function basisOf(chart: Chart): string {
-  return `일간 ${chart.pillars.day.stem.hanja}, 2027 세운 ${chart.fortune2027.pillarHanja}`
+  return `일간 ${chart.pillars.day.stem.ko} · 세운 ${chart.fortune2027.pillarKo}`
+}
+
+/** 절입 경계 차트의 안내. 본문이라 기둥 이름을 적지 않는다. 절의 이름은 적는다(checkUncertain). */
+function caveatOf(chart: Chart): string {
+  return chart.boundary && chart.uncertain.length > 0 ? ` 태어난 때가 ${chart.boundary.term} 무렵이라 사주의 기둥 하나가 달라질 수 있어요.` : ''
 }
 
 function openingPart(input: Envelope): OpeningPart {
@@ -84,7 +90,7 @@ function openingPart(input: Envelope): OpeningPart {
   const names = primary.nickname
   const weakest = weakestElement(primary)
   const title = displayTitle(input.theme, readingIsMinor(input.charts))
-  const caveat = primary.boundary && primary.uncertain.length > 0 ? ` ${primary.boundary.term} 전후로 연주나 월주가 달라질 수 있어요.` : ''
+  const caveat = caveatOf(primary)
   return {
     intro: paidIntro(names, `${primary.pillars.day.ko}${primary.pillars.month.ko}`),
     keywords: ['숨 고르기', '등불', '다음 걸음'],
@@ -92,7 +98,7 @@ function openingPart(input: Envelope): OpeningPart {
     natal: { basis: basisOf(primary), body: pad(coreBody(input), 230) },
     lucky: {
       ...luckyFor(primary),
-      note: `표면 오행에서 가장 적은 ${weakest} 기운을 보태는 쪽이에요. 가까이 두고 자주 보면 마음이 가라앉아요.`,
+      note: `타고난 글자에서 가장 적은 ${ELEMENT_WORD[weakest]}의 기운을 보태는 쪽이에요. 가까이 두고 자주 보면 마음이 가라앉아요.`,
     },
     outro: '내일 밤에도 같은 자리에서 귀를 열어 둘게요.',
     factLine: input.factLine,
@@ -111,9 +117,9 @@ function areasPart(input: Envelope, part: AreasPartId): Record<string, AreaBlock
       area.id,
       {
         basis: basisOf(primary),
-        body: pad(`${area.title} 칸은 일간 ${primary.pillars.day.stem.ko}와 2027 세운 ${primary.fortune2027.pillarHanja}를 근거로 봐요.`, 230),
+        body: pad(`${area.title} 칸은 위에 적은 근거 한 줄을 보고 읽어요.`, 230),
         score: Math.max(0, Math.min(100, base + every.indexOf(area) * 7 - 6)),
-        note: `${area.title} 칸의 점수는 표면 오행 개수로 정한 예시예요.`,
+        note: `${area.title} 칸의 점수는 타고난 글자의 개수로 정한 예시예요.`,
       },
     ]),
   )
@@ -131,7 +137,7 @@ function monthsPart(input: Envelope): MonthsPart {
   return {
     months,
     timing: {
-      basis: `2027 세운 ${primary.fortune2027.pillarHanja}`,
+      basis: `세운 ${primary.fortune2027.pillarKo}`,
       body: pad(`별이 가장 많은 달은 ${high}이에요. 별이 적은 달은 ${low}이에요. 적은 달에는 일을 벌이기보다 하던 것을 갈무리해요.`, 170),
     },
   }
@@ -145,10 +151,7 @@ export function renderMockReading(input: Envelope): Reading {
   const names = input.charts.map((chart) => chart.nickname).join(', ')
   const title = displayTitle(input.theme, minor)
   const intro = input.preview ? `${names}, 대추야자 없이 모래만 살짝 훑어 볼게요.` : paidIntro(names, `${primary.pillars.day.ko}${primary.pillars.month.ko}`)
-  const caveat = input.charts
-    .filter((chart) => chart.boundary && chart.uncertain.length > 0)
-    .map((chart) => ` ${chart.boundary?.term} 전후로 연주나 월주가 달라질 수 있어요.`)
-    .join('')
+  const caveat = input.charts.map(caveatOf).join('')
   const outro = input.preview
     ? '나머지는 대추야자 한 알을 주면 이어서 볼게요.'
     : '내일 밤에도 같은 자리에서 귀를 열어 둘게요.'
@@ -158,18 +161,21 @@ export function renderMockReading(input: Envelope): Reading {
         {
           id: 'preview',
           title: '짧은 미리보기',
-          body: `${names}의 ${title}은 일주 ${primary.pillars.day.hanja}를 중심으로 봐요. 시주는 ${primary.pillars.hour ? `${primary.pillars.hour.hanja}예요` : '아직 비어 있어요'}.`,
+          basis: basisOf(primary),
+          body: `${names}의 ${title}은 태어난 날의 글자를 중심으로 봐요. 태어난 시간의 글자는 ${primary.pillars.hour ? '같이 읽었어요' : '아직 비어 있어요'}.`,
         },
       ]
     : [
         {
           id: 'core',
-          title: '원국',
+          title: '타고난 글자',
+          basis: basisOf(primary),
           body: coreBody(input),
         },
         {
           id: 'flow',
           title: input.theme === 'compatibility' ? '두 사람' : '흐름',
+          basis: `세운 ${primary.fortune2027.pillarKo}`,
           body: flowBody(input),
         },
       ]
@@ -198,21 +204,28 @@ function paidIntro(names: string, seed: string): string {
 function coreBody(input: Envelope): string {
   return input.charts
     .map((chart) => {
-      const hour = chart.pillars.hour ? `시주는 ${chart.pillars.hour.hanja}` : '시주는 비워 두었어요'
-      return `${chart.nickname}의 연주는 ${chart.pillars.year.hanja}, 월주는 ${chart.pillars.month.hanja}, 일주는 ${chart.pillars.day.hanja}예요. ${hour}. 오행은 목 ${chart.elements.목}, 화 ${chart.elements.화}, 토 ${chart.elements.토}, 금 ${chart.elements.금}, 수 ${chart.elements.수}예요.`
+      const hour = chart.pillars.hour ? '태어난 시간의 글자도 같이 읽었어요' : '태어난 시간의 글자는 비워 두었어요'
+      return `${chart.nickname}의 타고난 글자를 계산된 대로 펼쳐 두었어요. ${hour}. ${elementsOf(chart)}`
     })
     .join(' ')
 }
 
 function flowBody(input: Envelope): string {
   const primary = input.charts[0]
-  const active = primary.daeun.activeIn2027.pillar
-  const daeun = active ? `${active.hanja} 대운(만 ${primary.daeun.activeIn2027.age}세)` : '대운 전'
+  const daeun = primary.daeun.activeIn2027.pillar ? '십 년마다 바뀌는 큰 흐름' : '아직 시작하지 않은 큰 흐름'
   if (input.theme === 'compatibility') {
     const other = input.charts[1]
-    return `${primary.nickname}의 일간은 ${primary.pillars.day.stem.ko}이고, ${other.nickname}의 일간은 ${other.pillars.day.stem.ko}예요. 2027 세운은 ${primary.fortune2027.pillarHanja}예요.`
+    return `${primary.nickname}은 ${ELEMENT_WORD[primary.pillars.day.stem.element]}의 사람이고, ${other.nickname}은 ${ELEMENT_WORD[other.pillars.day.stem.element]}의 사람이에요. 두 사람의 글자는 따로 읽고 나란히 두었어요.`
   }
-  return `${primary.nickname}의 2027년은 세운 ${primary.fortune2027.pillarHanja}와 ${daeun}이 같이 지나가요. 표면 오행은 목 ${primary.elements.목}, 화 ${primary.elements.화}, 토 ${primary.elements.토}, 금 ${primary.elements.금}, 수 ${primary.elements.수}예요.`
+  return `${primary.nickname}의 2027년은 그해의 글자와 ${daeun}이 같이 지나가요. ${elementsOf(primary)}`
+}
+
+/** 본문에는 오행을 우리말로 적는다(나무, 불, 흙, 쇠, 물). */
+const ELEMENT_WORD = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' } as const
+
+function elementsOf(chart: Chart): string {
+  const e = chart.elements
+  return `타고난 글자에는 나무가 ${e.목}, 불이 ${e.화}, 흙이 ${e.토}, 쇠가 ${e.금}, 물이 ${e.수}만큼 있어요.`
 }
 
 function monthsFor(chart: Chart): NonNullable<Reading['months']> {

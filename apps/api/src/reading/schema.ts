@@ -4,6 +4,7 @@ import { areasOfPart, hasMonths, type PartId, type ThemeId } from './themes.js'
 const sectionSchema = z.object({
   id: z.string().min(1).max(40),
   title: z.string().min(1).max(40),
+  basis: z.string().min(1).max(120).optional().describe('이 칸이 기대는 [사실]의 값 2~3개를 이은 한 줄. 한글로만, 문장이 아니다.'),
   body: z.string().min(1).max(900).describe('해요체 본문. 키 이름은 body이며 content가 아니다.'),
 })
 
@@ -81,7 +82,7 @@ const blockSchema = (minBody: number, sentences: string) =>
       .string()
       .min(1)
       .max(120)
-      .describe('이 칸이 기대는 [사실]의 값 2~3개를 쉼표로 이은 한 줄. 문장이 아니다.'),
+      .describe('이 칸이 기대는 [사실]의 값 2~3개를 이은 한 줄. 한글로만, 문장이 아니다.'),
     body: z
       .string()
       .min(minBody, `너무 짧다. ${sentences}으로 쓴다.`)

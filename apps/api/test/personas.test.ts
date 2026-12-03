@@ -36,11 +36,11 @@ const other = { ...person, nickname: '별', gender: 'male', date: '1990-05-15' }
 const child = { ...person, nickname: '콩', date: '2016-07-02' } as const
 
 /**
- * 기본 풀이(여울이)의 프롬프트 묶음의 해시. 프롬프트 v8(긴 본편의 조각 포함. 영역 칸은 두 조각)의 buildMessages·promptContext 출력이다.
+ * 기본 풀이(여울이)의 프롬프트 묶음의 해시. 프롬프트 v9(쉬운 말 본문과 근거 한 줄, 손님마다 다른 [자리]. 긴 본편의 조각 포함)의 buildMessages·promptContext 출력이다.
  * 페르소나 코드를 고치다가 기본 풀이의 프롬프트가 한 글자라도 바뀌면 여기서 걸린다.
  * 기본 풀이의 프롬프트를 일부러 고칠 때만(PROMPT_VERSION을 올리면서) 다시 적는다.
  */
-const BASELINE_PROMPTS_SHA256 = 'a9bfc686a5e121437e596419594b97cffc03aa7c69301073daa8ab58455a4cce'
+const BASELINE_PROMPTS_SHA256 = '4ab69b181ecc7870b863f74603e292ee309d9b04e1a1da87f67dfa6280b6c51a'
 
 function promptCorpus(persona?: 'yeoul'): unknown[] {
   const extra = persona ? { persona } : {}
@@ -114,7 +114,7 @@ describe('prompts', () => {
         const sarak = buildMessages({ theme, preview, charts, persona: 'sarak' })
         // 말투의 앞 세 줄이 사락의 것으로 바뀌고, '형식:' 앞에 사락 규칙 묶음이 끼어든다. 나머지 줄은 그대로다.
         const sarakOnly = new Set([...PERSONA_VOICE.sarak.toneLines, ...(PERSONA_VOICE.sarak.rules ?? '').split('\n')])
-        const yeoulOnly = new Set<string>(PERSONA_VOICE.yeoul.toneLines)
+        const yeoulOnly = new Set<string>([...PERSONA_VOICE.yeoul.toneLines, ...(PERSONA_VOICE.yeoul.rules ?? '').split('\n')])
         const baseSystem = base[0].content.split('\n')
         const sarakSystem = sarak[0].content.split('\n')
         expect(sarakSystem.filter((line) => !sarakOnly.has(line))).toEqual(baseSystem.filter((line) => !yeoulOnly.has(line)))
