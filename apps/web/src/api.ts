@@ -1,3 +1,4 @@
+import { todayFortuneResponseSchema } from '@byeolsamak/contracts'
 import type { ChartView, GlossaryResponse, ManseResponse, PersonInput, ReadingResponse, ReadingView } from '@byeolsamak/contracts'
 
 export type { ChartView, GlossaryResponse, ManseResponse, PersonInput, ReadingResponse, ReadingView }
@@ -74,15 +75,19 @@ async function callApi(path: string, init: { method: 'GET' | 'POST'; body?: unkn
   return payload
 }
 
+export async function postTodayFortune(body: unknown) {
+  const result = todayFortuneResponseSchema.safeParse(await callApi('/readings/today-fortune', { method: 'POST', body }))
+  if (!result.success) throw new ReadingRequestError(TRY_AGAIN)
+  return result.data
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
 
 /** 폼 값을 API 입력으로 바꾼다. 이름이 비면 "손님", 출생지가 비면 "서울". 날짜 8자리 → YYYY-MM-DD, 시간 4자리 → HH:MM. */
-export function readPerson(form: HTMLFormElement, prefix = ''): PersonInput {
+export function readBirth(form: HTMLFormElement, prefix = ''): Omit<PersonInput, 'gender' | 'nickname'> {
   const field = (name: string) => form.elements.namedItem(prefix + name) as HTMLInputElement | HTMLSelectElement | null
-  const nickname = field('nickname')?.value.trim() || '손님'
-  const gender = field('gender')?.value === 'male' ? 'male' : 'female'
   const calendar = field('calendar')?.value === 'lunar' ? 'lunar' : 'solar'
   const leap = (form.elements.namedItem(prefix + 'leap') as HTMLInputElement | null)?.checked === true
   const dateDigits = (field('date')?.value ?? '').replace(/\D/g, '')
@@ -99,12 +104,19 @@ export function readPerson(form: HTMLFormElement, prefix = ''): PersonInput {
     birthplace.longitude = longitude
   }
   return {
-    nickname,
-    gender,
     calendar,
     isLeapMonth: calendar === 'lunar' && leap,
     date: `${dateDigits.slice(0, 4)}-${dateDigits.slice(4, 6)}-${dateDigits.slice(6, 8)}`,
     time: unknown ? null : `${timeDigits.slice(0, 2)}:${timeDigits.slice(2, 4)}`,
     birthplace,
+  }
+}
+
+export function readPerson(form: HTMLFormElement, prefix = ''): PersonInput {
+  const fields = new FormData(form)
+  return {
+    ...readBirth(form, prefix),
+    nickname: String(fields.get(prefix + 'nickname') ?? '').trim() || '손님',
+    gender: fields.get(prefix + 'gender') === 'male' ? 'male' : 'female',
   }
 }

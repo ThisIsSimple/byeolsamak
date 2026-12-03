@@ -1,3 +1,4 @@
+import { READING_SETTINGS, type ReadingId } from '../reading/themes.js'
 import type { EnvLike } from './pricing.js'
 import { GeminiProvider, thinkingLevelFromEnv } from './gemini.js'
 import { MockProvider } from './mock.js'
@@ -13,6 +14,26 @@ export function createProviderFromEnv(env: EnvLike): LlmProvider {
     model: env.GEMINI_MODEL,
     thinkingLevel: thinkingLevelFromEnv(env.GEMINI_THINKING_LEVEL),
   })
+}
+
+/** 기본 제공자는 health에도 쓰고, 별도 모델은 그 테마가 처음 호출될 때 만든다. */
+export function createReadingProviders(env: EnvLike) {
+  const provider = createProviderFromEnv(env)
+  const models = new Map([[provider.model, provider]])
+  const mock = provider.id === 'mock' ? provider : new MockProvider()
+
+  function providerForTheme(theme: ReadingId): LlmProvider {
+    const ai = READING_SETTINGS[theme].ai
+    if (provider.id === 'mock' || ai?.provider === 'mock') return mock
+    const model = ai?.model?.trim() || provider.model
+    const existing = models.get(model)
+    if (existing) return existing
+    const selected = createProviderFromEnv({ ...env, GEMINI_MODEL: model })
+    models.set(model, selected)
+    return selected
+  }
+
+  return { provider, providerForTheme }
 }
 
 /** 풀이 캐시를 두는 시간. CACHE_TTL_SECONDS가 없거나 틀리면 7일. */

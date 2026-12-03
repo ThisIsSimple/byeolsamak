@@ -3,7 +3,7 @@ import { dailyChartViewSchema, pillarSchema, todaySchema, usageSchema } from './
 
 /**
  * 오늘의 운세 점수(`POST /v1/readings/today-score`)의 응답. 점신식 점수판: 총운·영역·시간대·닷새 흐름·행운 항목은 엔진이 정하고 문장만 모델이 쓴다.
- * main의 오늘의 운세 테마(`today-fortune`, 일정에 맞춘 990원 풀이)와 다른 경로다. 규칙은 docs/today-score.md.
+ * 오늘의 운세 테마(`today-fortune`, 일정에 맞춘 990원 풀이)와 다른 경로다. 규칙은 docs/today-score.md.
  */
 const element = z.enum(['목', '화', '토', '금', '수'])
 const group = z.enum(['비겁', '식상', '재성', '관성', '인성'])

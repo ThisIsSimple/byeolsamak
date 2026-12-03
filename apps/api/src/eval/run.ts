@@ -4,15 +4,18 @@ import { MemoryCache } from '../cache/memory.js'
 import { calculateChart, type Chart } from '@byeolsamak/saju-engine'
 import { loadPersonas, toRequest, type Persona } from '../../../../fixtures/load.js'
 import { loadDotEnv } from '../env.js'
-import { createProviderFromEnv } from '../llm/index.js'
+import { createReadingProviders } from '../llm/index.js'
 import { priceRatesFromEnv, type PriceRates } from '../llm/pricing.js'
 import type { LlmProvider } from '../llm/types.js'
 import { deadlineFromEnv, generateReading } from '../reading/service.js'
 import { readingLength } from '../reading/text.js'
 import { caseLatencies, percentile } from './stats.js'
-import { THEME_IDS, type ThemeId } from '../reading/themes.js'
+import { THEME_IDS, ratesForTheme, type ThemeId } from '../reading/themes.js'
 
 interface CaseResult {
+  provider: LlmProvider['id']
+  model: string
+  rates: PriceRates
   id: string
   title: string
   theme: string
@@ -47,9 +50,17 @@ const repeatCache = args.includes('--repeat-cache')
 const providerFlag = flag(args, '--provider')
 if (providerFlag) process.env.LLM_PROVIDER = providerFlag
 
-const provider = createProvider()
+const { providerForTheme } = createProviders()
 const rates = priceRatesFromEnv(process.env)
-const personas = loadPersonas().slice(0, limit ?? undefined)
+// --personas P01,G01: 그 ID의 페르소나만 돌린다. --limit보다 먼저 거른다.
+const only = flag(args, '--personas')?.split(',').map((item) => item.trim()).filter(Boolean)
+const known = loadPersonas()
+const missing = (only ?? []).filter((id) => !known.some((persona) => persona.id === id))
+if (missing.length > 0) {
+  console.error(`없는 페르소나: ${missing.join(', ')}`)
+  process.exit(1)
+}
+const personas = (only ? known.filter((persona) => only.includes(persona.id)) : known).slice(0, limit ?? undefined)
 if (personas.length === 0) {
   console.error('픽스처 페르소나가 없습니다.')
   process.exit(1)
@@ -81,6 +92,8 @@ for (const item of cases) {
     if (entry.event === 'llm_error') retryReasons.push(`${entry.kind}${entry.status ? ` ${entry.status}` : ''}`)
     if (entry.event === 'reading_retry_skipped') retryReasons.push('남은 시간이 모자라 재시도하지 않음')
   }
+  const provider = providerForTheme(item.theme)
+  const caseRates = ratesForTheme(item.theme, rates)
   const call = (charts: Chart[]) =>
     generateReading({
       theme: item.theme,
@@ -89,7 +102,7 @@ for (const item of cases) {
       provider,
       cache,
       ttlSeconds: 3600,
-      rates,
+      rates: caseRates,
       deadlineMs,
       log,
     })
@@ -97,6 +110,7 @@ for (const item of cases) {
   try {
     const outcome = await call(item.charts)
     result = {
+      provider: provider.id, model: provider.model, rates: caseRates,
       id: item.id,
       title: item.title,
       theme: item.theme,
@@ -116,6 +130,7 @@ for (const item of cases) {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     result = {
+      provider: provider.id, model: provider.model, rates: caseRates,
       id: item.id,
       title: item.title,
       theme: item.theme,
@@ -149,8 +164,10 @@ for (const item of cases) {
 }
 process.stdout.write('\n')
 
+const providerNames = [...new Set(results.map(item => item.provider))].join(', ')
+const modelNames = [...new Set(results.map(item => item.model))].join(', ')
 const report = renderReport({
-  provider,
+  providerNames, modelNames,
   rates,
   results,
   elapsedMs: Date.now() - started,
@@ -159,7 +176,7 @@ const report = renderReport({
 })
 mkdirSync(dirname(outPath), { recursive: true })
 writeFileSync(outPath, report, 'utf8')
-writeFileSync(outPath.replace(/\.md$/, '.json'), JSON.stringify({ provider: provider.id, model: provider.model, results }, null, 2), 'utf8')
+writeFileSync(outPath.replace(/\.md$/, '.json'), JSON.stringify({ provider: providerNames, model: modelNames, results }, null, 2), 'utf8')
 if (dumpPath) {
   // 실제 출력 전문. 닉네임은 픽스처 id(G01 등)이고 개인 정보가 아니다.
   const target = resolve(dumpPath)
@@ -169,18 +186,18 @@ if (dumpPath) {
 const failed = results.filter((item) => !item.ok).length
 const repeatMisses = results.filter((item) => item.repeat && item.repeat.cache !== 'hit').length
 console.log(
-  `${outPath} (${results.length - failed}/${results.length} passed, provider=${provider.id}${repeatCache ? `, 캐시 재호출 hit ${results.filter((item) => item.repeat?.cache === 'hit').length}/${results.filter((item) => item.repeat).length}` : ''})`,
+  `${outPath} (${results.length - failed}/${results.length} passed, provider=${providerNames}${repeatCache ? `, 캐시 재호출 hit ${results.filter((item) => item.repeat?.cache === 'hit').length}/${results.filter((item) => item.repeat).length}` : ''})`,
 )
 process.exit(failed === 0 && repeatMisses === 0 ? 0 : 1)
 
-function createProvider(): LlmProvider {
+function createProviders() {
   const forced = process.env.LLM_PROVIDER?.trim()
   const key = process.env.GEMINI_API_KEY?.trim()
   if (forced === 'gemini' && !key) {
     console.error('LLM_PROVIDER=gemini 인데 GEMINI_API_KEY가 없습니다. 키 없이 숫자를 만들지 않습니다.')
     process.exit(1)
   }
-  return createProviderFromEnv(process.env)
+  return createReadingProviders(process.env)
 }
 
 function buildCases(list: Persona[], selected: ThemeId[]) {
@@ -216,7 +233,8 @@ function buildCases(list: Persona[], selected: ThemeId[]) {
 }
 
 function renderReport(input: {
-  provider: LlmProvider
+  providerNames: string
+  modelNames: string
   rates: PriceRates
   results: CaseResult[]
   elapsedMs: number
@@ -234,8 +252,11 @@ function renderReport(input: {
   const retried = input.results.filter((item) => item.retryReasons.length > 0)
   const repeats = input.results.flatMap((item) => (item.repeat ? [item.repeat] : []))
   const krw = Math.round(sum(input.results.map((item) => item.estimatedKrw)) * 100) / 100
-  const live = input.provider.id === 'gemini'
-  const banner = live
+  const mixed = input.results.some(r => r.provider === 'mock') && input.results.some(r => r.provider === 'gemini')
+  const live = input.results.every(r => r.provider === 'gemini')
+  const banner = mixed
+    ? '> Gemini 실측과 mock 추정이 함께 있습니다. 케이스 표에 사용한 모델을 표시합니다.'
+    : live
     ? '> Gemini 호출 실측입니다. 원화는 응답의 토큰 수에 아래 단가와 USD_KRW를 곱한 추정치이며, 청구서가 아닙니다.'
     : '> 제공자는 mock 입니다. Gemini를 호출하지 않았습니다. 토큰은 글자 수 ÷ 2로 추정한 값이고, 원화는 그 추정에 단가를 곱한 값입니다. 실측이 아닙니다.'
   const lines = [
@@ -244,8 +265,8 @@ function renderReport(input: {
     banner,
     '',
     `- 실행: ${new Date().toISOString()}`,
-    `- provider: ${input.provider.id}`,
-    `- model: ${input.provider.model}`,
+    `- provider: ${input.providerNames}`,
+    `- model: ${input.modelNames}`,
     `- 페르소나: ${input.personaCount}`,
     `- 주제: ${input.themes.join(', ')}`,
     `- 케이스: ${input.results.length} (주제마다 본편과 미리보기, 궁합 1쌍의 본편과 미리보기)`,
@@ -264,9 +285,9 @@ function renderReport(input: {
         ]
       : []),
     `- 추정 원화: ${krw} KRW`,
-    `- 단가: 입력 $${input.rates.inputUsdPerMtok}/1M, 출력 $${input.rates.outputUsdPerMtok}/1M, 1 USD = ${input.rates.usdKrw} KRW`,
+    `- 기본 단가(테마 지정 단가는 JSON의 케이스별 rates): 입력 $${input.rates.inputUsdPerMtok}/1M, 출력 $${input.rates.outputUsdPerMtok}/1M, 1 USD = ${input.rates.usdKrw} KRW`,
     '',
-    '검사: 출력 JSON 스키마, factLine이 계산값과 일치, 본문의 한자 간지가 차트 허용 목록 안, `오행 목 N 화 N 토 N 금 N 수 N` 개수 일치, 미성년 표현, 절입 경계 안내, 겁주는 예언·단정과 해요체. 기둥은 모델이 계산하지 않고 만세력 결과만 전달합니다.',
+    '검사: 출력 JSON 스키마, factLine이 계산값과 일치, 본문의 한자 간지가 차트 허용 목록 안, `오행 목 N 화 N 토 N 금 N 수 N` 개수 일치, 미성년 표현, 절입 경계 안내, 겁주는 예언·단정과 해요체, 기본 풀이의 쉬운 말(본문의 한자와 사주 용어, 근거 줄의 간지). 기둥은 모델이 계산하지 않고 만세력 결과만 전달합니다.',
     '',
     '## 실패',
     '',
@@ -291,12 +312,12 @@ function renderReport(input: {
   lines.push(
     '## 케이스',
     '',
-    '| 케이스 | 주제 | preview | 결과 | 시도 | ms | 글자 수 | 입력 토큰 | 출력 토큰 | 생각 토큰 | KRW | 캐시 재호출 |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| 케이스 | 주제 | 모델 | preview | 결과 | 시도 | ms | 글자 수 | 입력 토큰 | 출력 토큰 | 생각 토큰 | KRW | 캐시 재호출 |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   )
   for (const item of input.results) {
     lines.push(
-      `| ${item.id} ${item.title} | ${item.theme} | ${item.preview} | ${item.ok ? '통과' : '실패'} | ${item.attempts} | ${item.latencyMs} | ${item.chars} | ${item.inputTokens} | ${item.outputTokens} | ${item.thoughtsTokens} | ${item.estimatedKrw} | ${item.repeat ? `${item.repeat.cache} ${item.repeat.latencyMs}ms` : '-'} |`,
+      `| ${item.id} ${item.title} | ${item.theme} | ${item.model} | ${item.preview} | ${item.ok ? '통과' : '실패'} | ${item.attempts} | ${item.latencyMs} | ${item.chars} | ${item.inputTokens} | ${item.outputTokens} | ${item.thoughtsTokens} | ${item.estimatedKrw} | ${item.repeat ? `${item.repeat.cache} ${item.repeat.latencyMs}ms` : '-'} |`,
     )
   }
   lines.push('')

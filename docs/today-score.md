@@ -1,6 +1,6 @@
 # 오늘의 운세 점수: `POST /v1/readings/today-score`
 
-총운 점수, 영역 다섯, 시간대 셋, 그제~모레 흐름, 행운 항목, 그리고 그 값을 옮긴 문장. 숫자와 항목은 모두 엔진이 정하고, 모델은 문장만 쓴다. 일일 풀이(`/v1/readings/daily`, 한 줄과 짧은 본문)와도, main의 오늘의 운세 테마(`POST /v1/readings/today-fortune`, 그날 일정에 맞춘 990원 풀이, [backend/today-fortune.md](backend/today-fortune.md))와도 다른 경로다. 이쪽은 점신식 점수판이고 무료 미리보기가 있다. 둘은 이름, 경로, 캐시 키, 프롬프트 버전, 코드 폴더를 나눠 쓴다. `THEME_IDS`와 `GET /v1/themes`에 넣지 않는다.
+총운 점수, 영역 다섯, 시간대 셋, 그제~모레 흐름, 행운 항목, 그리고 그 값을 옮긴 문장. 숫자와 항목은 모두 엔진이 정하고, 모델은 문장만 쓴다. 일일 풀이(`/v1/readings/daily`, 한 줄과 짧은 본문)와도, 오늘의 운세 테마(`POST /v1/readings/today-fortune`, 그날 일정에 맞춘 990원 풀이, [backend/today-fortune.md](backend/today-fortune.md))와도 다른 경로다. 이쪽은 점신식 점수판이고 무료 미리보기가 있다. 둘은 이름, 경로, 캐시 키, 프롬프트 버전, 코드 폴더를 나눠 쓴다. `THEME_IDS`와 `GET /v1/themes`에 넣지 않는다.
 
 | 무엇 | 어디 |
 | --- | --- |

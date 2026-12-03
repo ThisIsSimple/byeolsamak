@@ -1,6 +1,6 @@
 {
   "schema": "byeolsamak/fixtures/golden@1",
-  "source": "Subset of saju-verify reports/latest-results.json for manseryeok@2.0.0. Not the full 59×7 matrix.",
+  "source": "Subset of saju-verify reports/latest-results.json for manseryeok@2.0.0. Not the full 59×7 matrix. P01, P02 and P03 come from saju-verify runs of 2026-12-04 with those personas added.",
   "tst": {
     "G01": {
       "pillars": {
@@ -196,6 +196,45 @@
         "startAge": 5
       },
       "solarDate": "2005-04-20"
+    },
+    "P01": {
+      "pillars": {
+        "year": "庚辰",
+        "month": "戊寅",
+        "day": "戊午",
+        "hour": "己未"
+      },
+      "daeun": {
+        "direction": "forward",
+        "startAge": 1
+      },
+      "solarDate": "2000-03-01"
+    },
+    "P02": {
+      "pillars": {
+        "year": "庚辰",
+        "month": "癸未",
+        "day": "庚辰",
+        "hour": "癸未"
+      },
+      "daeun": {
+        "direction": "forward",
+        "startAge": 6
+      },
+      "solarDate": "2000-07-21"
+    },
+    "P03": {
+      "pillars": {
+        "year": "庚辰",
+        "month": "辛巳",
+        "day": "甲子",
+        "hour": "辛未"
+      },
+      "daeun": {
+        "direction": "backward",
+        "startAge": 1
+      },
+      "solarDate": "2000-05-06"
     }
   },
   "variants": [
@@ -289,6 +328,63 @@
         },
         "solarDate": "2000-05-15"
       }
+    },
+    {
+      "id": "P01",
+      "trueSolarTime": false,
+      "dayBoundary": "midnight",
+      "expect": {
+        "pillars": {
+          "year": "庚辰",
+          "month": "戊寅",
+          "day": "戊午",
+          "hour": "庚申"
+        },
+        "daeun": {
+          "direction": "forward",
+          "startAge": 1
+        },
+        "solarDate": "2000-03-01"
+      },
+      "note": "진태양시를 끄면 시계 15:26 그대로 申시. saju-verify legal 프로필"
+    },
+    {
+      "id": "P02",
+      "trueSolarTime": false,
+      "dayBoundary": "midnight",
+      "expect": {
+        "pillars": {
+          "year": "庚辰",
+          "month": "癸未",
+          "day": "庚辰",
+          "hour": "甲申"
+        },
+        "daeun": {
+          "direction": "forward",
+          "startAge": 6
+        },
+        "solarDate": "2000-07-21"
+      },
+      "note": "진태양시를 끄면 시계 15:15 그대로 申시. saju-verify legal 프로필"
+    },
+    {
+      "id": "P03",
+      "trueSolarTime": false,
+      "dayBoundary": "midnight",
+      "expect": {
+        "pillars": {
+          "year": "庚辰",
+          "month": "辛巳",
+          "day": "甲子",
+          "hour": "辛未"
+        },
+        "daeun": {
+          "direction": "backward",
+          "startAge": 1
+        },
+        "solarDate": "2000-05-06"
+      },
+      "note": "진태양시를 꺼도 시계 14:12 그대로 未시. saju-verify legal 프로필"
     }
   ]
 }

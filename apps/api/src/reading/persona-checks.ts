@@ -2,7 +2,7 @@ import type { Chart } from '@byeolsamak/saju-engine'
 import type { PersonaId } from './personas.js'
 import type { ReadingPart } from './schema.js'
 
-type CheckResult = { ok: true } | { ok: false; reason: string }
+type CheckResult = { ok: true } | { ok: false; reason: string; logReason?: string }
 export type ReadingCheck = (reading: ReadingPart, charts: Chart[]) => CheckResult
 
 /**
@@ -134,7 +134,7 @@ export function checkSarakText(phrases: string[], sentences: string[]): CheckRes
 
 const PERSONA_CHECKS: Partial<Record<PersonaId, ReadingCheck[]>> = { sarak: [checkSarak] }
 
-/** 공통 검사(미성년·간지·절입·말투) 뒤에 도는 페르소나 전용 검사. 기본 페르소나에는 없다. */
+/** 공통 검사(미성년·간지·절입·말투) 뒤에 도는 페르소나 전용 검사. 기본 페르소나에는 없다. 모델이 쓴 기본 풀이의 쉬운 말 검사(plain.ts)는 service.ts가 따로 돌린다. */
 export function personaChecks(persona: PersonaId): ReadingCheck[] {
   return PERSONA_CHECKS[persona] ?? []
 }

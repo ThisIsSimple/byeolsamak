@@ -1,6 +1,6 @@
 # 페르소나
 
-풀이의 문장을 누구의 말로 쓰는지 고르는 프리셋이다. 사실(간지, 오행, 십신)의 계산과 응답의 모양은 페르소나와 무관하다.
+풀이의 문장을 누구의 말로 쓰는지 고르는 프리셋이다. 간지·오행·십신은 엔진이 계산한다. 테마가 모델과 응답 섹션을 정하고, 요청의 페르소나가 말투와 호칭을 정한다. 일부 긴 본편에는 아래에 적은 사락 전용 단편 규칙이 적용된다.
 
 | id | 공개 | 이름 | 쓸 수 있는 클라이언트 | 바꾸는 것 |
 | --- | --- | --- | --- | --- |
@@ -26,6 +26,19 @@
 ```json
 { "person": { "…": "…" }, "preview": true, "persona": "sarak" }
 ```
+
+**오늘의 운세**에서는 같은 `POST /v1/readings/today-fortune` 요청에서 `persona`만 바꿔 두 풀이를 비교할 수 있다. `GET /v1/personas`에서 해당 클라이언트에 허용된 값을 고른다.
+
+```json
+{
+  "person": { "date": "1994-08-17", "calendar": "solar" },
+  "on": "2026-12-04",
+  "schedule": "rest",
+  "persona": "yeoul"
+}
+```
+
+`tsugumi` 클라이언트가 같은 요청에 `"persona": "sarak"`을 쓰면 사락이 그날의 흐름과 해볼 일을 건넨다. 모델, 섹션 순서와 계산 근거(`reading.basis`)는 같고, 생성한 문장은 캐릭터별로 캐시한다. 샌드박스에서도 두 캐릭터의 예시 문장을 비교할 수 있다.
 
 - 없으면 기본 페르소나(`yeoul`)다. 프롬프트, 캐시 키, 샌드박스 시드, 응답 본문이 `persona`를 받기 전과 같다.
 - `"persona": "yeoul"`은 없는 것과 같은 풀이를 돌려준다(같은 프롬프트, 같은 캐시 키, 같은 샌드박스 시드). 응답에 `persona` 칸만 더 있다.
@@ -157,6 +170,6 @@
 
 ## 페르소나를 더하는 법
 
-1. `personas.ts`의 `PERSONA_IDS`와 `PERSONAS`에 넣는다. private이면 `clientIds`를 적는다.
-2. `persona-voice.ts`의 `PERSONA_VOICE`를 채운다(빠지면 타입 오류가 난다). 본문 규칙까지 바꾸는 페르소나면 `persona-checks.ts`에 검사를, 모델 없는 문장 틀을 `sandbox/render.ts`와 `llm/mock.ts`에 잇는다.
+1. `personas.ts`의 `PERSONA_IDS`와 `PERSONAS`에 넣는다. 호칭 사용 여부와 긴 본편 지원 여부를 지정하고, private이면 `clientIds`를 적는다.
+2. `persona-voice.ts`의 `PERSONA_VOICE`에 일반 테마·외부 일일 풀이(`daily`)·오늘의 운세(`today`)에서 쓸 말투를 적는다. 오늘의 운세 예시 문장은 `today-fortune.ts`의 `sampleVoices`에 등록한다. 본문 규칙까지 바꾸는 페르소나면 `persona-checks.ts`에 검사를, 모델 없는 문장 틀을 `sandbox/render.ts`와 `llm/mock.ts`에 잇는다.
 3. `yeoul`의 문장을 고치는 것은 기본 프롬프트를 고치는 일이다. `PROMPT_VERSION`을 올리고 `test/personas.test.ts`의 기준 해시를 다시 적는다.

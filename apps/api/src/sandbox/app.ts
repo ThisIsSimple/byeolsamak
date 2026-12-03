@@ -1,5 +1,10 @@
+import { finishToday, todayFortuneFacts, todayContext, sampleToday, validateToday } from '../reading/today-fortune.js'
+import { sha256Hex, stableStringify } from '../cache/key.js'
 import {
   API_PREFIX,
+  TODAY_FORTUNE,
+  todayFortuneBodySchema,
+  type TodayFortuneResponse,
   LEGACY_API_PREFIX,
   compatibilityBodySchema,
   dailyBodySchema,
@@ -25,7 +30,7 @@ import { GLOSSARY, GLOSSARY_GROUPS, GLOSSARY_GROUP_TITLES, GLOSSARY_VERSION } fr
 import { TODAY_SCORE_THEME, TODAY_SCORE_TITLE, draftTodayScore, finishTodayScore, todayScoreFactsOf, validateTodayScore, type TodayScoreFacts } from '../today-score/today-score.js'
 import { DAILY_THEME, DAILY_TITLE, dailyBirthRequest, type DailyFacts } from '../reading/daily.js'
 import { DEFAULT_PERSONA_ID, UNKNOWN_PERSONA, listPersonas, resolvePersona, type PersonaChoice } from '../reading/personas.js'
-import { THEMES, isThemeId } from '../reading/themes.js'
+import { THEMES, publicThemes, isThemeId } from '../reading/themes.js'
 import {
   TOKEN_ENDPOINT,
   TOKEN_TTL_SECONDS,
@@ -238,12 +243,7 @@ export function createSandboxApp(deps: SandboxDeps = {}) {
   // 프로덕션 /themes와 같은 본문이다.
   api.get('/themes', (c) =>
     c.json({
-      themes: Object.values(THEMES).map((theme) => ({
-        id: theme.id,
-        title: theme.title,
-        priceWon: theme.priceWon,
-        months: theme.months,
-      })),
+      themes: publicThemes,
       compatibility: { path: `${API_PREFIX}/readings/compatibility`, title: '궁합', priceWon: 990 },
       preview: { priceWon: 0 },
     }),
@@ -287,13 +287,8 @@ export function createSandboxApp(deps: SandboxDeps = {}) {
       ...(persona === DEFAULT_PERSONA_ID ? {} : { persona }),
     })
     // 기본 페르소나를 적어 보낸 요청은 풀이는 같지만 본문에 persona 칸이 더 있다. 바이트가 다르니 ETag도 가른다.
-    const etag = job.persona.requested && persona === DEFAULT_PERSONA_ID ? `"${seed}.${persona}"` : `"${seed}"`
-    c.set('requestId', sandboxRequestId(seed))
-    c.header('X-Saju-Sandbox-Seed', seed)
-    c.header('ETag', etag)
-    // 토큰이 있어야 받는 응답이라 공유 캐시에 두지 않는다. 클라이언트는 ETag로 다시 확인한다.
-    c.header('Cache-Control', 'private, max-age=0')
-    if (etagMatches(c.req.header('if-none-match'), etag)) return c.body(null, 304)
+    const cached = sandboxHeaders(c, seed, job.persona)
+    if (cached) return cached
 
     const body: ReadingResponse = {
       requestId: c.get('requestId'),
@@ -400,12 +395,8 @@ export function createSandboxApp(deps: SandboxDeps = {}) {
 
       const persona = choice.id
       const seed = await dailySandboxSeed({ on, preview, person, options, ...(persona === DEFAULT_PERSONA_ID ? {} : { persona }) })
-      const etag = choice.requested && persona === DEFAULT_PERSONA_ID ? `"${seed}.${persona}"` : `"${seed}"`
-      c.set('requestId', sandboxRequestId(seed))
-      c.header('X-Saju-Sandbox-Seed', seed)
-      c.header('ETag', etag)
-      c.header('Cache-Control', 'private, max-age=0')
-      if (etagMatches(c.req.header('if-none-match'), etag)) return c.body(null, 304)
+      const cached = sandboxHeaders(c, seed, choice)
+      if (cached) return cached
 
       const body: DailyReadingResponse = {
         requestId: c.get('requestId'),
@@ -496,6 +487,42 @@ export function createSandboxApp(deps: SandboxDeps = {}) {
       }
       return c.json(body)
     } catch (error) {
+      return fail(c, error)
+    }
+  })
+
+  api.post(`/readings/${TODAY_FORTUNE.id}`, async (c) => {
+    const simulation = parseSimulate(c.req.header('x-saju-simulate'))
+    const done = early(c, simulation)
+    if (done) return done
+    const json = await readJson(c)
+    if (!json.ok) return errorJson(c, json.status, json.code, json.message)
+    const parsed = todayFortuneBodySchema.safeParse(json.value)
+    if (!parsed.success) return errorJson(c, 400, 'invalid_input', inputError(parsed.error))
+    const persona = resolvePersona(parsed.data.persona, clientIdOf(c))
+    if (!persona.ok) return errorJson(c, 400, UNKNOWN_PERSONA.code, UNKNOWN_PERSONA.message)
+    try {
+      const facts = todayFortuneFacts(parsed.data, now())
+      if (simulation.kind === 'error') return simulated(c, simulation.error)
+      if (simulation.kind === 'slow') await sleep(simulation.ms)
+      const preview = parsed.data.preview === true
+      const context = todayContext(facts, parsed.data.schedule, preview, persona.id)
+      const chart = chartView(facts.chart)
+      const checked = validateToday(sampleToday(context), facts, persona.id, preview)
+      if (!checked.ok) throw new Error('오늘의 운세 예시 검사 실패')
+      const reading = finishToday(checked.draft, context.basis, preview)
+      const seed = await sha256Hex(stableStringify({ version: SANDBOX_TEMPLATE_VERSION, on: facts.on, context, chart, reading }))
+      const cached = sandboxHeaders(c, seed, persona)
+      if (cached) return cached
+      const body: TodayFortuneResponse = {
+        requestId: c.get('requestId'), theme: TODAY_FORTUNE.id, title: TODAY_FORTUNE.title, on: facts.on,
+        preview, ...(persona.requested ? { persona: persona.id } : {}), cache: 'none', attempts: 1,
+        provider: SANDBOX_PROVIDER, model: SANDBOX_MODEL, sample: true, environment: 'sandbox',
+        sandboxTemplateVersion: SANDBOX_TEMPLATE_VERSION, seed, charts: [chart], today: facts.today, reading, usage: ZERO_USAGE,
+      }
+      return c.json(body)
+    } catch (error) {
+      if (error instanceof ChartError) return errorJson(c, 400, error.code, error.publicMessage)
       return fail(c, error)
     }
   })
@@ -625,4 +652,13 @@ async function readBody(c: Context): Promise<TextBody> {
     offset += chunk.byteLength
   }
   return { ok: true, text: new TextDecoder().decode(bytes) }
+}
+
+function sandboxHeaders(c: Context, seed: string, choice: Extract<PersonaChoice, { ok: true }>): Response | null {
+  const etag = choice.requested && choice.id === DEFAULT_PERSONA_ID ? `"${seed}.${choice.id}"` : `"${seed}"`
+  c.set('requestId', sandboxRequestId(seed))
+  c.header('X-Saju-Sandbox-Seed', seed)
+  c.header('ETag', etag)
+  c.header('Cache-Control', 'private, max-age=0')
+  return etagMatches(c.req.header('if-none-match'), etag) ? c.body(null, 304) : null
 }

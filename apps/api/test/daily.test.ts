@@ -265,7 +265,7 @@ describe('sandbox: POST /v1/readings/daily', () => {
   it('is not a theme: GET /v1/themes does not list it', async () => {
     const response = await app.request('/v1/themes', { headers: await demo() })
     const themes = themesResponseSchema.parse(await response.json())
-    expect(themes.themes.map((theme) => theme.id)).toEqual([...THEME_IDS])
+    expect(themes.themes.map((theme) => theme.id)).toEqual([...THEME_IDS, 'today-fortune'])
     expect(JSON.stringify(themes)).not.toMatch(/daily|일일/)
     expect(isThemeId('daily')).toBe(false)
     expect((THEME_IDS as readonly string[]).includes('daily')).toBe(false)
@@ -505,7 +505,7 @@ describe('production: POST /v1/readings/daily with the mock provider', () => {
   it('is not a theme, needs a token, and serves the /api/v1 alias', async () => {
     const { app, post, bearer } = build()
     const themes = themesResponseSchema.parse(await (await app.request('/v1/themes', { headers: await bearer('web') })).json())
-    expect(themes.themes.map((theme) => theme.id)).toEqual([...THEME_IDS])
+    expect(themes.themes.map((theme) => theme.id)).toEqual([...THEME_IDS, 'today-fortune'])
     expect(JSON.stringify(themes)).not.toMatch(/daily|일일/)
     expect((await post('/api/v1/readings/daily', tsugumiBody)).status).toBe(200)
     const open = await app.request(DAILY, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(tsugumiBody) })
@@ -695,7 +695,7 @@ describe('daily prompt and cache key', () => {
     // 일일 풀이는 자기 버전만 쓴다. 이 값들을 올리면 주제 풀이의 캐시 키와 스테이징 골든이 같이 바뀐다.
     expect({ CALC_VERSION, PROMPT_VERSION, SANDBOX_TEMPLATE_VERSION, DAILY_PROMPT_VERSION }).toEqual({
       CALC_VERSION: '4',
-      PROMPT_VERSION: '8',
+      PROMPT_VERSION: '9',
       SANDBOX_TEMPLATE_VERSION: 'sandbox-1',
       DAILY_PROMPT_VERSION: 'daily-1',
     })

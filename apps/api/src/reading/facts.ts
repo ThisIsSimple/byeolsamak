@@ -73,6 +73,7 @@ export interface FactsOptions {
 /**
  * 프롬프트에 넣는 사실. 차트 JSON 전체가 아니라 주제에 필요한 줄만 적는다.
  * 여기 없는 간지는 모델이 쓸 이유가 없다. 생년월일, 출생지, 닉네임은 넣지 않는다.
+ * 간지는 한글 읽기로만 적는다. 풀이에 한자를 쓰지 않으므로(factLine만 예외) 재료에도 한자를 두지 않는다.
  */
 export function chartFacts(chart: Chart, label: string, options: FactsOptions): string {
   const active = chart.daeun.activeIn2027
@@ -97,9 +98,10 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
   }
   const e = chart.elements
   lines.push(`표면 오행(${chart.pillars.hour ? 8 : 6}글자): 목 ${e.목} 화 ${e.화} 토 ${e.토} 금 ${e.금} 수 ${e.수}`)
+  lines.push(tenGodLine(chart))
 
   if (!options.preview) {
-    lines.push(`공망: ${chart.voidBranches.map((branch) => branch.hanja).join('')}`)
+    lines.push(`공망: ${chart.voidBranches.map((branch) => branch.ko).join('')}`)
     lines.push(daeunLine(chart))
   }
 
@@ -109,21 +111,21 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
   if (hasChristmas(options.theme)) lines.push(christmasLine(chart))
   lines.push(
     options.preview
-      ? `2027 세운: ${fortune.pillarHanja}(${fortune.pillarKo}) ${seun.stem}/${seun.branch}.`
-      : `2027 세운: ${fortune.pillarHanja}(${fortune.pillarKo}) ${seun.stem}/${seun.branch}. 입춘 ${fortune.lichun}부터다. 그 전은 ${fortune.beforeLichun.yearHanja}(${fortune.beforeLichun.yearKo}) ${before.stem}/${before.branch}.`,
+      ? `2027 세운: ${fortune.pillarKo} ${seun.stem}/${seun.branch}.`
+      : `2027 세운: ${fortune.pillarKo} ${seun.stem}/${seun.branch}. 입춘 ${fortune.lichun}부터다. 그 전은 ${fortune.beforeLichun.yearKo} ${before.stem}/${before.branch}.`,
   )
 
   if (wantsMonths(options)) {
     const months = chart.tenGods2027.months.map((month, index) => {
       const from = fortune.months[index].from
       const date = `${from.startsWith('2028') ? '2028 ' : ''}${Number(from.slice(5, 7))}/${Number(from.slice(8, 10))}`
-      return `${date} ${month.hanja} ${month.stem}·${month.branch}`
+      return `${date} ${fortune.months[index].pillarKo} ${month.stem}·${month.branch}`
     })
     // 1월은 입춘 전이라 위 12절월에 없다. 십신을 같이 적지 않으면 모델이 1월 점수의 근거를 스스로 셈한다.
     const early = chart.tenGods2027.previousJeol
     const late = chart.tenGods2027.beforeLichunMonth
     lines.push(
-      `2027 월운(절월이 시작하는 날, 간지, 십신 천간·지지): ${months.join(', ')}. 1월은 ${Number(fortune.previousJeol.until.slice(8, 10))}일까지 ${fortune.previousJeol.pillarHanja} ${early.stem}·${early.branch}, 그 뒤 입춘 전까지 ${fortune.beforeLichun.pillarHanja} ${late.stem}·${late.branch}.`,
+      `2027 월운(절월이 시작하는 날, 간지, 십신 천간·지지): ${months.join(', ')}. 1월은 ${Number(fortune.previousJeol.until.slice(8, 10))}일까지 ${fortune.previousJeol.pillarKo} ${early.stem}·${early.branch}, 그 뒤 입춘 전까지 ${fortune.beforeLichun.pillarKo} ${late.stem}·${late.branch}.`,
     )
   }
 
@@ -140,7 +142,7 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
   if (boundary && chart.uncertain.length > 0) {
     const yearToo = chart.uncertain.includes('year')
     const side = (value: typeof boundary.before) =>
-      `${yearToo ? `연주 ${value.year.hanja}(${value.year.ko})·` : ''}월주 ${value.month.hanja}(${value.month.ko})`
+      `${yearToo ? `연주 ${value.year.ko}·` : ''}월주 ${value.month.ko}`
     const used = boundary.used === 'before' ? boundary.before : boundary.after
     const other = boundary.used === 'before' ? boundary.after : boundary.before
     const names = (['year', 'month', 'daeun'] as const)
@@ -150,7 +152,7 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
     lines.push(
       `불확실: ${names}. ${boundary.reason === 'unknown-time' ? `태어난 날에 ${boundary.term} 절입이 있는데 시간을 모른다` : `태어난 시각이 ${boundary.term} 절입과 2분 안이다`}. 위 값은 ${boundary.term} ${boundary.used === 'before' ? '전' : '후'} 기준(${side(used)})이고, ${boundary.term} ${boundary.used === 'before' ? '후' : '전'}라면 ${side(other)}이며 대운도 달라진다.`,
       piece === 'whole' || piece === 'opening'
-        ? `단정하지 않는다. summary나 첫 section에서 "${boundary.term}을 사이에 두고 ${names} 값이 달라질 수 있어요"라는 뜻을 한 번 밝히고, 이 값에 기대는 풀이는 "~일 수 있어요"로 쓴다.`
+        ? `단정하지 않는다. summary나 첫 section에서 "태어난 때가 ${boundary.term} 무렵이라 사주의 기둥 하나가 달라질 수 있어요"라는 뜻을 한 번 밝히고(${boundary.term}이라는 이름을 적는다), 이 값에 기대는 풀이는 "~일 수 있어요"로 쓴다.`
         : `단정하지 않는다. 값이 달라질 수 있다는 안내는 여는 부분에서 한다. 여기서는 되풀이하지 않고, 이 값에 기대는 풀이만 "~일 수 있어요"로 쓴다.`,
     )
   }
@@ -166,7 +168,7 @@ function christmasLine(chart: Chart): string {
   const year = chart.tenGods2027.beforeLichun
   const monthGods = chart.tenGods2027.previousJeol
   const day = (value: string) => `${Number(value.slice(5, 7))}/${Number(value.slice(8, 10))}`
-  return `크리스마스(${FORTUNE_YEAR - 1}년 12월 24일·25일): 세운 ${month.yearHanja}(${month.yearKo}) ${year.stem}/${year.branch}, 월운 ${month.pillarHanja}(${month.pillarKo}) ${monthGods.stem}/${monthGods.branch}. 이 월운은 ${day(month.from)}부터 ${day(month.until)} 전까지다.`
+  return `크리스마스(${FORTUNE_YEAR - 1}년 12월 24일·25일): 세운 ${month.yearKo} ${year.stem}/${year.branch}, 월운 ${month.pillarKo} ${monthGods.stem}/${monthGods.branch}. 이 월운은 ${day(month.from)}부터 ${day(month.until)} 전까지다.`
 }
 
 export function wantsMonths(options: FactsOptions): boolean {
@@ -199,11 +201,36 @@ function luckyLine(chart: Chart): string {
 }
 
 function brief(pillar: PillarJson): string {
-  return `${pillar.hanja}(${pillar.ko})`
+  return pillar.ko
 }
 
 function part(value: PillarJson['stem']): string {
-  return `${value.hanja} ${value.element}·${value.yinYang}`
+  return `${value.ko}(${value.element}·${value.yinYang})`
+}
+
+const TEN_GOD_GROUPS = [
+  ['비겁', ['비견', '겁재']],
+  ['식상', ['식신', '상관']],
+  ['재성', ['편재', '정재']],
+  ['관성', ['편관', '정관']],
+  ['인성', ['편인', '정인']],
+] as const
+
+/**
+ * 일간을 뺀 원국 글자의 십신을 묶음별로 센 줄. 무엇이 많고 무엇이 없는지를 모델이 스스로 세지 않게 서버가 적는다.
+ * 많은 것부터 적고, 같으면 비겁·식상·재성·관성·인성의 순서다.
+ */
+function tenGodLine(chart: Chart): string {
+  const pillars = [chart.pillars.year, chart.pillars.month, chart.pillars.day, chart.pillars.hour].filter((pillar) => pillar !== null)
+  const names = pillars.flatMap((pillar) => (pillar === chart.pillars.day ? [pillar.tenGod.branch] : [pillar.tenGod.stem, pillar.tenGod.branch]))
+  const groups = TEN_GOD_GROUPS.map(([group, members]) => {
+    const counts = members.map((member) => ({ member, count: names.filter((name) => name === member).length }))
+    const total = counts.reduce((sum, item) => sum + item.count, 0)
+    const inside = counts.filter((item) => item.count > 0).map((item) => `${item.member} ${item.count}`)
+    return { total, text: total === 0 ? `${group} 없음` : `${group} ${total}(${inside.join('·')})` }
+  })
+  const sorted = [...groups].sort((a, b) => b.total - a.total)
+  return `십신 분포(일간을 뺀 ${names.length}글자): ${sorted.map((group) => group.text).join(', ')}`
 }
 
 function detail(pillar: PillarJson): string {
@@ -217,7 +244,7 @@ function daeunLine(chart: Chart): string {
   if (!active.pillar) {
     const first = daeun.pillars[0]
     return active.age < daeun.startAge && first
-      ? `${head} 2027년은 첫 대운 전이다. 첫 대운 ${first.hanja}(${first.ko})는 만 ${first.age}세부터.`
+      ? `${head} 2027년은 첫 대운 전이다. 첫 대운 ${first.ko}는 만 ${first.age}세부터.`
       : `${head} 2027년에 걸린 대운은 없다.`
   }
   const index = daeun.pillars.findIndex((item) => item.age === active.pillar?.age)
@@ -227,13 +254,13 @@ function daeunLine(chart: Chart): string {
   const parts = [head]
   if (active.changesIn2027 && active.previous) {
     parts.push(
-      `2027년 생일 무렵 ${active.previous.hanja}(${active.previous.ko}) 대운에서 ${current.hanja}(${current.ko}, ${tenGods(current)}) 대운으로 바뀐다.`,
+      `2027년 생일 무렵 ${active.previous.ko} 대운에서 ${current.ko}(${tenGods(current)}) 대운으로 바뀐다.`,
     )
   } else if (active.changesIn2027) {
-    parts.push(`2027년 생일 무렵 첫 대운 ${current.hanja}(${current.ko}, ${tenGods(current)})가 시작한다.`)
+    parts.push(`2027년 생일 무렵 첫 대운 ${current.ko}(${tenGods(current)})가 시작한다.`)
   } else {
-    parts.push(`2027년 대운 ${current.hanja}(${current.ko}, 만 ${current.age}~${current.age + 9}세, ${tenGods(current)}).`)
+    parts.push(`2027년 대운 ${current.ko}(만 ${current.age}~${current.age + 9}세, ${tenGods(current)}).`)
   }
-  if (next) parts.push(`다음 ${next.hanja}(${next.ko}, 만 ${next.age}세부터, ${tenGods(next)}).`)
+  if (next) parts.push(`다음 ${next.ko}(만 ${next.age}세부터, ${tenGods(next)}).`)
   return parts.join(' ')
 }

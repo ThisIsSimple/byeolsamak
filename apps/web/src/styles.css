@@ -375,6 +375,8 @@ main { position: relative; flex: 1; padding-top: 104px; padding-bottom: var(--s-
 .form-card > .chips { margin-block: -4px; }
 .form-card > .btn--cta { margin-top: var(--s-1); }
 .chips { display: flex; gap: 6px; margin: 0 calc(-1 * var(--s-4)); padding: 0 var(--s-4); overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: var(--s-4); }
+.schedule { border: 0; padding: 0; margin: 0; min-width: 0; }
+.schedule__choices { display: flex; flex-wrap: wrap; gap: 2px 6px; margin-top: var(--s-1); }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; position: relative; padding-block: 4px; scroll-snap-align: start; text-decoration: none; }
 .chip input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }

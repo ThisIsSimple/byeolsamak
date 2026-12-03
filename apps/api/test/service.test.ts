@@ -152,9 +152,13 @@ describe('a reading that fails the fact checks', () => {
       expect(cache.ttls).toEqual([60])
       expect(outcome.usage.inputTokens).toBe(20)
     }
-    // 맞게 적은 한글 간지와 개수는 한 번에 통과한다.
-    const right = new Scripted([withSummary('손님의 일주는 을사예요. 목이 3개, 금은 0개예요.')])
-    expect((await run({ provider: right })).attempts).toBe(1)
+    // 맞게 적은 한글 간지와 개수는 사실 검사를 지난다. 다만 본문에 용어를 적었으므로 쉬운 말 검사가 돌려보낸다.
+    const right = new Scripted([withSummary('손님의 일주는 을사예요. 목이 3개, 금은 0개예요.'), good])
+    expect((await run({ provider: right })).attempts).toBe(2)
+    expect(right.requests[1].messages.at(-1)?.content).toContain("실패 이유: 본문에 사주 용어('일주')가 있다.")
+    // 용어 없이 쓴 문장은 한 번에 통과한다.
+    const plain = new Scripted([withSummary('손님은 나무가 많고 쇠가 없는 사람이에요.')])
+    expect((await run({ provider: plain })).attempts).toBe(1)
   })
 
   it('answers 502 with one fixed sentence over HTTP and keeps the reason in the log', async () => {

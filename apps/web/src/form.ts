@@ -24,11 +24,10 @@ export interface StoredPerson {
   longitude: string
 }
 
-export function personFields(prefix = '', namePlaceholder = '손님'): string {
+export function personFields(prefix = '', namePlaceholder = '손님', birthOnly = false): string {
   const id = (name: string) => `f-${prefix}${name}`
   const tid = (name: string) => (prefix ? '' : ` data-testid="${name}"`)
-  return `
-    <div class="pf" data-person="${prefix}">
+  const identityFields = birthOnly ? '' : `
       <div class="pf__row">
         <label class="field">
           <span class="field__label">여울이가 부를 이름 <small>선택</small></span>
@@ -42,7 +41,10 @@ export function personFields(prefix = '', namePlaceholder = '손님'): string {
           </div>
         </div>
         <p class="field-error" id="${id('gender-error')}" data-error="gender" role="alert" hidden></p>
-      </div>
+      </div>`
+  return `
+    <div class="pf" data-person="${prefix}">
+      ${identityFields}
       <div class="pf__row">
         <label class="field">
           <span class="field__label">생년월일 <small>숫자 8자리</small></span>
@@ -94,7 +96,7 @@ export const placeList = `
 /** 주제 칩. 궁합은 화면이 달라서 링크다. */
 export function themeChips(selected: ThemeId): string {
   const chips = THEMES.map((theme) =>
-    theme.id === 'compatibility'
+    (theme.id === 'compatibility' || theme.id === 'today-fortune')
       ? `<a class="chip chip--link" href="${theme.href}"><span>${theme.chip}</span></a>`
       : `<label class="chip"><input type="radio" name="theme" value="${theme.id}"${theme.id === selected ? ' checked' : ''} /><span>${theme.chip}</span></label>`,
   ).join('')
@@ -208,7 +210,7 @@ export function validatePerson(form: HTMLFormElement, prefix = '', quiet = false
 
   // 성별은 기본값이 없다. 대운 방향이 성별로 갈리므로 꼭 골라야 한다.
   const genderBox = root.querySelector<HTMLInputElement>(`input[name="${prefix}gender"]`)
-  if (!radio(form, prefix + 'gender')) fail('gender', genderBox, '성별을 골라 주세요')
+  if (genderBox && !radio(form, prefix + 'gender')) fail('gender', genderBox, '성별을 골라 주세요')
   else if (!quiet) clearError(root, 'gender', genderBox)
 
   const date = input(form, prefix + 'date')

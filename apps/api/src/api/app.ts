@@ -1,5 +1,9 @@
+import { generateTodayFortune, type TodayInflight } from '../reading/today-service.js'
 import {
   API_PREFIX,
+  TODAY_FORTUNE,
+  todayFortuneBodySchema,
+  type TodayFortuneResponse,
   LEGACY_API_PREFIX,
   compatibilityBodySchema,
   dailyBodySchema,
@@ -37,7 +41,7 @@ import { DAILY_THEME, DAILY_TITLE, dailyBirthRequest } from '../reading/daily.js
 import { generateDailyReading, type DailyInflightMap } from '../reading/daily-service.js'
 import { UNKNOWN_PERSONA, listPersonas, personaWritesLong, resolvePersona } from '../reading/personas.js'
 import { ReadingError, defaultLog, generateReading, type GenerateArgs, type InflightMap, type LogFn, type ReadingOutcome } from '../reading/service.js'
-import { THEMES, isThemeId, outlineOf } from '../reading/themes.js'
+import { THEMES, publicThemes, isThemeId, outlineOf, ratesForTheme, type ReadingId } from '../reading/themes.js'
 import { GLOSSARY, GLOSSARY_GROUPS, GLOSSARY_GROUP_TITLES, GLOSSARY_VERSION } from '../content/glossary.js'
 import { TODAY_SCORE_THEME, TODAY_SCORE_TITLE, todayScoreFactsOf } from '../today-score/today-score.js'
 import { generateTodayScoreReading, type TodayScoreInflightMap } from '../today-score/today-score-service.js'
@@ -48,6 +52,7 @@ import { fortuneView, koreanToday, manseView } from './views.js'
 
 export interface AppDeps {
   provider: LlmProvider
+  providerForTheme?: (id: ReadingId) => LlmProvider
   cache: ReadingCache
   ttlSeconds?: number
   rates?: PriceRates
@@ -77,16 +82,17 @@ export function createApp(deps: AppDeps) {
   const log = deps.log ?? defaultLog
   // 같은 키로 동시에 들어온 요청은 이 isolate 안에서 한 번만 생성한다.
   const inflight: InflightMap = new Map()
+  const todayInflight: TodayInflight = new Map()
   const dailyInflight: DailyInflightMap = new Map()
   const todayScoreInflight: TodayScoreInflightMap = new Map()
-  const shared: Pick<GenerateArgs, 'provider' | 'cache' | 'ttlSeconds' | 'rates' | 'deadlineMs' | 'inflight'> = {
-    provider: deps.provider,
+  const shared = (id: ReadingId) => ({
+    provider: deps.providerForTheme?.(id) ?? deps.provider,
     cache: deps.cache,
     ttlSeconds,
-    rates,
+    rates: ratesForTheme(id, rates),
     deadlineMs: deps.deadlineMs,
     inflight,
-  }
+  })
   /** 오류 본문. 무엇이 틀렸는지와 요청 ID만 싣는다. 받은 값은 되풀이하지 않는다. */
   const errorJson = (c: RequestContext, status: number, code: string, message: string): Response => {
     const body: ErrorResponse = { error: { code, message }, requestId: c.get('requestId') }
@@ -151,12 +157,7 @@ export function createApp(deps: AppDeps) {
 
   api.get('/themes', (c) =>
     c.json({
-      themes: Object.values(THEMES).map((theme) => ({
-        id: theme.id,
-        title: theme.title,
-        priceWon: theme.priceWon,
-        months: theme.months,
-      })),
+      themes: publicThemes,
       compatibility: { path: `${API_PREFIX}/readings/compatibility`, title: '궁합', priceWon: 990 },
       preview: { priceWon: 0 },
     }),
@@ -179,7 +180,7 @@ export function createApp(deps: AppDeps) {
         chartFrom(parsed.data.personB, options),
       ]
       const outcome = await generateReading({
-        ...shared,
+        ...shared('compatibility'),
         log: logFor(c),
         keepAlive: keepAliveOf(c),
         theme: 'compatibility',
@@ -206,7 +207,7 @@ export function createApp(deps: AppDeps) {
       const today = calculateToday(parsed.data.on)
       const chart = calculateDailyChart(dailyBirthRequest(parsed.data.person), parsed.data.options ?? {})
       const outcome = await generateDailyReading({
-        ...shared,
+        ...shared(DAILY_THEME),
         log: logFor(c),
         inflight: dailyInflight,
         on: parsed.data.on,
@@ -250,7 +251,8 @@ export function createApp(deps: AppDeps) {
       const chart = calculateDailyChart(dailyBirthRequest(parsed.data.person), parsed.data.options ?? {})
       const facts = todayScoreFactsOf(chart, on)
       const outcome = await generateTodayScoreReading({
-        ...shared,
+        // 오늘의 운세 점수는 주제가 아니라 일일 풀이와 같은 모델 설정을 쓴다(READING_SETTINGS.daily).
+        ...shared('daily'),
         log: logFor(c),
         inflight: todayScoreInflight,
         on,
@@ -274,6 +276,27 @@ export function createApp(deps: AppDeps) {
         lucky: facts.lucky,
         ...(outcome.reading ? { reading: outcome.reading } : {}),
         usage: outcome.usage,
+      }
+      return c.json(body)
+    } catch (error) {
+      return fail(c, error)
+    }
+  })
+
+  api.post(`/readings/${TODAY_FORTUNE.id}`, async (c) => {
+    const json = await readJson(c)
+    if (!json.ok) return errorJson(c, 400, 'invalid_json', 'JSON 본문이 아닙니다.')
+    const parsed = todayFortuneBodySchema.safeParse(json.value)
+    if (!parsed.success) return errorJson(c, 400, 'invalid_input', inputError(parsed.error))
+    const persona = resolvePersona(parsed.data.persona, clientIdOf(c))
+    if (!persona.ok) return errorJson(c, 400, UNKNOWN_PERSONA.code, UNKNOWN_PERSONA.message)
+    try {
+      const settings = shared(TODAY_FORTUNE.id)
+      const { facts, ...result } = await generateTodayFortune(parsed.data, persona.id, { ...settings, log: logFor(c) }, todayInflight)
+      const body: TodayFortuneResponse = {
+        ...result, requestId: c.get('requestId'), theme: TODAY_FORTUNE.id, title: TODAY_FORTUNE.title,
+        on: facts.on, preview: parsed.data.preview === true, ...(persona.requested ? { persona: persona.id } : {}),
+        provider: settings.provider.id, model: settings.provider.model, sample: settings.provider.id === 'mock', charts: [dailyChartView(facts.chart)], today: facts.today,
       }
       return c.json(body)
     } catch (error) {
@@ -320,7 +343,7 @@ export function createApp(deps: AppDeps) {
     try {
       const charts = [chartFrom(parsed.data.person, parsed.data.options)]
       const outcome = await generateReading({
-        ...shared,
+        ...shared(theme),
         log: logFor(c),
         keepAlive: keepAliveOf(c),
         theme,
