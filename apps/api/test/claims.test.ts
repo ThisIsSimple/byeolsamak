@@ -52,19 +52,21 @@ describe('labeled pillars', () => {
     expect(checkClaims(withBody(known, '시주 癸未예요.'), [chart]).ok).toBe(true)
     expect(checkClaims(withBody(known, '시주는 계미예요.'), [chart]).ok).toBe(true)
     // 일주의 간지를 시주라고 부르면 틀리다.
-    expect(checkClaims(withBody(known, '시주 乙巳예요.'), [chart])).toEqual({ ok: false, reason: '시주 乙巳가 계산 결과와 다릅니다.' })
-    expect(checkClaims(withBody(known, '시주는 을사예요.'), [chart])).toEqual({ ok: false, reason: '시주 을사가 계산 결과와 다릅니다.' })
+    expect(checkClaims(withBody(known, '시주 乙巳예요.'), [chart])).toEqual({ ok: false, reason: '시주 乙巳가 계산 결과와 다릅니다.', logReason: '시주 간지가 계산 결과와 다릅니다.' })
+    expect(checkClaims(withBody(known, '시주는 을사예요.'), [chart])).toEqual({ ok: false, reason: '시주 을사가 계산 결과와 다릅니다.', logReason: '시주 간지가 계산 결과와 다릅니다.' })
 
     // 궁합에서 한 사람만 시간을 알면 그 사람의 시주는 쓸 수 있다.
     const pair = mockReading('compatibility', false, [noHour, partner])
     expect(checkClaims(withBody(pair, '둘째 손님의 시주는 계미예요.'), [noHour, partner]).ok).toBe(true)
+    // 시간을 모르는 손님을 짚어 시주를 말하면 틀리다.
+    expect(checkClaims(withBody(pair, '첫째 손님의 시주는 계미예요.'), [noHour, partner])).toEqual({ ok: false, reason: '첫째 손님의 시간을 모르는데 시주를 썼습니다.' })
   })
 
   it('accepts either side of a 절입 boundary in Hangul too, and nothing else', () => {
     const reading = mockReading('natal', false, [uncertain])
     expect(checkClaims(withBody(reading, '입춘 뒤라면 연주는 갑진, 월주는 병인일 수 있어요.'), [uncertain]).ok).toBe(true)
     expect(checkClaims(withBody(reading, '입춘 전이라면 연주는 계묘, 월주는 을축일 수 있어요.'), [uncertain]).ok).toBe(true)
-    expect(checkClaims(withBody(reading, '연주는 을사일 수 있어요.'), [uncertain])).toEqual({ ok: false, reason: '연주 을사가 계산 결과와 다릅니다.' })
+    expect(checkClaims(withBody(reading, '연주는 을사일 수 있어요.'), [uncertain])).toEqual({ ok: false, reason: '연주 을사가 계산 결과와 다릅니다.', logReason: '연주 간지가 계산 결과와 다릅니다.' })
     // 경계가 걸린 것은 연주와 월주뿐이다. 일주는 하나다.
     expect(checkClaims(withBody(reading, '일주는 갑진일 수 있어요.'), [uncertain]).ok).toBe(false)
     // 경계가 없는 차트에서는 한글로 적어도 다른 간지를 연주라고 부를 수 없다.
@@ -118,6 +120,18 @@ describe('element counts', () => {
     // 어느 한 사람의 기둥이면 된다.
     expect(checkClaims(withBody(reading, '첫째 손님은 일주 乙巳, 둘째 손님은 일주 庚辰이에요.'), charts).ok).toBe(true)
     expect(checkClaims(withBody(reading, '첫째 손님은 일주 을사, 둘째 손님은 일주 경진이에요.'), charts).ok).toBe(true)
+    // 손님을 짚어 말했으면 그 손님의 기둥이어야 한다. 상대의 기둥을 가져다 붙이면 틀리다.
+    expect(checkClaims(withBody(reading, '첫째 손님의 일주는 乙巳, 둘째 손님의 일주는 庚辰이에요.'), charts).ok).toBe(true)
+    expect(checkClaims(withBody(reading, '첫째 손님의 일주는 庚辰이에요.'), charts)).toEqual({
+      ok: false,
+      reason: '첫째 손님의 일주 庚辰가 계산 결과와 다릅니다.',
+      logReason: '첫째 손님의 일주 간지가 계산 결과와 다릅니다.',
+    })
+    expect(checkClaims(withBody(reading, '둘째 손님 일주 을사예요.'), charts).ok).toBe(false)
+    // 손님이 라벨에 바로 붙지 않으면 누구의 것인지 가르지 않는다. 맞는 문장을 거절하지 않는 쪽이다.
+    expect(checkClaims(withBody(reading, '첫째 손님은 일주 庚辰인 둘째 손님과 결이 달라요.'), charts).ok).toBe(true)
+    expect(checkClaims(withBody(reading, '첫째 손님과 둘째 손님의 일주는 乙巳와 庚辰이에요.'), charts).ok).toBe(true)
+    expect(checkClaims(withBody(reading, '둘째 손님, 첫째 손님의 일주는 각각 庚辰과 乙巳예요.'), charts).ok).toBe(true)
     // 둘째 손님의 연주를 일주라고 부르면 누구의 것도 아니다.
     expect(checkClaims(withBody(reading, '일주 庚午예요.'), charts).ok).toBe(false)
     expect(checkClaims(withBody(reading, '일주는 경오예요.'), charts).ok).toBe(false)
@@ -239,11 +253,11 @@ describe('themes with a month table', () => {
       expect(full.months?.length, theme).toBe(hasMonths(theme) ? 12 : undefined)
       expect(user.includes('2027 월운('), theme).toBe(hasMonths(theme))
       expect(user.includes('months는 넣지 않는다'), theme).toBe(!hasMonths(theme))
-      expect(outputTokenLimit(theme, false), theme).toBe(hasMonths(theme) ? 6144 : 4096)
+      expect(outputTokenLimit(theme, false), theme).toBe(hasMonths(theme) ? 8192 : 6144)
       expect(readingSchema(theme, false).safeParse(full).success, theme).toBe(true)
       // 미리보기에는 어느 주제든 달 표가 없다.
       expect(preview.months, theme).toBeUndefined()
-      expect(outputTokenLimit(theme, true), theme).toBe(2048)
+      expect(outputTokenLimit(theme, true), theme).toBe(4096)
       expect(readingSchema(theme, true).safeParse(preview).success, theme).toBe(true)
       expect(buildMessages({ theme, preview: true, charts })[1].content, theme).not.toContain('2027 월운(')
     }
@@ -313,7 +327,7 @@ describe('ordinary sentences that only look like a claim', () => {
       ['일주乙亥(을해)인 손님이에요.', '일주 乙亥가 계산 결과와 다릅니다.'],
       ['일주는 기묘일 수 있어요.', '일주 기묘가 계산 결과와 다릅니다.'],
     ]) {
-      expect(checkClaims(withBody(reading, text), [chart]), text).toEqual({ ok: false, reason })
+      expect(checkClaims(withBody(reading, text), [chart]), text).toMatchObject({ ok: false, reason })
     }
     expect(checkClaims(withBody(reading, '일주: 을사, 월주(月柱)는 己卯(기묘)예요.'), [chart])).toEqual({ ok: true })
   })

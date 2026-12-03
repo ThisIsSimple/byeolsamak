@@ -367,7 +367,7 @@ describe('personal data', () => {
         calls += 1
         if (calls > 1) return response
         const reading = JSON.parse(response.text) as { factLine: string }
-        return { ...response, text: JSON.stringify({ ...reading, factLine: `${reading.factLine} ` }) }
+        return { ...response, text: JSON.stringify({ ...reading, factLine: reading.factLine.replace('사주', '팔자') }) }
       },
     }
     const app = createApp({ provider, cache: new MemoryCache(), log: (entry) => logs.push(entry) })

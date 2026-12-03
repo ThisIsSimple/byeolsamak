@@ -1,6 +1,6 @@
-import { factLine, type Chart, type PillarJson } from '@byeolsamak/saju-engine'
+import { FORTUNE_YEAR, factLine, type Chart, type PillarJson } from '@byeolsamak/saju-engine'
 import type { Reading } from './schema.js'
-import { hasMonths, type ThemeId } from './themes.js'
+import { hasChristmas, hasMonths, type ThemeId } from './themes.js'
 
 /**
  * 모델에는 닉네임을 주지 않는다. 한 사람이면 '손님', 궁합이면 '첫째 손님'·'둘째 손님'으로 부르게 하고,
@@ -96,6 +96,7 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
   const seun = chart.tenGods2027.seun
   const before = chart.tenGods2027.beforeLichun
   const fortune = chart.fortune2027
+  if (hasChristmas(options.theme)) lines.push(christmasLine(chart))
   lines.push(
     options.preview
       ? `2027 세운: ${fortune.pillarHanja}(${fortune.pillarKo}) ${seun.stem}/${seun.branch}.`
@@ -108,14 +109,17 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
       const date = `${from.startsWith('2028') ? '2028 ' : ''}${Number(from.slice(5, 7))}/${Number(from.slice(8, 10))}`
       return `${date} ${month.hanja} ${month.stem}·${month.branch}`
     })
+    // 1월은 입춘 전이라 위 12절월에 없다. 십신을 같이 적지 않으면 모델이 1월 점수의 근거를 스스로 셈한다.
+    const early = chart.tenGods2027.previousJeol
+    const late = chart.tenGods2027.beforeLichunMonth
     lines.push(
-      `2027 월운(절월이 시작하는 날, 간지, 십신 천간·지지): ${months.join(', ')}. 1월은 ${Number(fortune.previousJeol.until.slice(8, 10))}일까지 ${fortune.previousJeol.pillarHanja}, 그 뒤 입춘 전까지 ${fortune.beforeLichun.pillarHanja}.`,
+      `2027 월운(절월이 시작하는 날, 간지, 십신 천간·지지): ${months.join(', ')}. 1월은 ${Number(fortune.previousJeol.until.slice(8, 10))}일까지 ${fortune.previousJeol.pillarHanja} ${early.stem}·${early.branch}, 그 뒤 입춘 전까지 ${fortune.beforeLichun.pillarHanja} ${late.stem}·${late.branch}.`,
     )
   }
 
   lines.push(luckyLine(chart))
 
-  // 차트의 caveats 문장에는 생일 날짜가 들어 있다. 프롬프트에는 날짜 없이 같은 뜻만 적는다.
+  // 전제는 차트의 caveats를 옮기지 않고 프롬프트에 맞는 문장으로 따로 적는다.
   if (chart.clock.dayShift !== 0 && chart.timeKnown) {
     lines.push(
       `전제: ${chart.options.trueSolarTime ? '진태양시' : '표준시'} 보정으로 자정을 넘어, 일주는 태어난 날의 ${chart.clock.dayShift < 0 ? '전날' : '다음 날'} 기준이다.`,
@@ -136,6 +140,18 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
     )
   }
   return lines.join('\n')
+}
+
+/**
+ * 크리스마스는 2027 입춘 전이라 그날의 세운은 丙午이고, 월운은 대설에 시작한 자월이다.
+ * 이틀의 일진은 계산하지 않는다. 그래서 24일과 25일을 가르는 근거는 싣지 않는다.
+ */
+function christmasLine(chart: Chart): string {
+  const month = chart.fortune2027.previousJeol
+  const year = chart.tenGods2027.beforeLichun
+  const monthGods = chart.tenGods2027.previousJeol
+  const day = (value: string) => `${Number(value.slice(5, 7))}/${Number(value.slice(8, 10))}`
+  return `크리스마스(${FORTUNE_YEAR - 1}년 12월 24일·25일): 세운 ${month.yearHanja}(${month.yearKo}) ${year.stem}/${year.branch}, 월운 ${month.pillarHanja}(${month.pillarKo}) ${monthGods.stem}/${monthGods.branch}. 이 월운은 ${day(month.from)}부터 ${day(month.until)} 전까지다.`
 }
 
 export function wantsMonths(options: FactsOptions): boolean {

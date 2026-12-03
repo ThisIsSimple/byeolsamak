@@ -169,8 +169,8 @@ describe('a reading that fails the fact checks', () => {
       expect(text).not.toContain('갑자')
       expect(text).not.toContain('계산 결과')
       expect(logs.filter((entry) => entry.event === 'reading_invalid')).toEqual([
-        expect.objectContaining({ theme: 'natal', preview: false, attempt: 1, reason: '일주 갑자가 계산 결과와 다릅니다.' }),
-        expect.objectContaining({ attempt: 2, reason: '일주 갑자가 계산 결과와 다릅니다.' }),
+        expect.objectContaining({ theme: 'natal', preview: false, attempt: 1, reason: '일주 간지가 계산 결과와 다릅니다.' }),
+        expect.objectContaining({ attempt: 2, reason: '일주 간지가 계산 결과와 다릅니다.' }),
       ])
     }
     // 스키마가 틀려도, 빈 답이어도 같은 문장이다.

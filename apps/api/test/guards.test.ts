@@ -4,6 +4,7 @@ import { calculateChart } from '@byeolsamak/saju-engine'
 import { MemoryCache } from '../src/cache/memory.js'
 import { MockProvider, renderMockReading } from '../src/llm/mock.js'
 import { checkMinorReading } from '../src/reading/age.js'
+import { checkClaims } from '../src/reading/claims.js'
 import { toGeminiSchema } from '../src/reading/gemini-schema.js'
 import { normalizeReading } from '../src/reading/normalize.js'
 import { weakestElement } from '../src/reading/facts.js'
@@ -54,6 +55,19 @@ describe('gemini schema and aliases', () => {
     }
     const parsed = readingSchema('new-year-2027', false).safeParse(normalizeReading(aliased))
     expect(parsed.success).toBe(true)
+  })
+
+  it('takes a factLine with a stray space at either end as the same line, and nothing looser', () => {
+    // gemini-4-hydrogen은 factLine 끝에 공백을 붙여 돌려줄 때가 있다. 그것으로 다시 부르지 않는다.
+    const reading = renderMockReading(promptContext({ theme: 'natal', preview: false, charts: [child] }))
+    const spaced = normalizeReading({ ...reading, factLine: ` ${reading.factLine} \n` }) as typeof reading
+    expect(spaced.factLine).toBe(reading.factLine)
+    // 구분자를 하나 더 붙여 끝내기도 한다.
+    expect((normalizeReading({ ...reading, factLine: `${reading.factLine} |` }) as typeof reading).factLine).toBe(reading.factLine)
+    expect(checkClaims(spaced, [child])).toEqual({ ok: true })
+    // 안쪽 글자가 달라지면 여전히 틀리다.
+    const drifted = normalizeReading({ ...reading, factLine: reading.factLine.replace(' | ', '|') }) as typeof reading
+    expect(checkClaims(drifted, [child]).ok).toBe(false)
   })
 })
 
@@ -187,8 +201,28 @@ describe('prompt contract', () => {
     time: '14:30',
     birthplace: { name: '서울', longitude: 126.978 },
   })
-  const user = (theme: 'new-year-2027' | 'natal' | 'love-2027', preview = false) =>
+  const user = (theme: 'new-year-2027' | 'natal' | 'love-2027' | 'christmas-love', preview = false) =>
     buildMessages({ theme, preview, charts: [adult] })[1].content
+
+  it('grounds the Christmas reading on the year and month those two days fall in, not on 2027', () => {
+    // 2026-12-24·25는 2027 입춘 전이라 세운은 丙午, 월운은 대설에 시작한 庚子다.
+    const line = '크리스마스(2026년 12월 24일·25일): 세운 丙午(병오) 상관/식신, 월운 庚子(경자) 정관/편인. 이 월운은 12/7부터 1/5 전까지다.'
+    for (const preview of [false, true]) {
+      const text = user('christmas-love', preview)
+      expect(text, String(preview)).toContain(line)
+      expect(text, String(preview)).toContain("[사실]의 '크리스마스' 줄")
+      expect(text.split('\n')[0], String(preview)).not.toContain('근거는 일주·일간과 2027 세운')
+    }
+    // 이틀을 가르는 일진은 싣지 않는다. 그래서 가르지 말라고 적는다.
+    expect(user('christmas-love')).toContain('24일과 25일의 차이를 간지나 십신으로 설명하지 않는다')
+    const young = buildMessages({ theme: 'christmas-love', preview: false, charts: [child] })[1].content
+    expect(young).toContain('크리스마스(2026년 12월 24일·25일)')
+    expect(young).toContain('연애 예보가 아니다')
+    // 달 표가 있는 주제는 1월(입춘 전)의 월운에도 십신을 받는다.
+    expect(user('new-year-2027')).toContain('1월은 5일까지 庚子 정관·편인, 그 뒤 입춘 전까지 辛丑 편관·편재.')
+    // 다른 주제에는 이 줄이 없다.
+    for (const theme of ['new-year-2027', 'natal', 'love-2027'] as const) expect(user(theme), theme).not.toContain('크리스마스(')
+  })
 
   it('gives the same lucky basis for every theme: the scarcest surface element', () => {
     // 목 3 화 1 토 2 금 0 수 2 → 금.

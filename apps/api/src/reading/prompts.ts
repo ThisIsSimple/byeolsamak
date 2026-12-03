@@ -2,7 +2,7 @@ import type { Chart } from '@byeolsamak/saju-engine'
 import type { LlmMessage } from '../llm/types.js'
 import { readingIsMinor } from './age.js'
 import { chartFacts, guestFactLine, guestLabels, wantsMonths } from './facts.js'
-import { CHILD_INSTRUCTIONS, THEMES, type ThemeId } from './themes.js'
+import { CHILD_INSTRUCTIONS, THEMES, hasChristmas, type ThemeId } from './themes.js'
 
 export interface PromptInput {
   theme: ThemeId | 'compatibility'
@@ -124,7 +124,8 @@ function themeText(theme: ThemeId | 'compatibility', minor: boolean, preview: bo
   if (preview) {
     // 미리보기의 [사실]에는 대운과 월운이 없다. 본편 지시문 대신 짧게 준다.
     const subject = child ? child.split('. ')[0] : THEMES[theme].title
-    return `주제: ${subject}${child ? '.' : '의 미리보기.'} 일간과 표면 오행, 2027 세운의 십신만으로 가장 눈에 띄는 것 한두 가지를 말한다.`
+    const basis = hasChristmas(theme) ? "[사실]의 '크리스마스' 줄에 적힌 세운·월운의 십신" : '2027 세운의 십신'
+    return `주제: ${subject}${child ? '.' : '의 미리보기.'} 일간과 표면 오행, ${basis}만으로 가장 눈에 띄는 것 한두 가지를 말한다.`
   }
   return `주제: ${THEMES[theme].title}. ${child ?? THEMES[theme].instruction}`
 }

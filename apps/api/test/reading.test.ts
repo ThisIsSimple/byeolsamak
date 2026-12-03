@@ -272,7 +272,7 @@ describe('deadline, upstream errors, in-flight sharing', () => {
     expect(provider.requests[0].timeoutMs).toBeLessThanOrEqual(10_000)
     expect(provider.requests[1].timeoutMs).toBeGreaterThan(44_000)
     expect(provider.requests[1].timeoutMs).toBeLessThanOrEqual(45_000)
-    expect(provider.requests.map((item) => item.maxOutputTokens)).toEqual([4096, 6144, 2048])
+    expect(provider.requests.map((item) => item.maxOutputTokens)).toEqual([6144, 8192, 4096])
   })
 
   it('answers 504 upstream_timeout and does not retry after a timeout or when little time is left', async () => {

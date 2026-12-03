@@ -175,33 +175,23 @@ function buildCases(list: Persona[], selected: ThemeId[]) {
   }
   const cases: Array<{ id: string; title: string; theme: ThemeId | 'compatibility'; preview: boolean; charts: Chart[] }> = []
   for (const persona of list) {
+    // 화면이 먼저 부르는 것은 미리보기다. 주제마다 본편과 미리보기를 둘 다 본다.
     for (const theme of selected) {
-      cases.push({
-        id: persona.id,
-        title: persona.title,
-        theme,
-        preview: false,
-        charts: [chartFor(persona)],
-      })
-    }
-    if (selected.includes('new-year-2027')) {
-      cases.push({
-        id: persona.id,
-        title: persona.title,
-        theme: 'new-year-2027',
-        preview: true,
-        charts: [chartFor(persona)],
-      })
+      for (const preview of [false, true]) {
+        cases.push({ id: persona.id, title: persona.title, theme, preview, charts: [chartFor(persona)] })
+      }
     }
   }
   if (list.length >= 2) {
-    cases.push({
-      id: `${list[0].id}+${list[1].id}`,
-      title: '궁합',
-      theme: 'compatibility',
-      preview: false,
-      charts: [chartFor(list[0]), chartFor(list[1])],
-    })
+    for (const preview of [false, true]) {
+      cases.push({
+        id: `${list[0].id}+${list[1].id}`,
+        title: '궁합',
+        theme: 'compatibility',
+        preview,
+        charts: [chartFor(list[0]), chartFor(list[1])],
+      })
+    }
   }
   return cases
 }
@@ -239,7 +229,7 @@ function renderReport(input: {
     `- model: ${input.provider.model}`,
     `- 페르소나: ${input.personaCount}`,
     `- 주제: ${input.themes.join(', ')}`,
-    `- 케이스: ${input.results.length} (본편 + 2027 신년 preview + 궁합 1쌍)`,
+    `- 케이스: ${input.results.length} (주제마다 본편과 미리보기, 궁합 1쌍의 본편과 미리보기)`,
     `- 통과: ${passed.length} / ${input.results.length}`,
     `- 총 시간: ${input.elapsedMs} ms`,
     `- 지연 p50 / p95 / max: ${percentile(latencies, 0.5)} / ${percentile(latencies, 0.95)} / ${latencies.at(-1) ?? 0} ms (통과와 실패를 모두 포함)`,

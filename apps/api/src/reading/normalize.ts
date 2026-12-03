@@ -8,6 +8,9 @@ export function normalizeReading(value: unknown): unknown {
   if (Array.isArray(next.sections)) next.sections = next.sections.map(normalizeSection)
   if (Array.isArray(next.months)) next.months = next.months.map(normalizeMonth)
   if (isRecord(next.lucky)) next.lucky = normalizeLucky(next.lucky)
+  // factLine은 서버 문자열과 글자가 같아야 한다. 다만 모델이 끝에 공백이나 구분자(" |")를 하나 더 붙일 때가 있다.
+  // 그것으로 다시 부르지 않게 앞뒤의 공백과 세로줄만 뗀다. 안쪽 글자는 건드리지 않는다.
+  if (typeof next.factLine === 'string') next.factLine = next.factLine.replace(/^[\s|]+|[\s|]+$/g, '')
   return next
 }
 
