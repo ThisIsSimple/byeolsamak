@@ -117,7 +117,7 @@ function scoreCard(scores: ReadingView['scores']): string {
         </li>`
     })
     .join('')
-  return `<section class="glass" aria-label="점수"><ul class="gauges">${gauges}</ul></section>`
+  return `<section class="glass" aria-label="점수"><ul class="gauges${scores.length === 5 ? ' gauges--five' : ''}">${gauges}</ul></section>`
 }
 
 const SECTION_ICONS = [icon.star, icon.moon, icon.dune, icon.lamp, icon.star4, icon.compass]
