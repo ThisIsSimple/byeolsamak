@@ -24,14 +24,35 @@ export const chartViewSchema = z.object({
 })
   
 
+/**
+ * 긴 본편(outline이 있는 주제의 본편)에서만 오는 칸: keywords, sections[].basis, lucky.note.
+ * 긴 본편의 sections는 서버가 정한 id와 제목을 쓴다(natal, 영역 칸들, timing). months의 body는 3~4문장이다.
+ */
 export const readingViewSchema = z.object({
   intro: z.string(),
+  /** 한 해의 열쇠말 세 개. */
+  keywords: z.array(z.string()).optional(),
   summary: z.string(),
-  sections: z.array(z.object({ id: z.string(), title: z.string(), body: z.string() })),
+  sections: z.array(
+    z.object({
+      id: z.string(),
+      title: z.string(),
+      /** 이 칸이 기대는 계산값을 적은 한 줄. 본문과 따로 보여 준다. */
+      basis: z.string().optional(),
+      body: z.string(),
+    }),
+  ),
   scores: z.array(
     z.object({ key: z.string(), label: z.string(), score: z.number(), note: z.string().optional() }),
   ),
-  lucky: z.object({ color: z.string(), direction: z.string(), number: z.number(), item: z.string() }),
+  lucky: z.object({
+    color: z.string(),
+    direction: z.string(),
+    number: z.number(),
+    item: z.string(),
+    /** 왜 그 색과 방향인지. */
+    note: z.string().optional(),
+  }),
   months: z
     .array(z.object({ month: z.number(), keyword: z.string(), body: z.string(), score: z.number() }))
     .optional(),
@@ -63,6 +84,8 @@ export const readingResponseSchema = z.object({
   /** mock 제공자의 예시 풀이면 true. 화면은 예시라고 표시한다. */
   sample: z.boolean(),
   charts: z.array(chartViewSchema).min(1).max(2),
+  /** 긴 본편이 있는 주제면 그 본편의 차례(칸 제목)와 글자 수 어림. 미리보기에도 온다: 무엇이 잠겨 있는지 보여 줄 때 쓴다. */
+  outline: z.object({ sections: z.array(z.string()), approxChars: z.number() }).optional(),
   reading: readingViewSchema,
   usage: usageSchema,
 })
