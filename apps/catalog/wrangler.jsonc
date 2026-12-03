@@ -2,7 +2,9 @@
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "byeolsamak-theme",
   "compatibility_date": "2026-11-30",
-  "assets": { "directory": "./dist" },
+  // 자산을 먼저 내고, 자산에 없는 /json 만 Worker가 openapi.json으로 돌린다.
+  "main": "worker.ts",
+  "assets": { "directory": "./dist", "binding": "ASSETS" },
   "workers_dev": false,
   "preview_urls": false,
   "routes": [{ "pattern": "theme.byeolsamak.com", "custom_domain": true }]

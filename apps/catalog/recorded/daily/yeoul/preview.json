@@ -1,0 +1,148 @@
+{
+  "recordedAt": "2026-12-03T19:03:11.898Z",
+  "versions": {
+    "CALC_VERSION": "4",
+    "ENGINE": "manseryeok@2.0.0",
+    "PROMPT_VERSION": "9",
+    "DAILY_PROMPT_VERSION": "daily-1",
+    "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
+    "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
+  },
+  "path": "/v1/readings/daily",
+  "input": {
+    "persona": "yeoul",
+    "preview": true,
+    "on": "2026-12-04",
+    "person": {
+      "date": "2000-01-26",
+      "calendar": "lunar"
+    }
+  },
+  "status": 200,
+  "wallMs": 5655,
+  "response": {
+    "requestId": "e2667336-c2e1-4d2f-833f-55b116e1fcc1",
+    "theme": "daily",
+    "title": "일일 풀이",
+    "on": "2026-12-04",
+    "preview": true,
+    "persona": "yeoul",
+    "cache": "miss",
+    "attempts": 1,
+    "provider": "gemini",
+    "model": "gemini-4-hydrogen",
+    "sample": false,
+    "charts": [
+      {
+        "pillars": {
+          "year": {
+            "ko": "경진",
+            "hanja": "庚辰",
+            "stem": {
+              "ko": "경",
+              "hanja": "庚",
+              "element": "금",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "비견"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무인",
+            "hanja": "戊寅",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "인",
+              "hanja": "寅",
+              "element": "목",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "비견",
+              "branch": "편관"
+            },
+            "stage": "장생"
+          },
+          "day": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "정인"
+            },
+            "stage": "제왕"
+          },
+          "hour": null
+        },
+        "elements": {
+          "목": 1,
+          "화": 1,
+          "토": 3,
+          "금": 1,
+          "수": 0
+        },
+        "caveats": [
+          "태어난 시간을 몰라 12:00으로 연·월·일주를 잡고 시주는 비웠다.",
+          "출생지를 받지 않아 진태양시 보정을 하지 않았다."
+        ],
+        "uncertain": []
+      }
+    ],
+    "today": {
+      "pillar": {
+        "hanja": "壬子",
+        "ko": "임자",
+        "stem": {
+          "hanja": "壬",
+          "ko": "임",
+          "element": "수"
+        },
+        "branch": {
+          "hanja": "子",
+          "ko": "자",
+          "element": "수"
+        }
+      },
+      "element": "수"
+    },
+    "reading": {
+      "line": "단단한 흙 위로 시원한 물길이 흐르는 날이에요.",
+      "body": "타고난 흙의 기운에 壬子(임자)의 맑은 물 기운이 더해져 마음이 한결 유연해져요. 막혀 있던 생각도 물 흐르듯 자연스레 풀릴 수 있어요. 오늘은 따뜻한 차 한 잔을 마시며 가볍게 산책해 보세요.",
+      "factLine": "사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 없음 | 오행 목 1 화 1 토 3 금 1 수 0"
+    },
+    "usage": {
+      "inputTokens": 952,
+      "outputTokens": 111,
+      "thoughtsTokens": 682,
+      "estimatedTokens": false,
+      "estimatedKrw": 10.33,
+      "latencyMs": 5652
+    }
+  }
+}

@@ -112,13 +112,32 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:520px; overflow:a
 .required { color:var(--gold) }.optional { color:var(--muted) }
 footer .wrap { gap:20px; padding-block:25px; color:var(--muted); font-size:13px }
 footer a { margin-left:auto }
+.measured { margin-bottom:14px; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:#1a1f3a }
+.measured-source { display:inline-block; font-size:13px; padding:2px 10px; border-radius:99px; background:#2e3554; color:var(--muted) }
+.measured-source.gemini { background:#3f5a52; color:#d8f3ea }
+.measured-facts { display:flex; flex-wrap:wrap; gap:6px 22px; margin:10px 0 0; font-size:14px }
+.measured-facts div { display:flex; gap:8px }
+.measured-facts dt { color:var(--muted) }
+.measured-facts dd { margin:0; font-weight:700; font-variant-numeric:tabular-nums }
+.section-lengths { margin:8px 0 0; padding-left:22px; font-size:13px; columns:2; column-gap:28px }
+.section-lengths li { break-inside:avoid; padding:2px 0 }
+.section-lengths li b { margin-left:8px; color:var(--gold); font-variant-numeric:tabular-nums }
+#subject { color:var(--paper) }
+.section-head a { color:var(--gold); text-decoration:underline }
+.table-scroll { overflow-x:auto; border:1px solid var(--line); border-radius:12px }
+.numbers { width:100%; border-collapse:collapse; font-size:14px; white-space:nowrap }
+.numbers th,.numbers td { padding:8px 12px; text-align:left; border-bottom:1px solid var(--line) }
+.numbers th { position:sticky; top:0; background:#1a1f3a; color:var(--muted); font-weight:700 }
+.numbers td:nth-child(n+4):not(:last-child) { text-align:right; font-variant-numeric:tabular-nums }
+.numbers a { color:var(--gold); text-decoration:underline }
+.numbers tbody tr:hover { background:#1d2240 }
 @media(max-width:800px) {
  .wrap { width:calc(100% - 44px) }.shelf { grid-template-columns:repeat(2,minmax(0,1fr)) }
  .hero-layout { grid-template-columns:minmax(0,1fr) minmax(0,.8fr); gap:20px }.night-art { height:190px }
  .character { padding:17px; align-items:flex-start; gap:12px }.portrait { width:58px; height:58px }
 }
 @media(max-width:580px) {
- .wrap { width:calc(100% - 32px) }.bar { min-height:59px }.brand { font-size:20px }.brand small { display:none }.mark { width:28px; height:28px }nav { gap:14px; font-size:13px }
+ .wrap { width:calc(100% - 32px) }.bar { min-height:59px }.brand { font-size:20px }.brand small { display:none }.mark { width:28px; height:28px }nav { gap:12px; font-size:12px }
  .hero-layout { min-height:315px; padding-block:29px; grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr); gap:13px }
  .hero-label { font-size:11px; letter-spacing:0 }h1 { font-size:clamp(42px,11vw,62px) }
  .lead>p:not(.hero-label) { font-size:13px; line-height:1.62; margin:13px 0 15px }
@@ -127,6 +146,6 @@ footer a { margin-left:auto }
  .feature-label { padding:7px 5px }.feature-label strong { font-size:16px }.feature-label small { font-size:9px }.feature-label>span { width:21px; height:21px; font-size:12px }
  .collection { padding-top:32px }.section-head { margin-bottom:14px }.section-head p { font-size:13px }.shelf { gap:12px 9px }
  .cover { height:117px }.cover img { height:78px; width:57% }.cover::after { width:65px; height:65px }.cover-tag { left:12px; top:9px; font-size:10px }.corner { font-size:15px; right:12px }.book-info { padding:10px 9px 12px }.book-info h3 { font-size:16px }.book-info p { font-size:12px; line-height:1.45 }.book { border-radius:10px }
- #voices { grid-template-columns:1fr }.studio { margin-top:32px; padding:30px 0 }.controls { padding:15px; gap:8px; grid-template-columns:1fr 1fr }.controls label:first-child { grid-column:1/-1 }.preview-head { padding:16px; display:block }.preview-head h3 { font-size:20px }#route { margin-top:6px }.tabs { padding-inline:14px; gap:14px }.tabs button { font-size:13px }#panel { padding:14px }.reading-paper { padding:14px }.reading-paper h4 { font-size:18px }.fields>div { grid-template-columns:minmax(68px,.8fr) 1.4fr }.fields { font-size:12px }pre { padding:10px;font-size:12px }footer .wrap { gap:12px;font-size:12px }
+ #voices { grid-template-columns:1fr }.studio { margin-top:32px; padding:30px 0 }.controls { padding:15px; gap:8px; grid-template-columns:1fr 1fr }.controls label:first-child { grid-column:1/-1 }.preview-head { padding:16px; display:block }.preview-head h3 { font-size:20px }#route { margin-top:6px }.tabs { padding-inline:14px; gap:14px }.tabs button { font-size:13px }#panel { padding:14px }.reading-paper { padding:14px }.reading-paper h4 { font-size:18px }.fields>div { grid-template-columns:minmax(68px,.8fr) 1.4fr }.fields { font-size:12px }.section-lengths { columns:1 }.numbers { font-size:12px }.numbers th,.numbers td { padding:6px 8px }pre { padding:10px;font-size:12px }footer .wrap { gap:12px;font-size:12px }
 }
 @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto }*,*::before,*::after { transition:none!important } }

@@ -12,7 +12,7 @@
 <a class="skip" href="#shelf">테마 목록으로 이동</a>
 <header><div class="wrap bar">
   <a class="brand" href="./" aria-label="별사막 테마 도감 처음으로"><span class="mark" aria-hidden="true">✦</span> 별사막 <small>테마 도감</small></a>
-  <nav aria-label="도감 메뉴"><a href="#shelf">테마</a><a href="#characters">캐릭터</a><a href="#studio">조합 보기</a></nav>
+  <nav aria-label="도감 메뉴"><a href="#shelf">테마</a><a href="#characters">캐릭터</a><a href="#studio">조합 보기</a><a href="#lengths">길이·시간</a><a href="/json">API JSON</a></nav>
 </div></header>
 <main>
   <section class="hero"><div class="wrap hero-layout">
@@ -33,8 +33,12 @@
   <section class="wrap collection" id="characters"><div class="section-head"><div><h2>캐릭터 도감</h2><p>같은 날, 같은 휴식 일정에 두 캐릭터가 건네는 말이에요.</p></div></div>
     <div id="voices"></div></section>
 
+  <section class="wrap collection" id="lengths"><div class="section-head"><div><h2>길이와 응답 시간</h2><p id="subject">예시 손님을 불러오는 중이에요.</p>
+      <p>모든 테마를 같은 손님으로 한 번씩 불렀어요. 기계가 읽을 명세는 <a href="/json">/json</a>(OpenAPI 3.1, 실측 예시 포함)에 있어요.</p></div></div>
+    <div id="numbers"></div></section>
+
   <section class="studio" id="studio"><div class="wrap">
-    <div class="section-head"><div><h2>조합 미리보기</h2><p>가상의 생년월일로 만든 예시예요. 모델 호출 없이 입력부터 완성된 풀이까지 볼 수 있어요.</p></div></div>
+    <div class="section-head"><div><h2>조합 미리보기</h2><p>가상 페르소나로 Reading API를 실제로 불러 받은 응답이에요(Gemini 실측). 입력, 프롬프트, 응답 형식, 완성된 풀이와 길이·시간·비용을 함께 볼 수 있어요.</p></div></div>
     <div class="workbench">
       <div class="controls">
         <label>테마<select id="book"></select></label><label>캐릭터<select id="voice"></select></label>

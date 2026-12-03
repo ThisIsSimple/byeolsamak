@@ -1,5 +1,5 @@
 import './styles.css'
-import type { Book, Catalog, Example } from './catalog.js'
+import type { Book, Catalog, Example, Measured } from './catalog.js'
 
 function get<T extends HTMLElement>(id: string) { return document.getElementById(id) as T }
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string) {
@@ -30,6 +30,56 @@ function disclosure(title: string, text: string) {
   const details = element('details')
   details.append(element('summary', title), code(text))
   return details
+}
+const num = (n: number) => n.toLocaleString('ko-KR')
+const seconds = (ms: number) => (ms / 1000).toFixed(1) + '초'
+/** 실측 시각은 UTC ISO로 남는다. 한국 날짜로 보인다. */
+const koreanDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('sv-SE', { timeZone: 'Asia/Seoul' }) : '')
+function sourceLabel(m: Measured) {
+  return m.source === 'gemini' ? `Gemini 실측 · ${m.model ?? ''} · ${koreanDate(m.recordedAt)}` : m.source === 'engine' ? '엔진 계산 · 모델 없음' : 'mock 예시 · 실측 아님'
+}
+/** 이 예시의 출처와 길이·시간·비용. */
+function measuredStrip(m: Measured) {
+  const box = element('section', undefined, 'measured')
+  box.append(element('strong', sourceLabel(m), 'measured-source ' + m.source))
+  const facts = element('dl', undefined, 'measured-facts')
+  const add = (k: string, v: string) => { const row = element('div'); row.append(element('dt', k), element('dd', v)); facts.append(row) }
+  if (m.chars !== undefined) add('손님이 읽는 글자', num(m.chars) + '자')
+  if (m.wallMs !== undefined) add('응답까지', seconds(m.wallMs))
+  if (m.attempts !== undefined) add('시도', m.attempts + '번')
+  if (m.estimatedKrw !== undefined) add('모델 비용', '약 ' + num(Math.round(m.estimatedKrw)) + '원')
+  if (m.inputTokens !== undefined) add('토큰 입력·출력·생각', `${num(m.inputTokens)} · ${num(m.outputTokens ?? 0)} · ${num(m.thoughtsTokens ?? 0)}`)
+  add('응답 JSON', (m.responseBytes / 1024).toFixed(1) + 'KB')
+  box.append(facts)
+  if (m.sections?.length) {
+    const details = element('details'); details.append(element('summary', `칸별 글자 수 (${m.sections.length}칸)`))
+    const list = element('ol', undefined, 'section-lengths')
+    for (const s of m.sections) { const li = element('li'); li.append(element('span', s.title), element('b', num(s.chars) + '자')); list.append(li) }
+    details.append(list); box.append(details)
+  }
+  return box
+}
+function drawNumbers() {
+  const subject = catalog.subject
+  const gender = (p: Record<string, unknown>) => (p.gender === 'male' ? '남성' : '여성')
+  get('subject').textContent = `예시 손님은 fixtures의 가상 페르소나 ${subject.main.id}(${subject.main.title}, ${gender(subject.person)})예요. ` +
+    `궁합 상대는 ${subject.partner.id}(${subject.partner.title}, ${gender(subject.partnerPerson)}), 기준 날짜는 ${subject.on}이에요.`
+  const table = element('table', undefined, 'numbers')
+  const head = element('tr')
+  for (const h of ['테마', '캐릭터', '길이', '글자 수', '응답까지', '시도', '모델 비용', '출처']) head.append(element('th', h))
+  const thead = element('thead'); thead.append(head)
+  const tbody = element('tbody')
+  for (const row of catalog.measurements) {
+    const m = row.measured, tr = element('tr')
+    const book = catalog.books.find(b => b.id === row.id), voice = catalog.characters.find(c => c.id === row.persona)
+    const link = element('a', book?.title ?? row.id); link.href = `?theme=${row.id}&persona=${row.persona}&edition=${row.edition}#studio`
+    const first = element('td'); first.append(link); tr.append(first)
+    for (const v of [voice?.name ?? row.persona, row.edition === 'full' ? '본편' : '미리보기', m.chars !== undefined ? num(m.chars) : '-', m.wallMs !== undefined ? seconds(m.wallMs) : '-', m.attempts !== undefined ? String(m.attempts) : '-', m.estimatedKrw !== undefined ? num(Math.round(m.estimatedKrw)) + '원' : '-', m.source === 'gemini' ? '실측' : m.source]) tr.append(element('td', v))
+    tbody.append(tr)
+  }
+  table.append(thead, tbody)
+  const wrap = element('div', undefined, 'table-scroll'); wrap.tabIndex = 0; wrap.append(table)
+  get('numbers').replaceChildren(wrap)
 }
 function drawBooks(books: Book[]) {
   get('books').replaceChildren(...books.map(b => {
@@ -74,6 +124,7 @@ function pick() { history.pushState(null, '', address()); void load() }
 function readingPanel(example: Example) {
   const r = example.response.reading
   const main = element('article', undefined, 'reading-paper')
+  panel.append(measuredStrip(example.measured))
   main.append(element('small', '가상 손님의 풀이 예시'), element('h4', 'intro' in r ? r.intro : r.line))
   if ('summary' in r) main.append(element('p', r.summary))
   if ('sections' in r && r.sections) {
@@ -142,6 +193,7 @@ async function init() {
   catalog = await json<Catalog>('/catalog.json')
   get('count').textContent = `테마·풀이 ${catalog.books.length}종　/　캐릭터 ${catalog.characters.length}명`
   drawBooks(catalog.books)
+  drawNumbers()
   catalog.books.forEach(b => bookSelect.add(new Option(b.title, b.id)))
   catalog.characters.forEach(c => voiceSelect.add(new Option(c.name, c.id)))
   selectFromURL()
@@ -160,7 +212,7 @@ async function init() {
   })
   window.addEventListener('popstate', () => { selectFromURL(); void load() })
   await Promise.all([drawCharacters(), load()])
-  if (location.hash && ['#studio', '#characters', '#shelf'].includes(location.hash)) get(location.hash.slice(1)).scrollIntoView()
+  if (location.hash && ['#studio', '#characters', '#shelf', '#lengths'].includes(location.hash)) get(location.hash.slice(1)).scrollIntoView()
 }
 void init().catch(() => {
   get('voices').replaceChildren('도감 자료를 불러오지 못했어요. ', retry(() => location.reload()))

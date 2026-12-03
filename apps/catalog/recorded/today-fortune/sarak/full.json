@@ -1,0 +1,162 @@
+{
+  "recordedAt": "2026-12-03T19:01:31.449Z",
+  "versions": {
+    "CALC_VERSION": "4",
+    "ENGINE": "manseryeok@2.0.0",
+    "PROMPT_VERSION": "9",
+    "DAILY_PROMPT_VERSION": "daily-1",
+    "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
+    "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
+  },
+  "path": "/v1/readings/today-fortune",
+  "input": {
+    "persona": "sarak",
+    "preview": false,
+    "on": "2026-12-04",
+    "person": {
+      "date": "2000-01-26",
+      "calendar": "lunar"
+    },
+    "schedule": "rest"
+  },
+  "status": 200,
+  "wallMs": 7490,
+  "response": {
+    "cache": "miss",
+    "attempts": 1,
+    "usage": {
+      "inputTokens": 694,
+      "outputTokens": 220,
+      "thoughtsTokens": 671,
+      "estimatedTokens": false,
+      "estimatedKrw": 10.81,
+      "latencyMs": 7483
+    },
+    "reading": {
+      "line": "단단한 흙에 맑은 물이 스며들어 마음이 부드럽게 풀리는 날이에요.",
+      "body": "흙의 기운이 두터운 날에 물의 기운이 넉넉하게 찾아왔어요. 마른 땅에 단비가 내리듯, 그동안 쌓였던 긴장이 천천히 풀리며 편안한 휴식을 누리기 좋은 흐름이에요. 다만 물 기운이 한꺼번에 들어오면 흙이 쉽게 흐트러질 수 있어, 아무 계획 없이 시간만 보내다 보면 오히려 몸이 무거워질 수 있어요. 따뜻한 불의 기운을 살짝 곁들이듯 몸을 포근하게 감싸주고, 조용한 공간에서 숨을 고르며 쉼의 중심을 잡아가면 좋아요.",
+      "action": "따뜻한 차를 한 잔 우려내어 두 손으로 감싸 쥐고, 천천히 마시며 쉬면 좋아요.",
+      "basis": "내 일간 戊(무) · 토 / 오늘 일진 壬子(임자) · 천간 수, 지지 수",
+      "sections": [
+        {
+          "id": "body",
+          "title": "오늘의 흐름",
+          "body": "흙의 기운이 두터운 날에 물의 기운이 넉넉하게 찾아왔어요. 마른 땅에 단비가 내리듯, 그동안 쌓였던 긴장이 천천히 풀리며 편안한 휴식을 누리기 좋은 흐름이에요. 다만 물 기운이 한꺼번에 들어오면 흙이 쉽게 흐트러질 수 있어, 아무 계획 없이 시간만 보내다 보면 오히려 몸이 무거워질 수 있어요. 따뜻한 불의 기운을 살짝 곁들이듯 몸을 포근하게 감싸주고, 조용한 공간에서 숨을 고르며 쉼의 중심을 잡아가면 좋아요."
+        },
+        {
+          "id": "action",
+          "title": "오늘 해볼 일",
+          "body": "따뜻한 차를 한 잔 우려내어 두 손으로 감싸 쥐고, 천천히 마시며 쉬면 좋아요."
+        }
+      ]
+    },
+    "requestId": "e3bbfa8f-3443-44c3-a507-790ba424c462",
+    "theme": "today-fortune",
+    "title": "오늘의 운세",
+    "on": "2026-12-04",
+    "preview": false,
+    "persona": "sarak",
+    "provider": "gemini",
+    "model": "gemini-4-hydrogen",
+    "sample": false,
+    "charts": [
+      {
+        "pillars": {
+          "year": {
+            "ko": "경진",
+            "hanja": "庚辰",
+            "stem": {
+              "ko": "경",
+              "hanja": "庚",
+              "element": "금",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "비견"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무인",
+            "hanja": "戊寅",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "인",
+              "hanja": "寅",
+              "element": "목",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "비견",
+              "branch": "편관"
+            },
+            "stage": "장생"
+          },
+          "day": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "정인"
+            },
+            "stage": "제왕"
+          },
+          "hour": null
+        },
+        "elements": {
+          "목": 1,
+          "화": 1,
+          "토": 3,
+          "금": 1,
+          "수": 0
+        },
+        "caveats": [
+          "태어난 시간을 몰라 12:00으로 연·월·일주를 잡고 시주는 비웠다.",
+          "출생지를 받지 않아 진태양시 보정을 하지 않았다."
+        ],
+        "uncertain": []
+      }
+    ],
+    "today": {
+      "pillar": {
+        "hanja": "壬子",
+        "ko": "임자",
+        "stem": {
+          "hanja": "壬",
+          "ko": "임",
+          "element": "수"
+        },
+        "branch": {
+          "hanja": "子",
+          "ko": "자",
+          "element": "수"
+        }
+      },
+      "element": "수"
+    }
+  }
+}
