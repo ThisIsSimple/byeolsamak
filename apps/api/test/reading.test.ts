@@ -185,7 +185,7 @@ describe('guest placeholder', () => {
     expect(second.reading.summary).not.toContain('윤슬')
     expect(second.reading.factLine.startsWith('바람 사주')).toBe(true)
     // 긴 본편은 조각마다 따로 저장한다. 저장된 값에는 닉네임도 생년월일도 없다.
-    expect(cache.values).toHaveLength(3)
+    expect(cache.values).toHaveLength(4)
     for (const value of cache.values) {
       expect(value).not.toContain('윤슬')
       expect(value).not.toContain('1995')
@@ -196,8 +196,8 @@ describe('guest placeholder', () => {
     expect((await run({ provider, cache, theme: 'new-year-2027', preview: false, charts: [calculateChart({ ...request, date: '1995-03-16' })] })).cache).toBe('miss')
     expect((await run({ provider, cache, theme: 'natal', preview: false, charts: [chart] })).cache).toBe('miss')
     expect((await run({ provider, cache, theme: 'new-year-2027', charts: [chart] })).cache).toBe('miss')
-    // 신년운세 본편 3조각 × 명식 2개, 타고난 사주 본편 2조각(달 표가 없다), 미리보기 1.
-    expect(new Set(cache.keys).size).toBe(9)
+    // 신년운세 본편 4조각 × 명식 2개, 타고난 사주 본편 3조각(달 표가 없다), 미리보기 1.
+    expect(new Set(cache.keys).size).toBe(12)
   })
 
   it('serves a reading when the cache throws', async () => {

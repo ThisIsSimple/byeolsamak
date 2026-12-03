@@ -235,16 +235,32 @@ export function hasMonths(theme: ThemeId | 'compatibility'): boolean {
  * 긴 본편은 opening(여는 말·총평·타고난 결·행운), areas(영역 칸), months(열두 달·좋은 때)로 나눠 동시에 부른다.
  * 한 번에 받으면 시한(45초)에 닿고, 나누면 조각마다 지금의 본편 한 건과 비슷한 시간이 든다.
  */
-export type PartId = 'whole' | 'opening' | 'areas' | 'months'
+export type AreasPartId = 'areas-a' | 'areas-b'
+export type PartId = 'whole' | 'opening' | AreasPartId | 'months'
 
+/**
+ * 영역 칸은 두 조각으로 나눠 받는다. 한 조각으로 받으면 15~25초가 걸려, 한 번 거절되어 다시 받을 때 시한에 닿았다.
+ * 순서는 풀이의 칸 순서다(mergeParts가 이 순서로 잇는다).
+ */
 export function partsOf(theme: ThemeId | 'compatibility', preview: boolean, long = true): PartId[] {
   if (!long || preview || theme === 'compatibility' || !THEMES[theme].areas) return ['whole']
-  return hasMonths(theme) ? ['opening', 'areas', 'months'] : ['opening', 'areas']
+  return hasMonths(theme) ? ['opening', 'areas-a', 'areas-b', 'months'] : ['opening', 'areas-a', 'areas-b']
+}
+
+export function isAreasPart(part: PartId): part is AreasPartId {
+  return part === 'areas-a' || part === 'areas-b'
 }
 
 export function areasOf(theme: ThemeId, minor: boolean): Area[] {
   const found = THEMES[theme]
   return (minor ? found.childAreas : undefined) ?? found.areas ?? []
+}
+
+/** 그 영역 조각이 쓰는 칸. 앞 조각이 앞쪽 절반(홀수면 하나 더)이다. */
+export function areasOfPart(theme: ThemeId, minor: boolean, part: AreasPartId): Area[] {
+  const all = areasOf(theme, minor)
+  const cut = Math.ceil(all.length / 2)
+  return part === 'areas-a' ? all.slice(0, cut) : all.slice(cut)
 }
 
 /** 서버가 id와 제목을 붙이는 칸. */
@@ -294,7 +310,7 @@ export const CHILD_INSTRUCTIONS: Partial<Record<ThemeId, string>> = {
 export function outputTokenLimit(theme: ThemeId | 'compatibility', preview: boolean, part: PartId = 'whole'): number {
   if (preview) return 4096
   if (part === 'opening') return 6144
-  if (part === 'areas') return 10240
+  if (isAreasPart(part)) return 8192
   if (part === 'months') return 10240
   if (hasMonths(theme)) return 8192
   return 6144

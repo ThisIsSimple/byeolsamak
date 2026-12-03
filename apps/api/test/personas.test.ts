@@ -36,11 +36,11 @@ const other = { ...person, nickname: '별', gender: 'male', date: '1990-05-15' }
 const child = { ...person, nickname: '콩', date: '2016-07-02' } as const
 
 /**
- * 기본 풀이(여울이)의 프롬프트 묶음의 해시. 프롬프트 v7(긴 본편의 조각 포함)의 buildMessages·promptContext 출력이다.
+ * 기본 풀이(여울이)의 프롬프트 묶음의 해시. 프롬프트 v8(긴 본편의 조각 포함. 영역 칸은 두 조각)의 buildMessages·promptContext 출력이다.
  * 페르소나 코드를 고치다가 기본 풀이의 프롬프트가 한 글자라도 바뀌면 여기서 걸린다.
  * 기본 풀이의 프롬프트를 일부러 고칠 때만(PROMPT_VERSION을 올리면서) 다시 적는다.
  */
-const BASELINE_PROMPTS_SHA256 = '28a64d65b3300abd98bc8bb9be5f9751362d227339d1fe5495ac27e001f134a5'
+const BASELINE_PROMPTS_SHA256 = 'a9bfc686a5e121437e596419594b97cffc03aa7c69301073daa8ab58455a4cce'
 
 function promptCorpus(persona?: 'yeoul'): unknown[] {
   const extra = persona ? { persona } : {}
@@ -431,10 +431,10 @@ describe('cache keys', () => {
     }
     const omitted = await generateReading(args)
     expect(omitted).toMatchObject({ cache: 'miss', persona: 'yeoul' })
-    // 기본 풀이의 본편은 긴 본편이다. natal은 조각이 둘(opening, areas)이라 키도 둘이다.
+    // 기본 풀이의 본편은 긴 본편이다. natal은 조각이 셋(opening, areas-a, areas-b)이라 키도 셋이다.
     const base = [...cache.keys]
-    expect(base).toHaveLength(2)
-    expect(new Set(base).size).toBe(2)
+    expect(base).toHaveLength(3)
+    expect(new Set(base).size).toBe(3)
 
     // persona를 yeoul이라고 적어도 같은 키를 읽는다. 새로 저장하지 않는다.
     const yeoul = await generateReading({ ...args, persona: 'yeoul' })
@@ -445,8 +445,8 @@ describe('cache keys', () => {
     // 사락의 본편은 한 번에 받는다(조각이 하나). 키는 기본 풀이의 어느 것과도 다르다.
     const sarak = await generateReading({ ...args, persona: 'sarak' })
     expect(sarak).toMatchObject({ cache: 'miss', persona: 'sarak' })
-    expect(cache.keys.length).toBe(3)
-    expect(base).not.toContain(cache.keys[2])
+    expect(cache.keys.length).toBe(4)
+    expect(base).not.toContain(cache.keys[3])
     expect(sarak.reading.keywords).toBeUndefined()
     expect(sarak.reading.sections.every((section) => section.basis === undefined)).toBe(true)
     expect((await generateReading({ ...args, persona: 'sarak' })).cache).toBe('hit')

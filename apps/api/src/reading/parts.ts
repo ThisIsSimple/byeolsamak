@@ -3,7 +3,7 @@ import { partSchema, type AreaBlock, type MonthsPart, type OpeningPart, type Rea
 import {
   NATAL_SECTION,
   TIMING_SECTION,
-  areasOf,
+  areasOfPart,
   outputTokenLimit,
   partsOf,
   type PartId,
@@ -43,7 +43,7 @@ function lifter(theme: ThemeId | 'compatibility', part: PartId, minor: boolean):
       return { months, sections: [{ ...TIMING_SECTION, ...timing }] }
     }
   }
-  const areas = areasOf(theme, minor)
+  const areas = areasOfPart(theme, minor, part)
   return (value) => {
     const blocks = value as Record<string, AreaBlock>
     return {
@@ -53,9 +53,13 @@ function lifter(theme: ThemeId | 'compatibility', part: PartId, minor: boolean):
   }
 }
 
-/** 조각을 계획한 순서대로 이어 붙인다. 칸(sections)은 순서대로 잇고 나머지는 그 조각의 값을 쓴다. */
+/** 조각을 계획한 순서대로 이어 붙인다. 칸(sections)과 점수(scores)는 순서대로 잇고 나머지는 그 조각의 값을 쓴다. */
 export function mergeParts(parts: ReadingPart[]): Reading {
   const merged: ReadingPart = {}
-  for (const part of parts) Object.assign(merged, part, { sections: [...(merged.sections ?? []), ...(part.sections ?? [])] })
+  for (const part of parts) {
+    const sections = [...(merged.sections ?? []), ...(part.sections ?? [])]
+    const scores = [...(merged.scores ?? []), ...(part.scores ?? [])]
+    Object.assign(merged, part, { sections }, scores.length > 0 ? { scores } : {})
+  }
   return merged as Reading
 }

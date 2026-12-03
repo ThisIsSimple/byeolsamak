@@ -8,7 +8,7 @@ import type { PromptContext } from '../reading/prompts.js'
 import { displayTitle, luckyFor, scoresFor } from '../reading/sample.js'
 import { draftSarakReading } from '../reading/sarak-sample.js'
 import type { AreaBlock, MonthsPart, OpeningPart, Reading } from '../reading/schema.js'
-import { areasOf, hasMonths } from '../reading/themes.js'
+import { areasOf, areasOfPart, hasMonths, isAreasPart, type AreasPartId } from '../reading/themes.js'
 import type { LlmProvider, LlmRequest, LlmResponse } from './types.js'
 
 const MONTH_KEYWORDS = [
@@ -56,7 +56,7 @@ type Envelope = PromptContext
 /** 조각에 맞는 JSON. whole이면 풀이 한 건, 긴 본편이면 그 조각의 모양이다(schema.ts의 partSchema). */
 export function renderMockPart(input: Envelope): unknown {
   if (input.part === 'opening') return openingPart(input)
-  if (input.part === 'areas') return areasPart(input)
+  if (isAreasPart(input.part)) return areasPart(input, input.part)
   if (input.part === 'months') return monthsPart(input)
   return renderMockReading(input)
 }
@@ -99,18 +99,20 @@ function openingPart(input: Envelope): OpeningPart {
   }
 }
 
-function areasPart(input: Envelope): Record<string, AreaBlock> {
+function areasPart(input: Envelope, part: AreasPartId): Record<string, AreaBlock> {
   const primary = input.charts[0]
   if (input.theme === 'compatibility') throw new Error('mock provider: 궁합에는 영역 조각이 없습니다.')
-  const areas = areasOf(input.theme, readingIsMinor(input.charts))
+  const minor = readingIsMinor(input.charts)
+  const every = areasOf(input.theme, minor)
+  const areas = areasOfPart(input.theme, minor, part)
   const base = 42 + primary.elements.화 * 6 + primary.elements.목 * 3
   return Object.fromEntries(
-    areas.map((area, index) => [
+    areas.map((area) => [
       area.id,
       {
         basis: basisOf(primary),
         body: pad(`${area.title} 칸은 일간 ${primary.pillars.day.stem.ko}와 2027 세운 ${primary.fortune2027.pillarHanja}를 근거로 봐요.`, 230),
-        score: Math.max(0, Math.min(100, base + index * 7 - 6)),
+        score: Math.max(0, Math.min(100, base + every.indexOf(area) * 7 - 6)),
         note: `${area.title} 칸의 점수는 표면 오행 개수로 정한 예시예요.`,
       },
     ]),

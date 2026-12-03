@@ -695,7 +695,7 @@ describe('daily prompt and cache key', () => {
     // 일일 풀이는 자기 버전만 쓴다. 이 값들을 올리면 주제 풀이의 캐시 키와 스테이징 골든이 같이 바뀐다.
     expect({ CALC_VERSION, PROMPT_VERSION, SANDBOX_TEMPLATE_VERSION, DAILY_PROMPT_VERSION }).toEqual({
       CALC_VERSION: '3',
-      PROMPT_VERSION: '7',
+      PROMPT_VERSION: '8',
       SANDBOX_TEMPLATE_VERSION: 'sandbox-1',
       DAILY_PROMPT_VERSION: 'daily-1',
     })
