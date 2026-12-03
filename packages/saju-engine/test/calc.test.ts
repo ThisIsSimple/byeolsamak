@@ -188,6 +188,12 @@ describe('calculateChart', () => {
     expect(chart.pillars.day.stem.hanja).toBe('乙')
     expect(chart.tenGods2027.seun).toEqual({ stem: '식신', branch: '편재' })
     expect(chart.tenGods2027.beforeLichun).toEqual({ stem: '상관', branch: '식신' })
+    // 2026년 12월 하순이 드는 자월(庚子). 乙 일간에게 庚은 정관, 子(본기 癸)는 편인이다.
+    expect(chart.fortune2027.previousJeol.pillarHanja).toBe('庚子')
+    expect(chart.tenGods2027.previousJeol).toEqual({ stem: '정관', branch: '편인' })
+    // 2027년 1월의 대부분인 축월(辛丑). 辛은 편관, 丑(본기 己)은 편재다.
+    expect(chart.fortune2027.beforeLichun.pillarHanja).toBe('辛丑')
+    expect(chart.tenGods2027.beforeLichunMonth).toEqual({ stem: '편관', branch: '편재' })
     expect(chart.tenGods2027.months).toHaveLength(12)
     // 壬寅: 壬(양수)은 정인, 寅(甲 양목)은 겁재. 癸卯: 癸는 편인, 卯(乙)는 비견.
     expect(chart.tenGods2027.months[0]).toEqual({ term: '입춘', hanja: '壬寅', stem: '정인', branch: '겁재' })

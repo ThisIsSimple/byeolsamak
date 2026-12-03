@@ -233,8 +233,12 @@ export interface Chart {
   tenGods2027: {
     /** 丁未(입춘 이후). */
     seun: { stem: string; branch: string }
-    /** 丙午(입춘 전). */
+    /** 丙午(입춘 전). 세운이다. */
     beforeLichun: { stem: string; branch: string }
+    /** fortune2027.previousJeol의 월운(2026 대설부터 2027 소한 전까지의 자월). 2026년 12월 하순과 2027년 1월 초가 여기 든다. */
+    previousJeol: { stem: string; branch: string }
+    /** fortune2027.beforeLichun의 월운(소한부터 입춘 전까지의 축월). 2027년 1월의 대부분이다. */
+    beforeLichunMonth: { stem: string; branch: string }
     /** fortune2027.months와 같은 순서의 12절월. */
     months: Array<{ term: string; hanja: string; stem: string; branch: string }>
   }
@@ -459,6 +463,8 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
     tenGods2027: {
       seun: tenGodOf(fortune2027.pillarKo),
       beforeLichun: tenGodOf(fortune2027.beforeLichun.yearKo),
+      previousJeol: tenGodOf(fortune2027.previousJeol.pillarKo),
+      beforeLichunMonth: tenGodOf(fortune2027.beforeLichun.pillarKo),
       months: fortune2027.months.map((month) => ({ term: month.term, hanja: month.pillarHanja, ...tenGodOf(month.pillarKo) })),
     },
   }
