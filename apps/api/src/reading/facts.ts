@@ -137,7 +137,7 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
       `전제: ${chart.options.trueSolarTime ? '진태양시' : '표준시'} 보정으로 자정을 넘어, 일주는 태어난 날의 ${chart.clock.dayShift < 0 ? '전날' : '다음 날'} 기준이다.`,
     )
   }
-  if (chart.input.birthplace.source === 'default-seoul') lines.push('전제: 출생지 경도를 몰라 서울 경도로 잡았다.')
+  if (chart.input.birthplace?.source === 'default-seoul') lines.push('전제: 출생지 경도를 몰라 서울 경도로 잡았다.')
   const boundary = chart.boundary
   if (boundary && chart.uncertain.length > 0) {
     const yearToo = chart.uncertain.includes('year')

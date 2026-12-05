@@ -29,10 +29,9 @@ export function normalizeInput(material: Pick<SeedMaterial, 'persons' | 'options
       isLeapMonth: person.isLeapMonth === true,
       date: person.date.trim(),
       time: person.time === null ? null : person.time.trim(),
-      birthplace: {
-        name: person.birthplace.name.trim(),
-        longitude: person.birthplace.longitude ?? null,
-      },
+      birthplace: person.birthplace
+        ? { name: person.birthplace.name.trim(), longitude: person.birthplace.longitude ?? null }
+        : null,
     })),
     options: {
       trueSolarTime: material.options?.trueSolarTime ?? null,

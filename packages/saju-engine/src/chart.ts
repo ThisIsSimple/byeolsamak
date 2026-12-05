@@ -85,7 +85,8 @@ export interface BirthRequest {
   date: string
   /** HH:mm, or null when the birth time is unknown. */
   time: string | null
-  birthplace: { name: string; longitude?: number }
+  /** 없으면 진태양시 보정을 하지 않는다(동경 135도 평균시, 과거 표준시·서머타임은 반영). */
+  birthplace?: { name: string; longitude?: number }
 }
 
 export interface CalcOptions {
@@ -164,7 +165,8 @@ export interface Chart {
     isLeapMonth: boolean
     date: string
     time: string | null
-    birthplace: { name: string; longitude: number; source: LongitudeSource }
+    /** 출생지를 받지 않았으면 null이고, 진태양시 보정을 하지 않았다. */
+    birthplace: { name: string; longitude: number; source: LongitudeSource } | null
   }
   options: {
     trueSolarTime: boolean
@@ -486,7 +488,6 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
   const { solarDate, lunarDate, instantMs, solarTime, dayShift, resolved, elements } = core
   const { year, month, day, hour } = core.pillars
   const timeKnown = request.time !== null
-  if (!place) throw new ChartError('출생지를 읽지 못했습니다.')
   const luck = raw.luckPillars
   if (!luck) throw new ChartError('대운을 계산하지 못했습니다.')
 
@@ -530,7 +531,10 @@ export function calculateChart(request: BirthRequest, options: CalcOptions = {})
       isLeapMonth: request.calendar === 'lunar' && request.isLeapMonth === true,
       date: request.date,
       time: request.time,
-      birthplace: { name: request.birthplace.name, longitude: place.longitude, source: place.source },
+      birthplace:
+        place && request.birthplace
+          ? { name: request.birthplace.name, longitude: place.longitude, source: place.source }
+          : null,
     },
     options: {
       trueSolarTime,

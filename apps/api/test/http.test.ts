@@ -1,4 +1,11 @@
-import { dailyReadingResponseSchema, errorResponseSchema, healthResponseSchema, readingResponseSchema, themesResponseSchema } from '@byeolsamak/contracts'
+import {
+  dailyReadingResponseSchema,
+  errorResponseSchema,
+  healthResponseSchema,
+  manseResponseSchema,
+  readingResponseSchema,
+  themesResponseSchema,
+} from '@byeolsamak/contracts'
 import { describe, expect, it } from 'vitest'
 import { createApp } from '../src/api/app.js'
 import { signLiveApiKey } from '../src/auth/live.js'
@@ -84,6 +91,59 @@ describe('input range', () => {
       // 무엇이 틀렸는지만 말한다. 받은 날짜나 바꿔 본 양력 날짜를 되풀이하지 않는다.
       expect(text, text).not.toMatch(/\d{4}-\d{2}-\d{2}: |1800|2300|2028|2021년|2024년/)
     }
+  })
+})
+
+describe('birthplace is optional', () => {
+  const NO_PLACE = '출생지를 받지 않아 진태양시 보정을 하지 않았다.'
+  // 양력 1995-06-15 13:10. 서울 진태양시면 12:37 午시(丙午), 출생지가 없으면 13:10 未시(丁未).
+  const person = { nickname: '모래', gender: 'female', calendar: 'solar', date: '1995-06-15', time: '13:10' }
+  const seoul = { ...person, birthplace: { name: '서울' } }
+  const send = (app: ReturnType<typeof makeApp>, path: string, payload: unknown) =>
+    app.request(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload) })
+
+  it('reads a theme without true solar time when the birthplace is missing', async () => {
+    const app = makeApp()
+    const response = await send(app, '/v1/readings/natal', { person, preview: true })
+    expect(response.status).toBe(200)
+    const json = readingResponseSchema.parse(await response.json())
+    expect(json.charts[0].pillars.hour?.hanja).toBe('丁未')
+    expect(json.charts[0].caveats).toContain(NO_PLACE)
+    expect(json.charts[0].uncertain).toEqual([])
+    const withPlace = readingResponseSchema.parse(await (await send(app, '/v1/readings/natal', { person: seoul, preview: true })).json())
+    expect(withPlace.charts[0].pillars.hour?.hanja).toBe('丙午')
+    expect(withPlace.charts[0].caveats ?? []).not.toContain(NO_PLACE)
+  })
+
+  it('takes compatibility with one or both birthplaces missing', async () => {
+    const app = makeApp()
+    for (const [personA, personB] of [
+      [person, seoul],
+      [seoul, person],
+      [person, person],
+    ]) {
+      const response = await send(app, '/v1/readings/compatibility', { personA, personB, preview: true })
+      expect(response.status).toBe(200)
+      const json = readingResponseSchema.parse(await response.json())
+      expect(json.charts.map((chart) => chart.pillars.hour?.hanja)).toEqual([personA, personB].map((p) => ('birthplace' in p ? '丙午' : '丁未')))
+    }
+  })
+
+  it('computes 만세력 without a birthplace', async () => {
+    const app = makeApp()
+    const { nickname: _nickname, ...anonymous } = person
+    const response = await send(app, '/v1/manse', { person: anonymous, on: '2026-12-05' })
+    expect(response.status).toBe(200)
+    const json = manseResponseSchema.parse(await response.json())
+    expect(json.charts[0].pillars.hour?.hanja).toBe('丁未')
+    expect(json.charts[0].caveats).toContain(NO_PLACE)
+  })
+
+  it('still rejects a birthplace without a name', async () => {
+    const app = makeApp()
+    const response = await send(app, '/v1/readings/natal', { person: { ...person, birthplace: { longitude: 126.978 } }, preview: true })
+    expect(response.status).toBe(400)
+    expect(errorResponseSchema.parse(await response.json()).error.code).toBe('invalid_input')
   })
 })
 
