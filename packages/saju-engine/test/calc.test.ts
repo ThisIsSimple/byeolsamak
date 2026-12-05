@@ -345,8 +345,32 @@ describe('calculateChart', () => {
   it('falls back to Seoul when the place has no longitude', () => {
     const base = toRequest(personas[0])
     const chart = calculateChart({ ...base, birthplace: { name: '없는동네' } })
-    expect(chart.input.birthplace.longitude).toBe(126.978)
-    expect(chart.input.birthplace.source).toBe('default-seoul')
+    expect(chart.input.birthplace?.longitude).toBe(126.978)
+    expect(chart.input.birthplace?.source).toBe('default-seoul')
+  })
+
+  it('reads the 135°E clock without true solar time when no birthplace is given', () => {
+    // 서울 진태양시로는 12:37 午시, 출생지가 없으면 벽시계 13:10 그대로 未시다.
+    const base = { ...toRequest(personas[0]), calendar: 'solar' as const, isLeapMonth: false, date: '1995-06-15', time: '13:10' }
+    const { birthplace: _dropped, ...noPlace } = base
+    const chart = calculateChart(noPlace)
+    expect(chart.input.birthplace).toBeNull()
+    expect(chart.options.trueSolarTime).toBe(false)
+    expect(chart.meanSolar).toBeNull()
+    expect(chart.clock.solarTime).toBe('1995-06-15 13:10')
+    expect(chart.pillars.hour?.hanja).toBe('丁未')
+    expect(chart.caveats).toContain('출생지를 받지 않아 진태양시 보정을 하지 않았다.')
+    expect(chart.assumptions).toContain('진태양시를 끄고 동경 135도 평균시로 본다.')
+    // 기둥과 대운은 진태양시를 끈 것과 같다.
+    const off = calculateChart({ ...base, birthplace: { name: '서울' } }, { trueSolarTime: false })
+    expect(chart.pillars).toEqual(off.pillars)
+    expect(chart.daeun).toEqual(off.daeun)
+    const seoul = calculateChart({ ...base, birthplace: { name: '서울' } })
+    expect(seoul.pillars.hour?.hanja).toBe('丙午')
+    // 서머타임은 출생지가 없어도 반영한다(1988-07-01 00:30은 UTC+10 → 전날 23:30).
+    const dst = calculateChart({ ...noPlace, date: '1988-07-01', time: '00:30' })
+    expect(dst.clock.utcOffsetMinutes).toBe(600)
+    expect(dst.clock.dayShift).toBe(-1)
   })
 })
 

@@ -248,15 +248,19 @@ describe('sandbox: POST /v1/readings/daily', () => {
     expect(pillarsOf((await json(post('/v1/readings/natal', { person: fullPerson }, headers))).charts[0])).toEqual(['甲戌', '壬申', '乙亥', '癸未'])
   })
 
-  it('keeps gender, nickname, birthplace and time required everywhere else', async () => {
+  it('keeps gender, nickname and time required everywhere else', async () => {
     const headers = await demo()
-    for (const key of ['gender', 'nickname', 'birthplace', 'time'] as const) {
+    for (const key of ['gender', 'nickname', 'time'] as const) {
       const { [key]: _dropped, ...person } = fullPerson
       await expectError(post('/v1/readings/natal', { person }, headers), 400, 'invalid_input')
       await expectError(post('/v1/readings/new-year-2027', { person, preview: true }, headers), 400, 'invalid_input')
       await expectError(post('/v1/readings/compatibility', { personA: person, personB: fullPerson }, headers), 400, 'invalid_input')
       await expectError(post('/v1/readings/compatibility', { personA: fullPerson, personB: person }, headers), 400, 'invalid_input')
     }
+    // 출생지는 어느 경로에서나 선택이다. 없으면 진태양시 보정이 없다.
+    const { birthplace: _place, ...noPlace } = fullPerson
+    expect((await post('/v1/readings/natal', { person: noPlace }, headers)).status).toBe(200)
+    expect((await post('/v1/readings/compatibility', { personA: noPlace, personB: fullPerson }, headers)).status).toBe(200)
     // hourBranch는 일일 경로에서만 time을 대신한다.
     const { time: _time, ...noTime } = fullPerson
     await expectError(post('/v1/readings/natal', { person: { ...noTime, hourBranch: '未' } }, headers), 400, 'invalid_input')

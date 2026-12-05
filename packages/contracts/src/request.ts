@@ -15,10 +15,13 @@ export const personSchema = z.object({
   isLeapMonth: z.boolean().optional(),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, '날짜는 YYYY-MM-DD'),
   time: z.string().regex(/^\d{2}:\d{2}$/, '시간은 HH:mm').nullable(),
-  birthplace: z.object({
-    name: plainText(40),
-    longitude: z.number().gte(-180).lte(180).optional(),
-  }),
+  /** 선택. 없으면 진태양시 보정을 하지 않는다(동경 135도 평균시. 과거 표준시·서머타임은 반영한다). */
+  birthplace: z
+    .object({
+      name: plainText(40),
+      longitude: z.number().gte(-180).lte(180).optional(),
+    })
+    .optional(),
 })
 
 export const optionsSchema = z
@@ -53,7 +56,7 @@ export const compatibilityBodySchema = z.object({
 export const HOUR_BRANCHES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'] as const
 
 /**
- * 일일 풀이(`POST /v1/readings/daily`)의 사람. 이 경로에서만 `nickname`, `gender`, `birthplace`가 선택이다.
+ * 일일 풀이(`POST /v1/readings/daily`)의 사람. 이 경로에서만 `nickname`, `gender`가 선택이다(`birthplace`는 모든 경로에서 선택).
  * - `gender`: 받아도 대운을 계산하지 않는다(일일 풀이에는 대운이 없다).
  * - `birthplace`가 없으면 진태양시 보정을 하지 않는다.
  * - `hourBranch`: 시진, 또는 모르면 null. `time` 대신 보낸다. 칸이 있으면(null 포함) `time`보다 먼저다.
@@ -105,7 +108,7 @@ export const todayScoreBodySchema = z.object({
 })
 
 /**
- * 만세력(`POST /v1/manse`). 계산만 한다(모델 없음). 닉네임은 선택이다. 대운 방향 때문에 성별은 필수다.
+ * 만세력(`POST /v1/manse`). 계산만 한다(모델 없음). 닉네임과 출생지는 선택이다. 대운 방향 때문에 성별은 필수다.
  * `on`은 세운 10년과 월운 12달의 기준 날짜다. 없으면 서버의 오늘(한국 날짜)이다.
  */
 export const manseBodySchema = z.object({
