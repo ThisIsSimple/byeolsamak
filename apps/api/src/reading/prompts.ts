@@ -12,7 +12,9 @@ import {
   configuredSections,
   hasChristmas,
   isAreasPart,
+  longThemeOf,
   longWording,
+  openingSectionOf,
   partsOf,
   type Area,
   type PartId,
@@ -210,7 +212,7 @@ function userPrompt(input: PromptInput): string {
     ...(writesIntro && voice.scene ? ['[장면]', sceneFor(input)] : []),
     ...(voice.moments && moments.length > 0 ? ['[자리]', moments.join(' / ')] : []),
     '[사실]',
-    ...input.charts.map((chart, index) => chartFacts(chart, labels[index], options)),
+    ...input.charts.map((chart, index) => chartFacts(chart, labels[index], { ...options, lucky: index === 0 })),
     ...(input.theme === 'compatibility' ? [pairFacts(calculatePair(input.charts[0], input.charts[1]), input.preview)] : []),
     ...(writesIntro ? ['[factLine]', guestFactLine(input.charts)] : []),
   ]
@@ -236,13 +238,14 @@ function wholeShape(input: PromptInput, voice: PersonaVoice): string {
     : `본편이다. intro 1~2문장${hint(voice.fullIntroHint)}, summary 2문장, ${sectionRule}, scores 2~3개(note 한 문장), lucky, outro 1~2문장. months는 넣지 않는다.${tail}`
 }
 
-/** 모델에게 말하는 부분의 이름. 영역 칸은 두 조각으로 받지만 풀이에서는 한 부분이라 이름이 같다. */
-const PART_NAMES: Record<Exclude<PartId, 'whole'>, string> = {
-  opening: '여는 부분(여는 말, 총평, 타고난 결, 행운)',
-  'areas-a': '영역별 풀이',
-  'areas-b': '영역별 풀이',
-  months: '열두 달',
+/** 모델에게 말하는 부분의 이름. 영역 칸은 두 조각으로 받지만 풀이에서는 한 부분이라 이름이 같다. 여는 부분에는 그 주제의 여는 칸 제목(타고난 결, 궁합은 두 사람의 결)이 든다. */
+function partName(theme: ThemeId | 'compatibility', part: Exclude<PartId, 'whole'>): string {
+  if (part === 'opening') return `여는 부분(여는 말, 총평, ${openingSectionOf(theme).title}, 행운)`
+  return part === 'months' ? '열두 달' : '영역별 풀이'
 }
+
+/** 여는 조각의 '타고난 결' 칸의 길이와 쓸 것. 정의에 opening이 없는 주제(다섯 주제)가 쓴다. */
+const NATAL_SHAPE = '6~7문장(400자 이상). 남들이 보는 손님과 손님의 속마음, 힘이 나는 때와 지치는 때를 쓴다.'
 
 /** 단정하는 낱말은 tone.ts가 거절한다. 실측에서 조각 재시도의 대부분이 이 두 낱말이라 조각마다 한 번 더 적는다. */
 const SOFT_ADVICE = '권하는 말은 "~해 보세요", "~하면 좋아요"로 쓰고 "반드시", "무조건"을 쓰지 않는다.'
@@ -250,7 +253,7 @@ const SOFT_ADVICE = '권하는 말은 "~해 보세요", "~하면 좋아요"로 �
 const basisRule = (example: string) =>
   `basis는 그 칸이 기대는 [사실]의 값을 2~3개 골라 ' · '로 이은 한 줄이다. '${example}' 같은 꼴이고 ○ 자리에는 [사실]에 적힌 한글을 그대로 넣는다. 한글로만 쓰고, 문장으로 쓰지 않으며, 40자를 넘기지 않는다. 용어와 간지는 이 줄에만 적는다.`
 
-/** 한 번에 받는 풀이(미리보기, 궁합)의 칸에 붙는 근거 줄. 미리보기의 [사실]에는 대운과 월운이 없어 보기를 짧게 든다. */
+/** 한 번에 받는 풀이(미리보기와 사락의 본편)의 칸에 붙는 근거 줄. 미리보기의 [사실]에는 대운과 월운이 없어 보기를 짧게 든다. */
 const WHOLE_BASIS = basisRule('일간 ○○ · 세운 ○○ 식신')
 
 /** 궁합의 근거 줄. [두 사람 사이]의 값을 고른다. 두 글자는 붙여 쓰지 않고 '·'로 띄운다(붙이면 간지로 읽힌다). */
@@ -261,19 +264,21 @@ const PAIR_BASIS = `${basisRule('일간 ○·○ · 일지 ○·○ 육합')} �
  * 길이는 문장 수와 글자 수를 같이 적는다. 스키마가 아래쪽 길이를 본다(schema.ts).
  */
 function partShape(input: PromptInput, part: Exclude<PartId, 'whole'>, minor: boolean, voice: PersonaVoice): string {
-  const theme = input.theme as ThemeId
-  const all = [...new Set(partsOf(theme, false).flatMap((id) => (id === 'whole' ? [] : [PART_NAMES[id]])))]
+  const theme = input.theme
+  const all = [...new Set(partsOf(theme, false).flatMap((id) => (id === 'whole' ? [] : [partName(theme, id)])))]
   const words = longWording(theme)
-  const basis = basisRule(words.basis)
-  const head = `본편이다. 긴 풀이라 ${all.length}부분(${all.join(' / ')})으로 나눠 쓰고, 지금은 그중 '${PART_NAMES[part]}'만 쓴다. 다른 부분의 몫을 여기서 길게 쓰지 않는다. 길게 쓰되 같은 뜻의 문장을 늘이지 말고, 문장마다 새 모습이나 새 할 일을 담는다.`
+  // 궁합의 근거 줄은 [두 사람 사이]의 관계를 '○·○ 관계' 꼴로 띄워 쓰게 한다(한 번에 받는 궁합과 같은 줄).
+  const basis = theme === 'compatibility' ? PAIR_BASIS : basisRule(words.basis)
+  const opening = longThemeOf(theme)?.opening
+  const head = `본편이다. 긴 풀이라 ${all.length}부분(${all.join(' / ')})으로 나눠 쓰고, 지금은 그중 '${partName(theme, part)}'만 쓴다. 다른 부분의 몫을 여기서 길게 쓰지 않는다. 길게 쓰되 같은 뜻의 문장을 늘이지 말고, 문장마다 새 모습이나 새 할 일을 담는다.`
   if (part === 'opening') {
     return [
       head,
       `- intro: 1~2문장.${voice.fullIntroHint ? ` ${voice.fullIntroHint}.` : ''}`,
       `- keywords: ${words.keywords} 3개. 각각 2~6자의 쉬운 말이다. 한 낱말이거나, 꾸미는 말 하나를 앞에 둔 두 낱말이다. 띄어 쓸 말을 붙여 써서 새 낱말을 만들지 않는다. 용어를 쓰지 않는다.`,
-      `- summary: 총평. 6~8문장, 400~500자. ${words.about}를 쓴다. 첫 두 문장은 손님이 알아볼 모습으로 열고, 열쇠말 셋을 글 안에 한 번씩 녹이며, 끝은 가장 먼저 해 볼 일 한 가지다. 읽는 재료는 ${words.summary}다.`,
-      `- natal: '${NATAL_SECTION.title}' 칸. basis 한 줄과 body 6~7문장(400자 이상). 남들이 보는 손님과 손님의 속마음, 힘이 나는 때와 지치는 때를 쓴다. 읽는 재료는 ${words.natal}다.`,
-      "- lucky: [사실]의 '행운 기준'을 따른다. note는 2~3문장으로 왜 그 색과 물건이 손님에게 어울리는지(모자란 것을 보탠다는 뜻을 쉬운 말로)와 그 물건을 어떻게 곁에 두면 좋은지.",
+      `- summary: 총평. 6~8문장, 400~500자. ${words.about}를 쓴다. 첫 두 문장은 ${words.scene}으로 열고, 열쇠말 셋을 글 안에 한 번씩 녹이며, 끝은 가장 먼저 해 볼 일 한 가지다. 읽는 재료는 ${words.summary}다.`,
+      `- natal: '${opening?.title ?? NATAL_SECTION.title}' 칸. basis 한 줄과 body ${opening?.shape ?? NATAL_SHAPE} 읽는 재료는 ${words.natal}다.`,
+      `- lucky: [사실]의 '행운 기준'을 따른다. note는 2~3문장으로 왜 그 색과 물건이 ${words.luckyWho}에게 어울리는지(모자란 것을 보탠다는 뜻을 쉬운 말로)와 그 물건을 어떻게 곁에 두면 좋은지.`,
       '- outro: 1~2문장.',
       SOFT_ADVICE,
       basis,
@@ -289,7 +294,7 @@ function partShape(input: PromptInput, part: Exclude<PartId, 'whole'>, minor: bo
       `영역별 풀이는 모두 ${everyArea.length}칸(${titles(everyArea)})이고, 여기서는 그중 아래 ${areas.length}칸만 그 키 이름으로 쓴다. 나머지 칸(${titles(others)})은 다른 곳에서 쓰니 그 칸이 다룰 이야기를 여기서 풀지 않는다.`,
       ...areas.map((area) => `- ${area.id}: '${area.title}' 칸. ${area.focus}.`),
       '칸마다 basis 한 줄, body 7~8문장(400자 이상), score(0~100), note 한 문장(점수의 이유를 쉬운 말로).',
-      `body는 손님이 알아볼 모습 2문장 → 왜 그런 사람인지 쉬운 말로 2문장 → ${words.happens} 2문장 → ${words.todo} 한 가지를 구체적으로 2문장의 순서로 쓴다. 칸 옆에 적힌 십신은 읽는 재료다. 그 십신이 [사실]에 없으면 없다는 것이 생활에서 어떻게 드러나는지로 풀이한다.`,
+      `body는 ${words.scene} 2문장 → ${words.why} 2문장 → ${words.happens} 2문장 → ${words.todo} 한 가지를 구체적으로 2문장의 순서로 쓴다. 칸 옆에 적힌 십신은 읽는 재료다. 그 십신이 [사실]에 없으면 없다는 것이 생활에서 어떻게 드러나는지로 풀이한다.`,
       '칸마다 다른 모습을 앞세워 칸끼리 같은 말을 되풀이하지 않게 한다. 점수는 칸끼리 차이가 나게 준다.',
       SOFT_ADVICE,
       basis,

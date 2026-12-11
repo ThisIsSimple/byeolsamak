@@ -46,8 +46,8 @@ SHA-256 캐시 키           계산 버전 + 프롬프트 버전 + 엔진 + 제�
              간지·오행 검사       apps/api/src/reading/claims.ts
              실패하면 이유를 붙여 1번 재시도
 
-긴 본편(주제에 areas가 있는 본편. 지금은 다섯 주제 모두)은 조각으로 나눠 동시에 부른다: opening / areas-a / areas-b / months.
-영역 칸은 두 조각이 절반씩 쓴다. 달 표가 없는 주제(natal, christmas-love)는 months 조각이 없다. 미리보기와 궁합은 한 번에 받는다(whole).
+긴 본편(주제에 areas가 있는 본편. 지금은 다섯 주제와 궁합)은 조각으로 나눠 동시에 부른다: opening / areas-a / areas-b / months.
+영역 칸은 두 조각이 절반씩 쓴다. 달 표가 없는 주제(natal, christmas-love)와 궁합 본편은 months 조각이 없다. 미리보기는 한 번에 받는다(whole).
 조각마다 캐시 키, 스키마, 검사, 재시도가 따로다.   apps/api/src/reading/parts.ts
 ```
 
@@ -107,7 +107,7 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 - 2027년 세는나이가 15세 미만이면 연애, 크리스마스 연애, 돈·일의 투자·계약을 친구·가족·공부·용돈으로 바꾼다. 그 표현이 본문에 남으면 재시도한다.
 - `christmas-love`의 근거는 2027 세운이 아니라 2026년 12월 24·25일이 드는 세운(丙午)과 월운(庚子)이다. `facts.ts`의 `크리스마스` 줄이 엔진 값(`fortune2027.previousJeol`, `tenGods2027`)으로 적는다. 이틀의 일진은 싣지 않고, 이틀의 차이를 간지로 설명하지 않게 한다.
 - 2027 달별 칸은 `keyword`, `score`, `body`다. 본편의 `body`는 4문장(흐름 2문장 + 해 볼 일 2문장)이다. `areas` 없이 한 번에 받는 본편을 새로 만들면 그때는 조언 한 문장이다. 절기와 간지, 십신 이름을 달별 문장에 적지 않는다. 본문은 해요체다. intro는 손님마다 다르게 연다.
-- 긴 본편은 길게 읽어 준다는 것이 상품의 약속이다. 다섯 주제의 본편이 모두 긴 본편이다: 달 표가 있는 `new-year-2027`, `love-2027`, `money-work-2027`은 약 5,000자, `natal`은 약 3,500자, `christmas-love`는 약 3,000자. 조각(`opening`: 여는 말·열쇠말·총평·타고난 결·행운, `areas-a`·`areas-b`: 영역 칸을 절반씩, `months`: 열두 달·좋은 때와 조심할 때)을 동시에 부른다. 달 표가 없는 두 주제는 `months` 조각이 없다. 한 번에 받으면 시한 45초에 닿는다. 칸의 `id`와 제목은 서버가 붙이고, 칸마다 `basis`(근거 한 줄)를 받는다. 스키마는 칸 길이의 아래쪽도 본다. 한 조각이 실패해도 통과한 조각은 캐시에 남아, 다시 부르면 실패한 조각만 새로 받는다. 미리보기와 궁합은 한 번에 받는다. Gemini 실측(2026-12-04, 프롬프트 9, 주제마다 본편 18건)은 지연 중앙값 17~24초, 건당 달 표가 있는 주제 약 155원, 없는 주제 약 90~115원이다. 영역 칸을 한 조각으로 받던 때는 재시도가 든 건이 40초 안팎까지 가서 시한에 닿았다. 두 조각으로 나눈 뒤로는 가장 느린 `months` 조각이 다시 받은 건도 37초 안에 끝났다. 숫자와 실패한 건은 [docs/reading-schema.md](docs/reading-schema.md)의 ‘긴 본편’.
+- 긴 본편은 길게 읽어 준다는 것이 상품의 약속이다. 다섯 주제와 궁합의 본편이 모두 긴 본편이다: 달 표가 있는 `new-year-2027`, `love-2027`, `money-work-2027`은 약 5,000자, `natal`은 약 3,500자, `christmas-love`는 약 3,000자, 궁합은 약 4,000자. 조각(`opening`: 여는 말·열쇠말·총평·타고난 결·행운, `areas-a`·`areas-b`: 영역 칸을 절반씩, `months`: 열두 달·좋은 때와 조심할 때)을 동시에 부른다. 달 표가 없는 두 주제와 궁합은 `months` 조각이 없다. 궁합의 `opening`은 `타고난 결` 대신 `두 사람의 결`(id `people`, 사람마다 따로)을 쓴다. 한 번에 받으면 시한 45초에 닿는다. 칸의 `id`와 제목은 서버가 붙이고, 칸마다 `basis`(근거 한 줄)를 받는다. 스키마는 칸 길이의 아래쪽도 본다. 한 조각이 실패해도 통과한 조각은 캐시에 남아, 다시 부르면 실패한 조각만 새로 받는다. 미리보기는 한 번에 받는다. Gemini 실측(2026-12-04, 프롬프트 9, 주제마다 본편 18건)은 지연 중앙값 17~24초, 건당 달 표가 있는 주제 약 155원, 없는 주제 약 90~115원이다. 영역 칸을 한 조각으로 받던 때는 재시도가 든 건이 40초 안팎까지 가서 시한에 닿았다. 두 조각으로 나눈 뒤로는 가장 느린 `months` 조각이 다시 받은 건도 37초 안에 끝났다. 숫자와 실패한 건은 [docs/reading-schema.md](docs/reading-schema.md)의 ‘긴 본편’.
 - 기본 풀이(여울이)의 본문은 쉬운 말로 쓴 사람 이야기다. 근거(용어와 간지)는 칸마다의 `basis` 한 줄에만 한글로 적고, 본문에는 한자와 사주 용어(일간, 일주, 십신 이름, 세운, 월운, 원국, 오행 등)를 쓰지 않는다. 칸의 첫 문장은 손님이 알아볼 구체적인 모습으로 연다. 그 장면을 고를 일상의 자리는 서버가 손님마다 다른 묶음으로 `[자리]`에 건넨다(`prompts.ts`의 `MOMENTS`). 규칙에 장면이나 문장의 보기를 적으면 모델이 모든 손님에게 그 보기를 옮겨 쓰므로 적지 않는다. 프롬프트의 [사실]도 한글 읽기로만 적고(한자는 `factLine`에만 있다), 십신을 묶음별로 센 `십신 분포` 줄을 서버가 적어 준다. 규칙은 `persona-voice.ts`의 `YEOUL_RULES`, 검사는 `plain.ts`(한자, 좁게 잡은 용어 목록, `basis`에 적힌 한글 간지가 차트에 있는지)다. 용어 목록은 일반어와 겹치는 말(상관, 편인, 연주, 인성, 대운)을 빼고 좁게 둔다. 이 검사는 모델이 쓴 기본 풀이에만 돌고, 사락과 스테이징 샌드박스의 문장 틀은 받지 않는다.
 - 여울이 말투는 intro와 outro에만 둔다. 본문은 해요체의 풀이다. 노란 털, 초록 옷으로 여울이를 그리지 않는다. 화면의 앞 이름은 별사막과 여울이. 여담은 푸터의 시리즈 표기이고, 상품 이름이 아니다. 자세한 말은 [docs/product.md](docs/product.md).
 - 화면의 공개 오리진은 `APP_BASE_URL`이다. 프로덕션 값은 https://byeolsamak.com. API는 https://api.byeolsamak.com 이다. 프로덕션 화면은 같은 출처 `/v1`로 부르고(`apps/web/.env.production`의 `VITE_API_BASE_URL`은 비어 있다), 화면 Worker가 서버 쪽에서 토큰을 붙여 API로 넘긴다. 브라우저에 API 키나 토큰을 두지 않는다. 프로덕션 API의 CORS는 `CORS_ALLOW_ORIGINS`(쉼표 구분)에 적힌 출처만 허용한다. 기본값은 `https://byeolsamak.com,http://localhost:5173,http://127.0.0.1:5173`. 그 밖의 출처에는 CORS 헤더를 붙이지 않는다. `*`는 쓰지 않는다(스테이징 샌드박스만 예외다: 쿠키가 없고 데모 키가 공개라 `*`를 받는다).
@@ -126,7 +126,7 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 4. 프롬프트에 간지를 새로 만들라는 문장을 넣지 않는다. 원국 라벨(연주·월주·일주·시주)은 그 사람의 원국에만 붙인다.
 5. `npm test`와 `LLM_PROVIDER=mock npm run eval`이 통과해야 한다.
 
-궁합은 주제가 아니라 `POST /v1/readings/compatibility`다. 두 차트를 평균내지 않는다. 두 사람 사이의 관계는 `calculatePair()`가 계산해 프롬프트의 `[두 사람 사이]`와 응답의 `pair`에 싣고, 모델은 그 값만 인용한다(근거 줄은 `checkPairClaims`가 본다). 궁합의 프롬프트·검사를 고치면 `COMPATIBILITY_PROMPT_VERSION`(`apps/api/src/version.ts`)만 올리고, `pair.ts`의 규칙을 고치면 `CALC_VERSION`을 올린다. [docs/compatibility-pair.md](docs/compatibility-pair.md).
+궁합은 주제가 아니라 `POST /v1/readings/compatibility`다(`THEME_IDS`에 없다). 본편은 긴 본편이고 칸은 `themes.ts`의 `PAIR_LONG`이 정한다(`longThemeOf('compatibility')`). 두 차트를 평균내지 않는다. 두 사람 사이의 관계는 `calculatePair()`가 계산해 프롬프트의 `[두 사람 사이]`와 응답의 `pair`에 싣고, 모델은 그 값만 인용한다(근거 줄은 `checkPairClaims`가 본다). 궁합의 프롬프트·검사를 고치면 `COMPATIBILITY_PROMPT_VERSION`(`apps/api/src/version.ts`)만 올리고, `pair.ts`의 규칙을 고치면 `CALC_VERSION`을 올린다. [docs/compatibility-pair.md](docs/compatibility-pair.md).
 
 일일 풀이도 주제가 아니라 `POST /v1/readings/daily`다. `THEME_IDS`와 `GET /v1/themes`에 넣지 않는다(화면이 버튼으로 그리지 않는다). 이 경로에서만 `gender`, `nickname`이 선택이고(`birthplace`는 모든 경로에서 선택) `time` 대신 시진(`hourBranch`)을 받는다. 그날의 일진과 오행(`today`)은 `calculateToday()`가, 원국은 `calculateDailyChart()`가 만든다. 대운은 계산하지 않는다. `line` 60자, `body` 200자를 넘으면 자르지 않고 한 번 다시 받고, 또 넘으면 502다. 프롬프트를 고치면 `DAILY_PROMPT_VERSION`(`apps/api/src/version.ts`)만 올린다. 모양은 [docs/reading-schema.md](docs/reading-schema.md).
 
@@ -137,8 +137,8 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 ## 테스트
 
 - `packages/saju-engine/test/calc.test.ts`는 `fixtures/golden.json`과 기둥, 대운 방향, 대운수, 양력 날짜를 비교한다. 진태양시를 끈 경우와 야자시 세 관법도 본다.
-- `apps/api/test/reading.test.ts`는 스키마, 거짓 간지 거절, 재시도 한 번, 두 번째 실패, HTTP, 캐시 히트를 본다. 재시도·시한·캐시 같은 서비스의 동작은 한 번에 받는 풀이(미리보기, 궁합)로 본다. 본편은 조각으로 받으므로 정해 둔 응답 하나로는 통과하지 못한다.
-- `apps/api/test/parts.test.ts`는 긴 본편을 본다: 주제마다 조각이 셋인지 넷인지, 영역 칸이 두 조각에 절반씩 가는지, 조각을 동시에 부르는지, 칸의 순서와 제목, 조각별 재시도, 한 조각이 실패했을 때 나머지가 캐시에 남는지, 어린 손님의 영역 칸과 그 제목에 어른 낱말이 없는지, 주제별 문구, 응답의 `outline`. 다섯 주제 × 어른·어린 손님의 mock 조각이 스키마와 검사를 통과하는지도 여기서 본다.
+- `apps/api/test/reading.test.ts`는 스키마, 거짓 간지 거절, 재시도 한 번, 두 번째 실패, HTTP, 캐시 히트를 본다. 재시도·시한·캐시 같은 서비스의 동작은 한 번에 받는 풀이(미리보기)로 본다. 본편은 조각으로 받으므로 정해 둔 응답 하나로는 통과하지 못한다.
+- `apps/api/test/parts.test.ts`는 긴 본편을 본다: 주제마다 조각이 셋인지 넷인지, 영역 칸이 두 조각에 절반씩 가는지, 조각을 동시에 부르는지, 칸의 순서와 제목, 조각별 재시도, 한 조각이 실패했을 때 나머지가 캐시에 남는지, 어린 손님의 영역 칸과 그 제목에 어른 낱말이 없는지, 주제별 문구, 응답의 `outline`. 다섯 주제와 궁합 × 어른·어린 손님의 mock 조각이 스키마와 검사를 통과하는지도 여기서 본다.
 - `apps/api/test/http.test.ts`는 `/v1`과 `/api/v1` 별칭, 응답이 contracts 스키마와 맞는지, CORS 허용 출처와 거부 출처를 본다. 응답·오류·로그·캐시에 받은 개인 정보가 없는지도 여기서 본다(`personal data`). 응답에 필드를 더하면 이 테스트가 먼저 막는다.
 - `apps/api/test/daily.test.ts`와 `packages/saju-engine/test/daily.test.ts`는 일일 풀이(프로덕션 앱과 샌드박스), 시진으로 세운 시주, 없는 음력 날짜의 400, 일일 풀이의 캐시 키와 골든(`apps/api/fixtures/sandbox-golden-daily.json`)을 본다.
 - `packages/saju-engine/test/manse.test.ts`는 만세력과 오늘의 운세 점수를, `apps/api/test/today-score.test.ts`는 `/v1/manse`·`/v1/readings/today-score`·`/v1/glossary`(응답 모양, 개인 정보, 재시도, 캐시, 인증, 샌드박스, 용어 풀이의 길이·말투·빠진 낱말)를 본다.

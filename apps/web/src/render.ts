@@ -426,8 +426,8 @@ export function renderResult(target: HTMLElement, payload: ReadingResponse, them
     ${summaryHero(headline)}
     ${scoreCard(reading.scores)}
     ${pillarsCard(payload.charts, names)}
-    ${pairCard(payload.pair, names, preview)}
     ${overview}
+    ${pairCard(payload.pair, names, preview)}
     ${sectionCards(beforeMonths, overview ? 1 : 0)}
     ${preview ? lockedCards(theme, payload.title, payload.outline) : full()}
     ${outroBubble(reading.outro)}

@@ -45,9 +45,9 @@ const child = { ...person, nickname: '콩', date: '2016-07-02' } as const
 const BASELINE_PROMPTS_SHA256 = 'cfcecfd8c11aa5817e1f7822bba42aba74e03348c87113c107180d3f7b53804e'
 /**
  * 궁합의 프롬프트 묶음([두 사람 사이] 포함). 궁합의 프롬프트를 일부러 고칠 때만(COMPATIBILITY_PROMPT_VERSION을 올리면서) 다시 적는다.
- * 궁합의 프롬프트는 compatibility-1(공통 규칙은 프롬프트 v10).
+ * 궁합의 프롬프트는 compatibility-2(긴 본편: 조각 셋, 어린 손님이 든 쌍도 넣는다. 공통 규칙은 프롬프트 v10).
  */
-const COMPATIBILITY_PROMPTS_SHA256 = '52e6e7b58d3c9f238e84fb36a135c56849763201bb1306658c06890c4838f412'
+const COMPATIBILITY_PROMPTS_SHA256 = 'ff3c7d991f673330955c95edaac52db7361b9020a711eee526980cdf1f5f97ad'
 
 function promptCorpus(persona?: 'yeoul'): unknown[] {
   const extra = persona ? { persona } : {}
@@ -70,9 +70,14 @@ function promptCorpus(persona?: 'yeoul'): unknown[] {
 function compatibilityCorpus(persona?: 'yeoul'): unknown[] {
   const extra = persona ? { persona } : {}
   const out: unknown[] = []
-  for (const preview of [false, true]) {
-    const input = { theme: 'compatibility' as const, preview, charts: [calculateChart(person), calculateChart(other)], ...extra }
-    out.push(buildMessages(input), promptContext(input))
+  // 어른 쌍과 어린 손님이 든 쌍. 본편은 긴 본편이라 조각마다 프롬프트가 다르다.
+  for (const pair of [[person, other], [other, child]]) {
+    for (const preview of [false, true]) {
+      for (const part of partsOf('compatibility', preview)) {
+        const input = { theme: 'compatibility' as const, preview, charts: pair.map((who) => calculateChart(who)), part, ...extra }
+        out.push(buildMessages(input), promptContext(input))
+      }
+    }
   }
   return out
 }
@@ -552,6 +557,9 @@ describe('production app', () => {
     }
     const pair = await json(post('/v1/readings/compatibility', { personA: person, personB: other, persona: 'sarak' }, headers))
     expect(pair.persona).toBe('sarak')
+    // 사락의 궁합 본편은 긴 본편이 아니라 한 번에 받는다. 차례와 열쇠말이 없다.
+    expect(pair.outline).toBeUndefined()
+    expect(pair.reading.keywords).toBeUndefined()
     expect(sentences(pair.reading)).not.toMatch(/모래님|별님|대추야자|손님/)
     expect(sentences(pair.reading)).toMatch(/두 사람|한쪽/)
     // 같은 클라이언트의 기본 풀이는 그대로 여울이 쪽이다.

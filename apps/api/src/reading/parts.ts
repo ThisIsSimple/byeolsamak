@@ -1,9 +1,9 @@
 import type { z } from 'zod'
 import { partSchema, type AreaBlock, type MonthsPart, type OpeningPart, type Reading, type ReadingPart } from './schema.js'
 import {
-  NATAL_SECTION,
   TIMING_SECTION,
   areasOfPart,
+  openingSectionOf,
   outputTokenLimit,
   partsOf,
   type PartId,
@@ -30,11 +30,13 @@ export function planParts(theme: ThemeId | 'compatibility', preview: boolean, mi
 }
 
 function lifter(theme: ThemeId | 'compatibility', part: PartId, minor: boolean): PartPlan['lift'] {
-  if (part === 'whole' || theme === 'compatibility') return (value) => value as Reading
+  if (part === 'whole') return (value) => value as Reading
   if (part === 'opening') {
+    // 모델은 첫 칸을 늘 natal 키로 쓴다. 칸의 id와 제목은 주제가 정한다(다섯 주제는 '타고난 결', 궁합은 '두 사람의 결').
+    const section = openingSectionOf(theme)
     return (value) => {
       const { natal, ...rest } = value as OpeningPart
-      return { ...rest, sections: [{ ...NATAL_SECTION, ...natal }] }
+      return { ...rest, sections: [{ ...section, ...natal }] }
     }
   }
   if (part === 'months') {

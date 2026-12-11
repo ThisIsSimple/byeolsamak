@@ -56,6 +56,30 @@ export interface LongWording {
   todo: string
   /** basis 한 줄의 보기. ○ 자리에 [사실]의 한글이 들어간다. */
   basis: string
+  /** 총평과 영역 칸을 여는, 손님이 알아볼 모습의 주어. */
+  scene: string
+  /** 영역 칸의 둘째 단계(왜 그런지). */
+  why: string
+  /** 행운 note가 누구에게 어울리는지 말할 때의 사람. */
+  luckyWho: string
+}
+
+/** 여는 조각의 첫 칸. 다섯 주제는 '타고난 결'이고, 궁합은 두 사람을 따로 적는 '두 사람의 결'이다. */
+export interface OpeningSection {
+  id: string
+  title: string
+  /** 프롬프트의 그 칸 줄에서 '... 칸.' 뒤에 오는 길이와 쓸 것. */
+  shape: string
+}
+
+/** 긴 본편의 정의. 다섯 주제는 THEMES에서, 궁합은 PAIR_LONG에서 온다(longThemeOf). */
+export interface LongTheme {
+  months: boolean
+  areas: Area[]
+  childAreas?: Area[]
+  approxChars: number
+  long?: Partial<LongWording>
+  opening?: OpeningSection
 }
 
 const LONG_DEFAULT: LongWording = {
@@ -66,10 +90,13 @@ const LONG_DEFAULT: LongWording = {
   happens: '2027년에 생기기 쉬운 일',
   todo: '2027년에 해 볼 일',
   basis: '일간 ○○ · 세운 ○○ 식신 · 대운 ○○ 정재',
+  scene: '손님이 알아볼 모습',
+  why: '왜 그런 사람인지 쉬운 말로',
+  luckyWho: '손님',
 }
 
-export function longWording(theme: ThemeId): LongWording {
-  return { ...LONG_DEFAULT, ...THEMES[theme].long }
+export function longWording(theme: ThemeId | 'compatibility'): LongWording {
+  return { ...LONG_DEFAULT, ...longThemeOf(theme)?.long }
 }
 
 const LIVING: Area = {
@@ -234,6 +261,57 @@ export const THEMES: Record<ThemeId, Theme> = {
   },
 }
 
+/**
+ * 궁합의 긴 본편. 궁합은 주제가 아니라(THEME_IDS, GET /themes에 없다) 따로 둔다. 달 표는 없다.
+ * 칸은 [두 사람 사이](facts.ts의 pairFacts)를 재료로 읽는다. 제목은 게이지 이름표라 손님 라벨을 넣지 않는다
+ * (라벨은 닉네임으로 바뀌어 이름표가 길어진다). 관계의 종류(연인, 친구, 가족)는 받지 않으므로 어느 쪽으로도 단정하지 않는다.
+ * approxChars는 Gemini 실측의 최솟값(2026-12-11, 여덟 쌍, 4,184자)보다 크지 않게 둔다. docs/compatibility-pair.md.
+ */
+const PAIR_FRICTION = "[두 사람 사이]의 충·형·파·해·원진·천간충과 일간끼리의 극으로 본 부딪히기 쉬운 자리와 푸는 법. 그런 맞물림이 없으면 성향의 차이로 쓴다"
+export const PAIR_LONG: LongTheme = {
+  months: false,
+  areas: [
+    { id: 'talk', title: '말과 마음', focus: '[두 사람 사이]의 일간끼리(오행 사이와 서로에게 무슨 십성인지)와 두 사람 각자의 식상(식신·상관)으로 본, 말이 오가고 마음을 드러내는 방식이 어떻게 맞물리는지' },
+    { id: 'fill', title: '서로 채움', focus: "[두 사람 사이]의 '채움'과 두 사람의 표면 오행으로 본, 서로 기대고 배우는 자리. 채움이 없으면 닮은 기운이 어떻게 힘이 되는지로 쓴다" },
+    { id: 'friction', title: '부딪힐 때', focus: `${PAIR_FRICTION}. 헤어진다 같은 결말을 단정하지 않는다` },
+    { id: 'daily', title: '함께하는 날', focus: '[두 사람 사이]의 일지끼리와 띠끼리로 본, 같이 지낼 때의 생활 리듬과 편안한 거리' },
+    { id: 'year', title: '2027 둘의 해', focus: '두 사람 각자의 2027 세운 십신과 그 해의 대운으로 본, 2027년이 둘에게 어떤 때인지와 언제 발을 맞추면 좋은지' },
+  ],
+  childAreas: [
+    { id: 'talk', title: '말과 마음', focus: '[두 사람 사이]의 일간끼리와 두 사람 각자의 식상(식신·상관)으로 본, 친구나 가족으로서 말을 나누고 마음을 전하는 방식' },
+    { id: 'fill', title: '서로 채움', focus: "[두 사람 사이]의 '채움'과 두 사람의 표면 오행으로 본, 서로 돕고 배우는 자리. 채움이 없으면 닮은 기운이 어떻게 힘이 되는지로 쓴다" },
+    { id: 'friction', title: '부딪힐 때', focus: `${PAIR_FRICTION}. 친구나 가족 사이의 일로 쓴다` },
+    { id: 'daily', title: '함께하는 날', focus: '[두 사람 사이]의 일지끼리와 띠끼리로 본, 같이 놀고 지낼 때의 리듬과 편안한 거리' },
+    { id: 'year', title: '2027 둘의 해', focus: '두 사람 각자의 2027 세운 십신으로 본, 2027년이 둘에게 어떤 때인지와 언제 같이 하면 좋은지' },
+  ],
+  approxChars: 4000,
+  long: {
+    keywords: '두 사람 사이의 열쇠말',
+    about: '두 사람이 각각 어떤 사람이고 둘이 만나면 어떤 사이가 되는지',
+    summary: '[두 사람 사이]의 일간끼리·일지끼리·채움이 두 사람 각자의 일간과 표면 오행 위에서 어떻게 맞물리는지',
+    natal: '두 사람 각자의 일간, 표면 오행의 치우침, 십신 분포',
+    happens: '둘 사이에 생기기 쉬운 일',
+    todo: '둘이 함께 해 볼 일',
+    basis: '일간 ○·○ · 일지 ○·○ 육합',
+    scene: '두 사람이 함께 있을 때 알아볼 모습',
+    why: '[두 사람 사이]나 각자의 [사실] 가운데 어느 값 때문인지 쉬운 말로',
+    luckyWho: '첫째 손님',
+  },
+  opening: {
+    id: 'people',
+    title: '두 사람의 결',
+    shape:
+      '첫째 손님 3~4문장, 이어서 둘째 손님 3~4문장(합쳐 450자 이상)으로 사람마다 따로 쓴다. 두 사람을 섞거나 평균내지 않는다. 사람마다 남들이 보는 모습과 속마음, 힘이 나는 때와 지치는 때를 쓴다.',
+  },
+}
+
+/** 긴 본편의 정의. 다섯 주제와 궁합. areas가 없는 주제(없지만, 새로 만들면)는 null이라 한 번에 받는다. */
+export function longThemeOf(theme: ThemeId | 'compatibility'): LongTheme | null {
+  if (theme === 'compatibility') return PAIR_LONG
+  const found = THEMES[theme]
+  return found.areas && found.approxChars ? (found as Theme & LongTheme) : null
+}
+
 export function isThemeId(value: string): value is ThemeId {
   return (THEME_IDS as readonly string[]).includes(value)
 }
@@ -256,21 +334,22 @@ export type PartId = 'whole' | 'opening' | AreasPartId | 'months'
  * 순서는 풀이의 칸 순서다(mergeParts가 이 순서로 잇는다).
  */
 export function partsOf(theme: ThemeId | 'compatibility', preview: boolean, long = true): PartId[] {
-  if (!long || preview || theme === 'compatibility' || !THEMES[theme].areas) return ['whole']
-  return hasMonths(theme) ? ['opening', 'areas-a', 'areas-b', 'months'] : ['opening', 'areas-a', 'areas-b']
+  const found = longThemeOf(theme)
+  if (!long || preview || !found) return ['whole']
+  return found.months ? ['opening', 'areas-a', 'areas-b', 'months'] : ['opening', 'areas-a', 'areas-b']
 }
 
 export function isAreasPart(part: PartId): part is AreasPartId {
   return part === 'areas-a' || part === 'areas-b'
 }
 
-export function areasOf(theme: ThemeId, minor: boolean): Area[] {
-  const found = THEMES[theme]
-  return (minor ? found.childAreas : undefined) ?? found.areas ?? []
+export function areasOf(theme: ThemeId | 'compatibility', minor: boolean): Area[] {
+  const found = longThemeOf(theme)
+  return (minor ? found?.childAreas : undefined) ?? found?.areas ?? []
 }
 
 /** 그 영역 조각이 쓰는 칸. 앞 조각이 앞쪽 절반(홀수면 하나 더)이다. */
-export function areasOfPart(theme: ThemeId, minor: boolean, part: AreasPartId): Area[] {
+export function areasOfPart(theme: ThemeId | 'compatibility', minor: boolean, part: AreasPartId): Area[] {
   const all = areasOf(theme, minor)
   const cut = Math.ceil(all.length / 2)
   return part === 'areas-a' ? all.slice(0, cut) : all.slice(cut)
@@ -280,17 +359,22 @@ export function areasOfPart(theme: ThemeId, minor: boolean, part: AreasPartId): 
 export const NATAL_SECTION = { id: 'natal', title: '타고난 결' } as const
 export const TIMING_SECTION = { id: 'timing', title: '좋은 때와 조심할 때' } as const
 
+/** 여는 조각의 첫 칸. 정의에 없으면 '타고난 결'이다. */
+export function openingSectionOf(theme: ThemeId | 'compatibility'): { id: string; title: string } {
+  const opening = longThemeOf(theme)?.opening
+  return opening ? { id: opening.id, title: opening.title } : NATAL_SECTION
+}
+
 /** 긴 본편의 차례와 글자 수 어림. 미리보기 화면이 무엇이 잠겨 있는지 보여 줄 때 쓴다. 긴 본편이 아니면 null. */
 export function outlineOf(theme: ThemeId | 'compatibility', minor: boolean): { sections: string[]; approxChars: number } | null {
-  if (theme === 'compatibility') return null
-  const found = THEMES[theme]
-  if (!found.areas || !found.approxChars) return null
+  const found = longThemeOf(theme)
+  if (!found) return null
   return {
     sections: [
       '총평',
-      NATAL_SECTION.title,
+      openingSectionOf(theme).title,
       ...areasOf(theme, minor).map((area) => area.title),
-      ...(hasMonths(theme) ? ['열두 달', TIMING_SECTION.title] : []),
+      ...(found.months ? ['열두 달', TIMING_SECTION.title] : []),
       '행운과 습관',
     ],
     approxChars: found.approxChars,

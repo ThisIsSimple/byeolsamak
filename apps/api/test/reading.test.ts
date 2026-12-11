@@ -274,15 +274,16 @@ describe('deadline, upstream errors, in-flight sharing', () => {
 
   it('gives the first attempt the whole deadline and the reading its output cap', async () => {
     const pair = [chart, calculateChart({ ...request, nickname: '별', gender: 'male', date: '1990-05-15' })]
-    const provider = new ScriptedProvider([good, JSON.stringify(mockReading('compatibility', false, pair))])
+    const provider = new ScriptedProvider([good, JSON.stringify(mockReading('compatibility', true, pair))])
     await run({ provider, charts: [chart], deadlineMs: 10_000 })
-    await run({ provider, charts: pair, theme: 'compatibility', preview: false })
+    // 본편은 이제 모두 조각으로 받는다. 한 번에 받는 것은 미리보기(와 사락의 본편)다.
+    await run({ provider, charts: pair, theme: 'compatibility', preview: true })
     expect(provider.requests[0].timeoutMs).toBeGreaterThan(9900)
     expect(provider.requests[0].timeoutMs).toBeLessThanOrEqual(10_000)
     expect(provider.requests[1].timeoutMs).toBeGreaterThan(44_000)
     expect(provider.requests[1].timeoutMs).toBeLessThanOrEqual(45_000)
-    // 미리보기, 한 번에 받는 궁합 본편. 조각의 상한은 parts.test.ts가 본다.
-    expect(provider.requests.map((item) => item.maxOutputTokens)).toEqual([4096, 6144])
+    // 미리보기 둘. 조각의 상한은 parts.test.ts가 본다.
+    expect(provider.requests.map((item) => item.maxOutputTokens)).toEqual([4096, 4096])
   })
 
   it('answers 504 upstream_timeout and does not retry after a timeout or when little time is left', async () => {

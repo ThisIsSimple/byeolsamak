@@ -155,7 +155,7 @@ export type MonthsPart = z.infer<typeof monthsPartSchema>
 
 /** 모델에게 한 번에 받는 조각의 모양. whole은 readingSchema와 같다. 영역 칸의 키는 주제(와 미성년 여부)가 정한다. */
 export function partSchema(theme: ThemeId | 'compatibility', preview: boolean, part: PartId, minor: boolean): z.ZodTypeAny {
-  if (part === 'whole' || theme === 'compatibility') return readingSchema(theme, preview)
+  if (part === 'whole') return readingSchema(theme, preview)
   if (part === 'opening') return openingSchema
   if (part === 'months') return monthsPartSchema
   return z.object(Object.fromEntries(areasOfPart(theme, minor, part).map((area) => [area.id, areaSchema])))

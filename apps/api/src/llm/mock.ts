@@ -104,17 +104,23 @@ function caveatOf(chart: Chart): string {
   return chart.boundary && chart.uncertain.length > 0 ? ` 태어난 때가 ${chart.boundary.term} 무렵이라 사주의 기둥 하나가 달라질 수 있어요.` : ''
 }
 
+/** 긴 본편의 근거 줄. 궁합은 계산된 두 사람 사이의 관계를 인용한다. */
+function longBasisOf(input: Envelope): string {
+  return input.theme === 'compatibility' ? pairBasisOf(input.charts) : basisOf(input.charts[0])
+}
+
 function openingPart(input: Envelope): OpeningPart {
   const primary = input.charts[0]
-  const names = primary.nickname
+  const names = input.charts.map((chart) => chart.nickname).join(', ')
   const weakest = weakestElement(primary)
   const title = displayTitle(input.theme, readingIsMinor(input.charts))
-  const caveat = caveatOf(primary)
+  // 궁합은 두 사람 모두의 절입 경계 안내가 있어야 한다(checkUncertain). 한 사람이면 예전과 같다.
+  const caveat = input.charts.map(caveatOf).join('')
   return {
     intro: paidIntro(names, `${primary.pillars.day.ko}${primary.pillars.month.ko}`),
     keywords: ['숨 고르기', '등불', '다음 걸음'],
     summary: pad(`${names}의 ${title}을 계산된 사주만 보고 정리했어요.${caveat} ${flowBody(input)}`, 260),
-    natal: { basis: basisOf(primary), body: pad(coreBody(input), 230) },
+    natal: { basis: longBasisOf(input), body: pad(coreBody(input), 230) },
     lucky: {
       ...luckyFor(primary),
       note: `타고난 글자에서 가장 적은 ${ELEMENT_WORD[weakest]}의 기운을 보태는 쪽이에요. 가까이 두고 자주 보면 마음이 가라앉아요.`,
@@ -126,7 +132,6 @@ function openingPart(input: Envelope): OpeningPart {
 
 function areasPart(input: Envelope, part: AreasPartId): Record<string, AreaBlock> {
   const primary = input.charts[0]
-  if (input.theme === 'compatibility') throw new Error('mock provider: 궁합에는 영역 조각이 없습니다.')
   const minor = readingIsMinor(input.charts)
   const every = areasOf(input.theme, minor)
   const areas = areasOfPart(input.theme, minor, part)
@@ -135,7 +140,7 @@ function areasPart(input: Envelope, part: AreasPartId): Record<string, AreaBlock
     areas.map((area) => [
       area.id,
       {
-        basis: basisOf(primary),
+        basis: longBasisOf(input),
         body: pad(`${area.title} 칸은 위에 적은 근거 한 줄을 보고 읽어요.`, 230),
         score: Math.max(0, Math.min(100, base + every.indexOf(area) * 7 - 6)),
         note: `${area.title} 칸의 점수는 타고난 글자의 개수로 정한 예시예요.`,

@@ -18,7 +18,7 @@
 
 `yeoul`은 기본 풀이의 프롬프트와 샌드박스 문장 틀 그대로다. 새 말투를 만들지 않았다. `persona`를 적지 않은 요청과 `yeoul`이라고 적은 요청은 프롬프트와 캐시 키가 같다.
 
-**본편의 길이.** 기본 페르소나의 본편은 긴 본편이다(조각으로 나눠 받는 약 3,000~5,000자, 칸마다 근거 줄. [reading-schema.md](reading-schema.md)의 '긴 본편'). `sarak`의 본편은 한 번에 받는 짧은 모양 그대로다: 긴 본편의 칸은 근거 줄에 간지와 십신 이름을 적고 돈·만남을 다루는데, 사락은 한자와 전문 용어, 돈과 만남의 예언을 쓰지 않는다(`personaWritesLong()`, `apps/api/src/reading/personas.ts`). 그래서 `sarak` 응답에는 `outline`, `keywords`, `sections[].basis`가 없다.
+**본편의 길이.** 기본 페르소나의 본편은 긴 본편이다(다섯 주제와 궁합. 조각으로 나눠 받는 약 3,000~5,000자, 칸마다 근거 줄. [reading-schema.md](reading-schema.md)의 '긴 본편'). `sarak`의 본편은 한 번에 받는 짧은 모양 그대로다: 긴 본편의 칸은 근거 줄에 간지와 십신 이름을 적고 돈·만남을 다루는데, 사락은 한자와 전문 용어, 돈과 만남의 예언을 쓰지 않는다(`personaWritesLong()`, `apps/api/src/reading/personas.ts`). 그래서 `sarak` 응답에는 `outline`, `keywords`, `sections[].basis`가 없다.
 
 **밤눈이.** 별사막 밤하늘을 지키는 사막 올빼미 점술사이고, 직설적인 언니·형 말투다. 여울이의 규칙(`YEOUL_RULES`: 본문은 쉬운 말, 용어와 간지는 칸마다의 basis 한 줄에만, 장면으로 여는 첫 문장, 약한 자리와 해 볼 일)을 그대로 쓰고 `BAMNUNI_RULES`(`persona-voice.ts`)를 더한다: 약한 자리를 첫 두 문장 안에 에두르지 않고 짚기, 해 볼 일은 언제·무엇을·얼마나가 보이게, 달별·영역 풀이는 "~한 달이에요"로 끝내지 않고 실제로 벌어질 일 하나를 먼저, 직설은 정확한 말이지 거친 말이 아니다(반말·비꼬기·겁주기 금지). 검사는 여울이와 같다(`checkPlain`, `checkTone`; `personaWritesPlain()`). 모델 없는 문장 틀(샌드박스, mock)은 여울이의 것을 그대로 쓴다. 문장 틀에는 밤눈이의 말투가 없다. 캐시 키에는 페르소나 id가 들어가 여울이와 섞이지 않는다. 화면 Worker는 지금 `yeoul`로 고정한다(`apps/web/worker/persona.ts`).
 
