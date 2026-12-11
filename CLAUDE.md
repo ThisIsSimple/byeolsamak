@@ -14,3 +14,4 @@
 - `GEMINI_API_KEY`는 `.env`에만 둔다. 값을 출력하거나 커밋하지 않는다.
 - 마치기 전에 `npm test`와 `LLM_PROVIDER=mock npm run eval`을 실행한다. 화면을 고쳤으면 `npm run typecheck`, `npm run build`도.
 - 계산을 바꾸면 `packages/saju-engine/src/version.ts`의 `CALC_VERSION`, 프롬프트를 바꾸면 `apps/api/src/version.ts`의 `PROMPT_VERSION`을 올린다. 파일 이동만으로는 올리지 않는다.
+- 궁합만의 프롬프트(`[두 사람 사이]`, 궁합 지시문, `checkPairClaims`)를 바꾸면 `PROMPT_VERSION` 대신 `COMPATIBILITY_PROMPT_VERSION`(`apps/api/src/version.ts`)을 올린다. `pair.ts`의 관계 규칙을 바꾸면 `CALC_VERSION`이다. [docs/compatibility-pair.md](docs/compatibility-pair.md).
