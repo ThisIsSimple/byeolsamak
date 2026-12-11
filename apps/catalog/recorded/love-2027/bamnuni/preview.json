@@ -1,0 +1,201 @@
+{
+  "recordedAt": "2026-12-11T01:17:01.706Z",
+  "versions": {
+    "CALC_VERSION": "4",
+    "ENGINE": "manseryeok@2.0.0",
+    "PROMPT_VERSION": "10",
+    "DAILY_PROMPT_VERSION": "daily-1",
+    "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
+    "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
+  },
+  "path": "/v1/readings/love-2027",
+  "input": {
+    "persona": "bamnuni",
+    "preview": true,
+    "person": {
+      "nickname": "해솔",
+      "gender": "male",
+      "calendar": "lunar",
+      "isLeapMonth": false,
+      "date": "2000-01-26",
+      "time": "15:26",
+      "birthplace": {
+        "name": "울산 북구",
+        "longitude": 129.361
+      }
+    }
+  },
+  "status": 200,
+  "wallMs": 12318,
+  "response": {
+    "requestId": "2c5bfd7b-ca30-48e4-924b-d74309dd5f5e",
+    "theme": "love-2027",
+    "title": "2027 연애운",
+    "preview": true,
+    "persona": "bamnuni",
+    "cache": "miss",
+    "attempts": 1,
+    "provider": "gemini",
+    "model": "gemini-4-hydrogen",
+    "sample": false,
+    "charts": [
+      {
+        "pillars": {
+          "year": {
+            "ko": "경진",
+            "hanja": "庚辰",
+            "stem": {
+              "ko": "경",
+              "hanja": "庚",
+              "element": "금",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "비견"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무인",
+            "hanja": "戊寅",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "인",
+              "hanja": "寅",
+              "element": "목",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "비견",
+              "branch": "편관"
+            },
+            "stage": "장생"
+          },
+          "day": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "정인"
+            },
+            "stage": "제왕"
+          },
+          "hour": {
+            "ko": "기미",
+            "hanja": "己未",
+            "stem": {
+              "ko": "기",
+              "hanja": "己",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "branch": {
+              "ko": "미",
+              "hanja": "未",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "tenGod": {
+              "stem": "겁재",
+              "branch": "겁재"
+            },
+            "stage": "쇠"
+          }
+        },
+        "elements": {
+          "목": 1,
+          "화": 1,
+          "토": 5,
+          "금": 1,
+          "수": 0
+        },
+        "caveats": [
+          "시주는 균시차까지 보정한 진태양시로 잡았다. 균시차 없이 출생지 경도만 보정하는 만세력에서는 시주 庚申(경신)이다."
+        ],
+        "uncertain": [
+          "hour"
+        ]
+      }
+    ],
+    "outline": {
+      "sections": [
+        "총평",
+        "타고난 결",
+        "마음의 결",
+        "새 인연",
+        "가까운 사이",
+        "나 돌보기",
+        "열두 달",
+        "좋은 때와 조심할 때",
+        "행운과 습관"
+      ],
+      "approxChars": 5000
+    },
+    "reading": {
+      "intro": "멀리서 들리는 낙타 방울 소리처럼 대추야자도 없이 짧게 짚어 보면, 해솔님은 속마음을 큰 산처럼 꾹 눌러 두고 먼저 다가가지 않는 사람이에요.",
+      "summary": "하고 싶은 말이 목까지 찼을 때도 겉으로는 태연한 척 삼켜 버려서 상대방이 해솔님의 마음을 눈치채기 어려워요. 2027년에는 자존심을 세우느라 좋은 인연을 눈앞에서 놓치기 쉬우니 먼저 말문을 여는 연습이 필요해요.",
+      "scores": [
+        {
+          "key": "love",
+          "label": "연애운",
+          "score": 62,
+          "note": "자존심을 굽히고 먼저 다가가야 인연이 이어져요."
+        }
+      ],
+      "lucky": {
+        "color": "남색",
+        "direction": "북쪽",
+        "number": 1,
+        "item": "검정색 손수건"
+      },
+      "outro": "나머지 달별 흐름과 자세한 인연 이야기는 본편에 담아 두었으니, 오늘은 먼저 연락할 사람 한 명만 떠올려 보세요.",
+      "factLine": "해솔 사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 己未(기미) | 오행 목 1 화 1 토 5 금 1 수 0 | 2027세운 丁未(정미)",
+      "sections": [
+        {
+          "id": "love_style",
+          "title": "자존심 뒤에 숨긴 마음",
+          "basis": "일간 무토 · 비겁 4 · 재성 없음",
+          "body": "여럿이 모인 자리에서 마음에 드는 사람이 생겨도 겉으로 티를 내지 않고 혼자 속으로만 재는 편이에요. 지기 싫어하는 마음이 커서 먼저 호감을 보이면 손해 본다고 여기기 때문이죠. 이번 주 안에 호감 가는 사람에게 먼저 안부 연락 한 통을 보내 보세요."
+        },
+        {
+          "id": "year_2027",
+          "title": "2027년 연애의 걸림돌",
+          "basis": "2027 세운 정미 · 정인 · 겁재",
+          "body": "상대에게 가벼운 부탁을 받았을 때조차 계산부터 하느라 대답이 늦어져서 오해를 사기 쉬워요. 2027년에는 생각만 많고 자존심이 세져서 가까워질 틈을 스스로 막을 수 있어요. 둘째 주가 지나기 전에 상대의 말에 이유를 달지 말고 딱 한 번만 바로 응해 보세요."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 4342,
+      "outputTokens": 536,
+      "thoughtsTokens": 2152,
+      "estimatedTokens": false,
+      "estimatedKrw": 37.34,
+      "latencyMs": 12316
+    }
+  }
+}

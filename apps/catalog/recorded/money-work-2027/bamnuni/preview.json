@@ -1,0 +1,207 @@
+{
+  "recordedAt": "2026-12-11T01:17:10.699Z",
+  "versions": {
+    "CALC_VERSION": "4",
+    "ENGINE": "manseryeok@2.0.0",
+    "PROMPT_VERSION": "10",
+    "DAILY_PROMPT_VERSION": "daily-1",
+    "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
+    "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
+  },
+  "path": "/v1/readings/money-work-2027",
+  "input": {
+    "persona": "bamnuni",
+    "preview": true,
+    "person": {
+      "nickname": "해솔",
+      "gender": "male",
+      "calendar": "lunar",
+      "isLeapMonth": false,
+      "date": "2000-01-26",
+      "time": "15:26",
+      "birthplace": {
+        "name": "울산 북구",
+        "longitude": 129.361
+      }
+    }
+  },
+  "status": 200,
+  "wallMs": 10456,
+  "response": {
+    "requestId": "36642a8a-cc4a-4b36-a179-4e1ae7097b6f",
+    "theme": "money-work-2027",
+    "title": "2027 돈·일",
+    "preview": true,
+    "persona": "bamnuni",
+    "cache": "miss",
+    "attempts": 1,
+    "provider": "gemini",
+    "model": "gemini-4-hydrogen",
+    "sample": false,
+    "charts": [
+      {
+        "pillars": {
+          "year": {
+            "ko": "경진",
+            "hanja": "庚辰",
+            "stem": {
+              "ko": "경",
+              "hanja": "庚",
+              "element": "금",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "비견"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무인",
+            "hanja": "戊寅",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "인",
+              "hanja": "寅",
+              "element": "목",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "비견",
+              "branch": "편관"
+            },
+            "stage": "장생"
+          },
+          "day": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "정인"
+            },
+            "stage": "제왕"
+          },
+          "hour": {
+            "ko": "기미",
+            "hanja": "己未",
+            "stem": {
+              "ko": "기",
+              "hanja": "己",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "branch": {
+              "ko": "미",
+              "hanja": "未",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "tenGod": {
+              "stem": "겁재",
+              "branch": "겁재"
+            },
+            "stage": "쇠"
+          }
+        },
+        "elements": {
+          "목": 1,
+          "화": 1,
+          "토": 5,
+          "금": 1,
+          "수": 0
+        },
+        "caveats": [
+          "시주는 균시차까지 보정한 진태양시로 잡았다. 균시차 없이 출생지 경도만 보정하는 만세력에서는 시주 庚申(경신)이다."
+        ],
+        "uncertain": [
+          "hour"
+        ]
+      }
+    ],
+    "outline": {
+      "sections": [
+        "총평",
+        "타고난 결",
+        "들어오는 돈",
+        "지키는 돈",
+        "맡은 자리",
+        "일하는 방식",
+        "열두 달",
+        "좋은 때와 조심할 때",
+        "행운과 습관"
+      ],
+      "approxChars": 5000
+    },
+    "reading": {
+      "intro": "모래에 찍힌 작은 발자국만 보아도, 대추야자 없이 짧게 짚어 보면 해솔님은 남의 말보다 내 고집을 먼저 세우는 편이에요.",
+      "summary": "혼자 있는 밤에 통장을 열어 놓고도 꼼꼼히 따지기보다 이만하면 됐지 하고 덮어 버리는 버릇이 있어요. 2027년에는 내 몫을 챙기려는 마음은 커지는데 계산은 흐려지기 쉬우니, 이번 주 안에 지출 한도를 정해 두세요.",
+      "scores": [
+        {
+          "key": "work",
+          "label": "일",
+          "score": 68,
+          "note": "혼자 떠안지 않고 나누어 맡기면 버틸 힘이 생겨요."
+        },
+        {
+          "key": "money",
+          "label": "돈",
+          "score": 52,
+          "note": "기분대로 쓰는 돈만 줄여도 새는 구멍이 막혀요."
+        }
+      ],
+      "lucky": {
+        "color": "남색",
+        "direction": "북쪽",
+        "number": 1,
+        "item": "검은색 가죽 지갑"
+      },
+      "outro": "오늘 밤 안에 지갑 속 영수증부터 정리해 두고, 2027년의 더 깊은 이야기는 본편에서 마저 들려줄게요.",
+      "factLine": "해솔 사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 己未(기미) | 오행 목 1 화 1 토 5 금 1 수 0 | 2027세운 丁未(정미)",
+      "sections": [
+        {
+          "id": "work",
+          "title": "2027년 일하는 자리",
+          "basis": "일간 무토 · 비겁 4 · 세운 정미",
+          "body": "하고 싶은 말이 목까지 찼을 때도 겉으로는 움직이지 않는 큰 산처럼 버티다 결국 혼자 일을 다 떠안는 편이에요. 2027년에는 주변과 부딪치며 내 방식대로 밀고 나가려는 힘이 더 세지지만, 도움을 청하지 않아 지치기 쉬워요. 내일 오전 중에 맡은 일 두 가지를 골라 곁의 사람에게 나누어 맡겨 보세요."
+        },
+        {
+          "id": "money",
+          "title": "2027년 돈의 흐름",
+          "basis": "재성 없음 · 세운 정미 정인 · 겁재",
+          "body": "혼자 밥을 먹을 때조차 값이나 실속을 따지기보다 기분 내키는 대로 지갑을 여는 습관이 있어요. 2027년에는 배우거나 챙겨야 할 일에 돈이 나가고, 남과 비교하다가 불필요한 지출이 겹칠 수 있어요. 매주 일요일 저녁마다 한 주 동안 쓴 내역 다섯 줄만 따로 적어 보세요."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 4341,
+      "outputTokens": 723,
+      "thoughtsTokens": 1565,
+      "estimatedTokens": false,
+      "estimatedKrw": 33.14,
+      "latencyMs": 10454
+    }
+  }
+}

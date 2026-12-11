@@ -5,7 +5,7 @@ import { ELEMENTS, columnsOf, elClass, natalTable, profileChips, profileOf } fro
 import { drawShareCard, saveCanvas, shareLink } from './share.js'
 import { openPaySheet } from './sheet.js'
 import { THEMES, themeById, themeCard, type ThemeId, type ThemeMeta } from './themes.js'
-import { art, dateBadge, esc as escRaw, honorific, icon, tidy } from './ui.js'
+import { art, dateBadge, esc as escRaw, getCharacter, honorific, icon, tidy, type Character } from './ui.js'
 
 /** 풀이 문장은 '손님님'을 고친 뒤 이스케이프한다. */
 const esc = (text: string) => escRaw(tidy(text))
@@ -16,11 +16,14 @@ const LOADER_STARS: Array<[number, number]> = [
   [20, 112], [58, 72], [98, 98], [134, 46], [172, 80], [206, 32], [238, 68], [262, 24],
 ]
 const LOADER_STEPS: Array<[number, string]> = [
-  [0, '귀 쫑긋, 듣는 중이에요'],
+  [0, '귀 쫑긋, 듣는 중이에요'], // 밤눈이가 읽을 때의 첫 문구는 LOADER_FIRST
   [3500, '모래 위에 별을 잇는 중'],
   [10000, '등불 켜는 중'],
   [20000, '긴 풀이를 다듬는 중'],
 ]
+
+/** 밤눈이(올빼미)에게는 귀가 아니라 눈이 어울린다. */
+const LOADER_FIRST: Record<Character, string> = { yeoul: LOADER_STEPS[0]![1], bamnuni: '눈 크게 뜨고, 보는 중이에요' }
 
 /** 여울이가 별 여덟 개를 잇는다. 돌려주는 함수로 문구 타이머를 멈춘다. */
 export function renderLoader(target: HTMLElement): () => void {
@@ -40,7 +43,7 @@ export function renderLoader(target: HTMLElement): () => void {
         <svg class="loader__sky" viewBox="0 0 282 136" aria-hidden="true" focusable="false">${lines}${stars}</svg>
         ${art('expr-thinking', { height: 140, cls: 'loader__yeoul', alt: '턱을 괴고 별을 읽는 여울이' })}
       </div>
-      <p class="loader__msg" data-loader-msg>${LOADER_STEPS[0]![1]}</p>
+      <p class="loader__msg" data-loader-msg>${LOADER_FIRST[getCharacter()]}</p>
       <p class="loader__hint">보통 20~30초 걸려요. 화면을 켜 둔 채로 기다려 주세요.</p>
     </div>`
   const msg = target.querySelector('[data-loader-msg]')

@@ -30,7 +30,7 @@ export function personFields(prefix = '', namePlaceholder = '손님', birthOnly 
   const identityFields = birthOnly ? '' : `
       <div class="pf__row">
         <label class="field">
-          <span class="field__label">여울이가 부를 이름 <small>선택</small></span>
+          <span class="field__label"><span data-character-name>여울이</span>가 부를 이름 <small>선택</small></span>
           <input class="input" name="${prefix}nickname"${tid('nickname')} maxlength="20" autocomplete="${prefix ? 'off' : 'nickname'}" placeholder="${namePlaceholder}" enterkeyhint="next" />
         </label>
         <div class="field">

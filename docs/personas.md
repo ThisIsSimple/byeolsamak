@@ -5,6 +5,7 @@
 | id | 공개 | 이름 | 쓸 수 있는 클라이언트 | 바꾸는 것 |
 | --- | --- | --- | --- | --- |
 | `yeoul` | public, 기본값 | 여울이 | 모두 | `intro`·`outro`의 목소리. 본문은 해요체의 풀이 |
+| `bamnuni` | public | 밤눈이 | 모두 | 여울이와 같은 긴 본편·쉬운 말 규칙에 말끝만 다르다. 돌려 말하지 않고 약한 자리와 해 볼 일을 또렷하게 짚는다 |
 | `sarak` | private | 사락 | clientId `tsugumi` (`bsk_live_tsugumi_…`, `bsk_test_tsugumi_…`) | 모든 문장 칸. 전용 출력 검사가 붙는다 |
 
 | 무엇 | 어디 |
@@ -18,6 +19,8 @@
 `yeoul`은 기본 풀이의 프롬프트와 샌드박스 문장 틀 그대로다. 새 말투를 만들지 않았다. `persona`를 적지 않은 요청과 `yeoul`이라고 적은 요청은 프롬프트와 캐시 키가 같다.
 
 **본편의 길이.** 기본 페르소나의 본편은 긴 본편이다(다섯 주제와 궁합. 조각으로 나눠 받는 약 3,000~5,000자, 칸마다 근거 줄. [reading-schema.md](reading-schema.md)의 '긴 본편'). `sarak`의 본편은 한 번에 받는 짧은 모양 그대로다: 긴 본편의 칸은 근거 줄에 간지와 십신 이름을 적고 돈·만남을 다루는데, 사락은 한자와 전문 용어, 돈과 만남의 예언을 쓰지 않는다(`personaWritesLong()`, `apps/api/src/reading/personas.ts`). 그래서 `sarak` 응답에는 `outline`, `keywords`, `sections[].basis`가 없다.
+
+**밤눈이.** 별사막 밤하늘을 지키는 사막 올빼미 점술사이고, 직설적인 언니·형 말투다. 여울이의 규칙(`YEOUL_RULES`: 본문은 쉬운 말, 용어와 간지는 칸마다의 basis 한 줄에만, 장면으로 여는 첫 문장, 약한 자리와 해 볼 일)을 그대로 쓰고 `BAMNUNI_RULES`(`persona-voice.ts`)를 더한다: 약한 자리를 첫 두 문장 안에 에두르지 않고 짚기, 해 볼 일은 언제·무엇을·얼마나가 보이게, 달별·영역 풀이는 "~한 달이에요"로 끝내지 않고 실제로 벌어질 일 하나를 먼저, 직설은 정확한 말이지 거친 말이 아니다(반말·비꼬기·겁주기 금지). 검사는 여울이와 같다(`checkPlain`, `checkTone`; `personaWritesPlain()`). 모델 없는 문장 틀(샌드박스, mock)은 여울이의 것을 그대로 쓴다. 문장 틀에는 밤눈이의 말투가 없다. 캐시 키에는 페르소나 id가 들어가 여울이와 섞이지 않는다. 화면 Worker는 지금 `yeoul`로 고정한다(`apps/web/worker/persona.ts`).
 
 ## 요청
 
@@ -47,13 +50,13 @@
 
 요청에 `persona`를 적었을 때만 응답에 `persona`(적용한 id)가 들어간다. 적지 않은 요청의 응답에는 이 칸이 없고, 그 풀이는 `yeoul`로 쓴 것이다. 기본 요청의 응답 바이트(스테이징 골든 포함)를 바꾸지 않으려고 이렇게 했다. 요청한 페르소나를 조용히 다른 것으로 바꾸는 일은 없다. 쓸 수 없으면 거절한다.
 
-## 공식 화면은 늘 여울이
+## 공식 화면은 여울이와 밤눈이만
 
-화면(byeolsamak.com)에는 페르소나를 고르는 자리가 없다. 브라우저는 `persona`를 보내지 않고, 서버 쪽에서 `persona: "yeoul"`을 적어 넣는다. 브라우저가 다른 값을 보내도 덮어쓴다.
+화면(byeolsamak.com)의 입력 화면(`read.html`) 맨 위에서 손님이 '누가 읽어 줄까요?'로 여울이(기본)와 밤눈이 중 하나를 고른다. 고른 값은 이번 풀이에만 쓰고 기억하지 않는다(`?by=bamnuni`로 열면 밤눈이가 골라져 있다). 브라우저는 `persona`를 보내고, 서버 쪽 허용 목록(`WEB_PERSONAS`: `yeoul`, `bamnuni`)에 없는 값은 `yeoul`로 덮어쓴다. 궁합 화면은 고르는 자리가 없어 늘 여울이다. private 페르소나(`sarak`)는 화면에서 보낼 수 없다.
 
 - 프로덕션: 화면 Worker `apps/web/worker/index.ts`가 `POST /v1/readings/<주제>` 본문을 읽어 `withWebPersona()`(`apps/web/worker/persona.ts`)로 고친 뒤 API로 넘긴다. 웹 키와 토큰은 전과 같이 Worker 안에만 있다.
-- 로컬 개발: `apps/web/vite.config.ts`의 `webPersonaDevProxy`가 같은 함수로 같은 일을 하고 `localhost:3000`으로 넘긴다. 그 밖의 `/v1` 요청은 Vite proxy가 그대로 넘긴다.
-- 화면이 받는 응답에는 `persona: "yeoul"`이 더 있다. 풀이 글은 달라지지 않는다(명시한 `yeoul`과 생략은 같은 프롬프트, 같은 캐시 키다). 화면은 응답을 zod로 엄격하게 검사하지 않아서 칸이 늘어도 깨지지 않는다.
+- 로컬 개발: `apps/web/vite.config.ts`의 `webPersonaDevProxy`가 같은 함수로 같은 일을 하고 `localhost:3000`(환경 변수 `API_DEV_URL`로 바꾼다)으로 넘긴다. 그 밖의 `/v1` 요청은 Vite proxy가 그대로 넘긴다.
+- 화면이 받는 응답에는 고른 `persona`가 더 있다. 풀이 글은 달라지지 않는다(명시한 `yeoul`과 생략은 같은 프롬프트, 같은 캐시 키다). 화면은 응답을 zod로 엄격하게 검사하지 않아서 칸이 늘어도 깨지지 않는다.
 - 다른 클라이언트는 그대로다. `persona`를 적지 않으면 응답에 그 칸이 없다.
 
 ## 오류
@@ -173,3 +176,5 @@
 1. `personas.ts`의 `PERSONA_IDS`와 `PERSONAS`에 넣는다. 호칭 사용 여부와 긴 본편 지원 여부를 지정하고, private이면 `clientIds`를 적는다.
 2. `persona-voice.ts`의 `PERSONA_VOICE`에 일반 테마·외부 일일 풀이(`daily`)·오늘의 운세(`today`)에서 쓸 말투를 적는다. 오늘의 운세 예시 문장은 `today-fortune.ts`의 `sampleVoices`에 등록한다. 본문 규칙까지 바꾸는 페르소나면 `persona-checks.ts`에 검사를, 모델 없는 문장 틀을 `sandbox/render.ts`와 `llm/mock.ts`에 잇는다.
 3. `yeoul`의 문장을 고치는 것은 기본 프롬프트를 고치는 일이다. `PROMPT_VERSION`을 올리고 `test/personas.test.ts`의 기준 해시를 다시 적는다.
+
+**화면의 밤눈이 그림.** `apps/web/public/bamnuni/owl@{1,2,3}x.webp` 한 장이다(생성 시안 1을 배경만 지워 쓴다). 포즈가 한 장이라 기다림·결과 말풍선·오류의 표정 그림(`expr-*`) 자리에 같은 그림을 쓴다. 헤더의 여울이와 스티커·히어로는 별사막의 마스코트라 그대로다. 표정별 포즈를 더하면 `ui.ts`의 `OWL`과 `art()`를 표정 이름별로 나눈다.

@@ -3,7 +3,7 @@ import { ReadingRequestError, postReading, postTodayFortune, readBirth, readPers
 import { fill, savePerson, validatePerson, type StoredPerson } from './form.js'
 import { renderLoader, renderResult, renderTodayResult } from './render.js'
 import type { ThemeId } from './themes.js'
-import { art } from './ui.js'
+import { art, isCharacter, setCharacter, type Character } from './ui.js'
 import { line, mood } from './yeoul.js'
 
 type Stage = 'form' | 'loading' | 'result'
@@ -16,6 +16,8 @@ export interface FlowConfig {
   /** 틀린 칸이 있는 사람. false를 돌려주면 오류 문장을 적지 않고 그 사람 칸만 보여 준다 */
   onInvalid?: (prefix: string) => void
   quiet?: (prefix: string) => boolean
+  /** 읽어 줄 캐릭터를 고르는 화면이면 고른 값. 없으면 persona를 보내지 않는다(Worker가 여울이로 맞춘다). */
+  persona?: () => Character
 }
 
 const MIN_WAIT_MS = 900
@@ -48,6 +50,9 @@ export function startFlow(config: FlowConfig): void {
     let stop = () => {}
     // 입력을 읽는 것도 try 안에 둔다. 밖에서 던지면 busy가 풀리지 않아 버튼이 다시 눌리지 않는다.
     try {
+      const persona = config.persona?.()
+      if (persona !== undefined && isCharacter(persona)) setCharacter(persona)
+      const personaField = persona === undefined ? {} : { persona }
       setStage('loading')
       line('별을 잇고 있어요. 잠깐만요!')
       mood('thinking')
@@ -55,14 +60,14 @@ export function startFlow(config: FlowConfig): void {
       let bright = true
       if (theme === 'today-fortune') {
         const schedule = new FormData(form).get('schedule') ?? 'none'
-        const [payload] = await Promise.all([postTodayFortune({ person: readBirth(form), schedule, preview }), wait(MIN_WAIT_MS)])
+        const [payload] = await Promise.all([postTodayFortune({ person: readBirth(form), schedule, preview, ...personaField }), wait(MIN_WAIT_MS)])
         renderTodayResult(result, payload)
       } else {
         const first = readPerson(form, people[0])
         const second = people.length === 2 ? readPerson(form, people[1]) : null
         // 둘 다 이름을 비우면 두 번째 사람은 "상대"로 부른다
         if (second && second.nickname === first.nickname) second.nickname = `${first.nickname === '손님' ? '' : first.nickname + '의 '}상대`
-        const body = second ? { personA: first, personB: second, preview } : { person: first, preview }
+        const body = second ? { personA: first, personB: second, preview } : { person: first, preview, ...personaField }
         const [payload] = await Promise.all([postReading(`/readings/${theme}`, body), wait(MIN_WAIT_MS)])
         bright = renderResult(result, payload, theme, second ? [first.nickname, second.nickname] : [first.nickname])
       }

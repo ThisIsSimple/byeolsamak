@@ -37,17 +37,17 @@ const child = { ...person, nickname: '콩', date: '2016-07-02' } as const
 
 /**
  * 기본 풀이(여울이)의 프롬프트 묶음의 해시. 다섯 주제(긴 본편의 조각 포함)와 재시도 문장의 buildMessages·promptContext 출력이다.
- * 프롬프트 v9(쉬운 말 본문과 근거 한 줄, 손님마다 다른 [자리]). 궁합을 따로 떼어 낸 뒤의 값이고, 떼기 전 묶음에서 궁합만 뺀 것과 같은 바이트다.
+ * 프롬프트 v10(쉬운 말 본문과 근거 한 줄, 손님마다 다른 [자리]. 여는 말에 대추야자를 받았다는 안내를 더하지 않는다). 궁합을 따로 떼어 낸 뒤의 값이고, 떼기 전 묶음에서 궁합만 뺀 것과 같은 바이트다.
  * promptContext는 차트를 통째로 담으므로 차트 JSON의 모양이 바뀌어도(계산 v4의 meanSolar와 기둥의 12운성 stage) 다시 적는다. 그때 buildMessages는 그대로여야 한다.
  * 페르소나 코드를 고치다가 기본 풀이의 프롬프트가 한 글자라도 바뀌면 여기서 걸린다.
  * 기본 풀이의 프롬프트를 일부러 고칠 때만(PROMPT_VERSION을 올리면서) 다시 적는다.
  */
-const BASELINE_PROMPTS_SHA256 = '39b1898662c467eec7bbb4b7e42bca8d45715a939dc3730d708cd43970aefaa5'
+const BASELINE_PROMPTS_SHA256 = 'cfcecfd8c11aa5817e1f7822bba42aba74e03348c87113c107180d3f7b53804e'
 /**
  * 궁합의 프롬프트 묶음([두 사람 사이] 포함). 궁합의 프롬프트를 일부러 고칠 때만(COMPATIBILITY_PROMPT_VERSION을 올리면서) 다시 적는다.
- * 궁합의 프롬프트는 compatibility-2(긴 본편: 조각 셋, 어린 손님이 든 쌍도 넣는다).
+ * 궁합의 프롬프트는 compatibility-2(긴 본편: 조각 셋, 어린 손님이 든 쌍도 넣는다. 공통 규칙은 프롬프트 v10).
  */
-const COMPATIBILITY_PROMPTS_SHA256 = 'a23865ad21f80a2823f38312ea1fcfe9f501413452112f5b4342e369b9473616'
+const COMPATIBILITY_PROMPTS_SHA256 = 'ff3c7d991f673330955c95edaac52db7361b9020a711eee526980cdf1f5f97ad'
 
 function promptCorpus(persona?: 'yeoul'): unknown[] {
   const extra = persona ? { persona } : {}
@@ -96,12 +96,14 @@ describe('persona registry', () => {
     expect(DEFAULT_PERSONA_ID).toBe('yeoul')
     expect(PERSONAS.yeoul.visibility).toBe('public')
     expect(PERSONAS.sarak).toMatchObject({ visibility: 'private', clientIds: ['tsugumi'] })
+    expect(PERSONAS.bamnuni).toMatchObject({ visibility: 'public', longReading: true, plainBody: true, usesNicknames: true })
     expect(listPersonas(null)).toEqual([
       { id: 'yeoul', displayName: '여울이', description: PERSONAS.yeoul.description, default: true },
+      { id: 'bamnuni', displayName: '밤눈이', description: PERSONAS.bamnuni.description, default: false },
     ])
-    expect(listPersonas('web').map((persona) => persona.id)).toEqual(['yeoul'])
-    expect(listPersonas('tsugumi').map((persona) => persona.id)).toEqual(['yeoul', 'sarak'])
-    expect(Object.keys(listPersonas('tsugumi')[1]).sort()).toEqual(['default', 'description', 'displayName', 'id'])
+    expect(listPersonas('web').map((persona) => persona.id)).toEqual(['yeoul', 'bamnuni'])
+    expect(listPersonas('tsugumi').map((persona) => persona.id)).toEqual(['yeoul', 'bamnuni', 'sarak'])
+    expect(Object.keys(listPersonas('tsugumi')[2]).sort()).toEqual(['default', 'description', 'displayName', 'id'])
   })
 
   it('resolves omitted → default, and treats unknown and not-allowed the same', () => {
@@ -513,12 +515,13 @@ describe('production app', () => {
     const web = await app.request('/v1/personas', { headers: await bearer('web') })
     expect(web.status).toBe(200)
     const webText = await web.text()
-    expect(personasResponseSchema.parse(JSON.parse(webText)).personas.map((persona) => persona.id)).toEqual(['yeoul'])
+    expect(personasResponseSchema.parse(JSON.parse(webText)).personas.map((persona) => persona.id)).toEqual(['yeoul', 'bamnuni'])
     expect(webText).not.toMatch(/sarak|사락/)
 
     const tsugumi = await json(app.request('/v1/personas', { headers: await bearer('tsugumi') }))
     expect(personasResponseSchema.parse(tsugumi).personas).toEqual([
       { id: 'yeoul', displayName: '여울이', description: PERSONAS.yeoul.description, default: true },
+      { id: 'bamnuni', displayName: '밤눈이', description: PERSONAS.bamnuni.description, default: false },
       { id: 'sarak', displayName: '사락', description: PERSONAS.sarak.description, default: false },
     ])
     for (const line of PERSONA_VOICE.sarak.toneLines) expect(JSON.stringify(tsugumi)).not.toContain(line)
@@ -591,7 +594,7 @@ describe('production app', () => {
 
   it('without auth (local dev) only public personas exist', async () => {
     const open = createApp({ provider: new MockProvider(), cache: new MemoryCache(), log: () => {} })
-    expect((await json(open.request('/v1/personas'))).personas.map((persona: Json) => persona.id)).toEqual(['yeoul'])
+    expect((await json(open.request('/v1/personas'))).personas.map((persona: Json) => persona.id)).toEqual(['yeoul', 'bamnuni'])
     const init = (persona: string) => ({ method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ person, persona }) })
     expect((await open.request('/v1/readings/natal', init('yeoul'))).status).toBe(200)
     expect((await json(open.request('/v1/readings/natal', init('sarak')))).error.code).toBe('unknown_persona')
@@ -629,12 +632,12 @@ describe('sandbox app', () => {
       expect(response.status).toBe(200)
       expect(response.headers.get('x-saju-environment')).toBe('sandbox')
       const text = await response.text()
-      expect(personasResponseSchema.parse(JSON.parse(text)).personas.map((persona) => persona.id)).toEqual(['yeoul'])
+      expect(personasResponseSchema.parse(JSON.parse(text)).personas.map((persona) => persona.id)).toEqual(['yeoul', 'bamnuni'])
       expect(text).not.toMatch(/sarak|사락/)
     }
     const mine = await json(app.request('/api/v1/personas', { headers: await tsugumi() }))
     expect(mine).toEqual({ personas: listPersonas('tsugumi') })
-    expect(mine.personas.map((persona: Json) => persona.id)).toEqual(['yeoul', 'sarak'])
+    expect(mine.personas.map((persona: Json) => persona.id)).toEqual(['yeoul', 'bamnuni', 'sarak'])
   })
 
   it('omitted persona: unchanged body; yeoul explicit: same reading and seed, echoed, own ETag', async () => {
@@ -775,4 +778,44 @@ describe('sandbox persona golden fixtures', () => {
       expect(await observe(entry)).toEqual(entry.expect)
     })
   }
+})
+
+describe('bamnuni persona', () => {
+  const chart = calculateChart(person)
+  const systemOf = (persona: 'yeoul' | 'bamnuni') =>
+    buildMessages({ theme: 'new-year-2027', preview: false, charts: [chart], part: 'months', persona })[0].content
+
+  it('keeps every rule of yeoul and adds its own direct-speech rules', () => {
+    const bamnuni = systemOf('bamnuni')
+    expect(bamnuni).toContain('밤눈이')
+    expect(bamnuni).toContain('밤눈이 규칙')
+    expect(bamnuni).toContain('본문에 한자와 사주 용어를 쓰지 않는다')
+    expect(systemOf('yeoul')).not.toContain('밤눈이')
+  })
+
+  it('does not change the default prompt and keeps its own cache entries apart', async () => {
+    expect(sha256(JSON.stringify(promptCorpus()))).toBe(BASELINE_PROMPTS_SHA256)
+    const cache = new MemoryCache()
+    const args = { theme: 'natal' as const, preview: true, charts: [chart], provider: new MockProvider(), cache, ttlSeconds: 60, rates: {} as never, log: () => {} }
+    expect((await generateReading({ ...args, persona: 'yeoul' })).cache).toBe('miss')
+    // 같은 프롬프트라도 페르소나 id가 키에 들어가므로 여울이의 캐시를 밤눈이가 받지 않는다.
+    expect((await generateReading({ ...args, persona: 'bamnuni' })).cache).toBe('miss')
+    expect((await generateReading({ ...args, persona: 'bamnuni' })).cache).toBe('hit')
+  })
+
+  it('passes the plain-language check like yeoul: a Hanja line is rejected', async () => {
+    const mock = new MockProvider()
+    const provider: LlmProvider = {
+      id: 'mock',
+      model: 'bad',
+      async complete(request) {
+        const good = await mock.complete(request)
+        const reading = JSON.parse(good.text) as Reading
+        return { ...good, text: JSON.stringify({ ...reading, summary: '일간이 강해서 좋아요. 甲木이 많아요.' }) }
+      },
+    }
+    await expect(
+      generateReading({ theme: 'natal', preview: true, charts: [chart], provider, cache: new MemoryCache(), persona: 'bamnuni', ttlSeconds: 60, rates: {} as never, log: () => {} }),
+    ).rejects.toBeInstanceOf(ReadingError)
+  })
 })

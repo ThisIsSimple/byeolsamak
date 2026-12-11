@@ -1,9 +1,9 @@
 {
-  "recordedAt": "2026-12-03T19:01:35.278Z",
+  "recordedAt": "2026-12-11T01:22:42.904Z",
   "versions": {
     "CALC_VERSION": "4",
     "ENGINE": "manseryeok@2.0.0",
-    "PROMPT_VERSION": "9",
+    "PROMPT_VERSION": "10",
     "DAILY_PROMPT_VERSION": "daily-1",
     "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
     "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
@@ -20,37 +20,37 @@
     "schedule": "rest"
   },
   "status": 200,
-  "wallMs": 11330,
+  "wallMs": 5111,
   "response": {
     "cache": "miss",
-    "attempts": 2,
+    "attempts": 1,
     "usage": {
       "inputTokens": 619,
-      "outputTokens": 140,
-      "thoughtsTokens": 684,
+      "outputTokens": 135,
+      "thoughtsTokens": 837,
       "estimatedTokens": false,
-      "estimatedKrw": 9.95,
-      "latencyMs": 11316
+      "estimatedKrw": 11.51,
+      "latencyMs": 5096
     },
     "reading": {
       "line": "단단한 땅에 맑은 물이 스며들어 한결 가벼워지는 날이에요.",
-      "body": "토 기운이 중심을 잡은 가운데 수 기운이 넉넉히 들어와 답답하던 흐름이 부드럽게 풀려요. 휴식을 보내실 때는 아무것도 하지 않으려 애쓰기보다 물 흐르듯 편안한 자세로 머물러 보세요.",
-      "action": "따뜻한 물이나 차를 한 잔 마시며 창밖을 5분만 조용히 바라보세요.",
+      "body": "오늘 흙의 기운을 가진 나에게 맑고 깊은 물의 기운이 찾아왔어요. 평소 부족했던 물 기운이 더해지니, 휴식을 취하며 답답했던 마음을 식히고 편안하게 흘려보내기 좋아요.",
+      "action": "따뜻한 물이나 차를 한 잔 마시며 창밖을 10분 정도 멍하니 바라보세요.",
       "basis": "내 일간 戊(무) · 토 / 오늘 일진 壬子(임자) · 천간 수, 지지 수",
       "sections": [
         {
           "id": "body",
           "title": "오늘의 흐름",
-          "body": "토 기운이 중심을 잡은 가운데 수 기운이 넉넉히 들어와 답답하던 흐름이 부드럽게 풀려요. 휴식을 보내실 때는 아무것도 하지 않으려 애쓰기보다 물 흐르듯 편안한 자세로 머물러 보세요."
+          "body": "오늘 흙의 기운을 가진 나에게 맑고 깊은 물의 기운이 찾아왔어요. 평소 부족했던 물 기운이 더해지니, 휴식을 취하며 답답했던 마음을 식히고 편안하게 흘려보내기 좋아요."
         },
         {
           "id": "action",
           "title": "오늘 해볼 일",
-          "body": "따뜻한 물이나 차를 한 잔 마시며 창밖을 5분만 조용히 바라보세요."
+          "body": "따뜻한 물이나 차를 한 잔 마시며 창밖을 10분 정도 멍하니 바라보세요."
         }
       ]
     },
-    "requestId": "3ae0e211-e8c9-4447-a6ba-e08dc9035239",
+    "requestId": "6ee1599f-aaa6-4e19-b52a-0e2d94d20627",
     "theme": "today-fortune",
     "title": "오늘의 운세",
     "on": "2026-12-04",

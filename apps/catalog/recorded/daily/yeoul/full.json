@@ -1,9 +1,9 @@
 {
-  "recordedAt": "2026-12-03T19:03:20.500Z",
+  "recordedAt": "2026-12-11T01:24:05.978Z",
   "versions": {
     "CALC_VERSION": "4",
     "ENGINE": "manseryeok@2.0.0",
-    "PROMPT_VERSION": "9",
+    "PROMPT_VERSION": "10",
     "DAILY_PROMPT_VERSION": "daily-1",
     "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
     "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
@@ -19,16 +19,16 @@
     }
   },
   "status": 200,
-  "wallMs": 13091,
+  "wallMs": 4847,
   "response": {
-    "requestId": "3c04718b-d5c9-46da-8005-639fdad9e43e",
+    "requestId": "493680c6-f09b-43f7-803c-ff62f7c6d0f6",
     "theme": "daily",
     "title": "일일 풀이",
     "on": "2026-12-04",
     "preview": false,
     "persona": "yeoul",
     "cache": "miss",
-    "attempts": 2,
+    "attempts": 1,
     "provider": "gemini",
     "model": "gemini-4-hydrogen",
     "sample": false,
@@ -132,17 +132,17 @@
       "element": "수"
     },
     "reading": {
-      "line": "단단한 흙 위로 맑은 물이 흐르는 날이에요.",
-      "body": "임자일의 넉넉한 물 기운이 타고난 토의 기운을 부드럽게 적셔 주어요. 서두르기보다 차분히 마음을 살피며 가벼운 산책을 해 보면 좋아요.",
+      "line": "단단한 흙 위로 맑은 물이 스며드는 날이에요.",
+      "body": "타고난 무토(戊)의 기운이 임자(壬子)의 깊은 물을 만나 갈증을 덜어내요. 평소 부족했던 물의 기운이 채워지니 마음이 한결 유연해질 수 있어요. 오늘은 따뜻한 차를 한 잔 마시며 천천히 생각을 정리해 보세요.",
       "factLine": "사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 없음 | 오행 목 1 화 1 토 3 금 1 수 0"
     },
     "usage": {
-      "inputTokens": 1969,
-      "outputTokens": 103,
-      "thoughtsTokens": 1440,
+      "inputTokens": 952,
+      "outputTokens": 112,
+      "thoughtsTokens": 818,
       "estimatedTokens": false,
-      "estimatedKrw": 20.34,
-      "latencyMs": 13088
+      "estimatedKrw": 11.76,
+      "latencyMs": 4845
     }
   }
 }

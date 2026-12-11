@@ -11,7 +11,7 @@ import { normalizeReading } from './normalize.js'
 import { mergeParts, planParts, type PartPlan } from './parts.js'
 import { personaChecks } from './persona-checks.js'
 import { checkPlain } from './plain.js'
-import { DEFAULT_PERSONA_ID, personaUsesNicknames, personaWritesLong, type PersonaId } from './personas.js'
+import { DEFAULT_PERSONA_ID, personaUsesNicknames, personaWritesLong, personaWritesPlain, type PersonaId } from './personas.js'
 import { buildMessages, promptContext } from './prompts.js'
 import { formatZodError, type Reading, type ReadingPart } from './schema.js'
 import { checkTone } from './tone.js'
@@ -363,8 +363,8 @@ function validate(
   if (!shaped.success) return { ok: false, reason: formatZodError(shaped.error) }
   const lifted: ReadingPart = plan.lift(shaped.data)
   // 페르소나 전용 검사는 그 페르소나의 풀이에만 돈다. 어기면 다른 검사와 같이 한 번 다시 쓰게 하고, 또 어기면 502다.
-  // 쉬운 말 검사는 모델이 쓴 기본 풀이(여울이)에만 돈다. 스테이징 샌드박스의 문장 틀은 이 검사를 받지 않는다.
-  const plain = persona === DEFAULT_PERSONA_ID ? [checkPlain] : []
+  // 쉬운 말 검사는 모델이 쓴 여울이 계열 풀이(여울이, 밤눈이)에만 돈다. 스테이징 샌드박스의 문장 틀은 이 검사를 받지 않는다.
+  const plain = personaWritesPlain(persona) ? [checkPlain] : []
   for (const check of [checkMinorReading, checkClaims, checkPairClaims, checkUncertain, checkTone, ...plain, ...personaChecks(persona)]) {
     const result = check(lifted, charts)
     if (!result.ok) return result
