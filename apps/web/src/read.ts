@@ -4,7 +4,7 @@ import { startFlow } from './flow.js'
 import { personFields, placeList, reuseButton, wirePerson, wireReuse } from './form.js'
 import { wireSheetButtons } from './sheet.js'
 import { themeArt, themeById } from './themes.js'
-import { dateBadge, mountChrome } from './ui.js'
+import { CHARACTERS, characterThumb, dateBadge, isCharacter, mountChrome, type Character } from './ui.js'
 
 mountChrome('생년월일 여덟 자리만 넣어 줄래요?')
 
@@ -34,7 +34,24 @@ if (!theme || theme.id === 'compatibility' || !(form instanceof HTMLFormElement)
         `<label class="chip"><input type="radio" name="schedule" value="${id}"${id === 'none' ? ' checked' : ''} /><span>${label}</span></label>`
       ).join('')}</div>
     </fieldset>` : ''
+  // ?by=bamnuni 로 들어오면 밤눈이가 골라져 있다. 고른 값은 이번 풀이에만 쓰고 기억하지 않는다.
+  const asked = new URLSearchParams(location.search).get('by')
+  const initial: Character = isCharacter(asked) ? asked : 'yeoul'
+  const personaField = `
+    <fieldset class="persona" data-testid="persona">
+      <legend class="field__label">누가 읽어 줄까요?</legend>
+      <div class="persona__choices">${(Object.keys(CHARACTERS) as Character[]).map((id) => `
+        <label class="persona__card">
+          <input type="radio" name="persona" value="${id}"${id === initial ? ' checked' : ''} data-testid="persona-${id}" />
+          <span class="persona__body">
+            ${characterThumb(id, 56)}
+            <span class="persona__text"><span class="persona__name">${CHARACTERS[id].name}</span><span class="persona__sub">${CHARACTERS[id].sub}</span></span>
+          </span>
+        </label>`).join('')}
+      </div>
+    </fieldset>`
   fields.innerHTML = `
+    ${personaField}
     ${reuseButton()}
     ${personFields('', '손님', today)}
     ${scheduleField}
@@ -42,7 +59,16 @@ if (!theme || theme.id === 'compatibility' || !(form instanceof HTMLFormElement)
     <p class="form-error" data-form-error role="alert" hidden></p>`
   wirePerson(form)
   wireReuse(form)
-  startFlow({ form, theme: () => theme.id })
+  const picked = (): Character => {
+    const value = new FormData(form).get('persona')
+    return isCharacter(value) ? value : 'yeoul'
+  }
+  const showName = () => document.querySelectorAll('[data-character-name]').forEach((el) => (el.textContent = CHARACTERS[picked()].name))
+  form.addEventListener('change', (event) => {
+    if (event.target instanceof HTMLInputElement && event.target.name === 'persona') showName()
+  })
+  showName()
+  startFlow({ form, theme: () => theme.id, persona: picked })
 }
 
 wireSheetButtons()

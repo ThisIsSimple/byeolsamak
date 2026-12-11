@@ -6,7 +6,7 @@
  * 키와 토큰은 브라우저로 나가지 않는다. 토큰은 isolate 메모리에만 두고 만료 5분 전에 새로 받는다.
  *
  * 넘기는 경로는 화면이 쓰는 것만이다: GET /v1/health, GET /v1/themes, GET /v1/personas, GET /v1/glossary, POST /v1/readings/<주제>, POST /v1/manse.
- * 풀이 요청 본문에는 이 Worker가 `persona: "yeoul"`을 적어 넣는다(worker/persona.ts). 화면은 persona를 보내지 않고, 보내도 덮어쓴다.
+ * 풀이 요청 본문의 persona는 허용 목록(yeoul, bamnuni)만 통과하고 그 밖의 값은 yeoul로 덮어쓴다(worker/persona.ts).
  * 토큰 발급 경로(/v1/auth/token)는 넘기지 않는다. 다른 출처에서 온 브라우저 요청(Origin이 다름)은 403이다.
  */
 import { READING_PATH, withWebPersona } from './persona'
@@ -74,7 +74,7 @@ async function forward(env: WebEnv, request: Request, path: string): Promise<Res
     if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return json(413, 'payload_too_large', `본문은 ${MAX_BODY_BYTES}바이트까지 받습니다.`)
     const raw = await request.arrayBuffer()
     if (raw.byteLength > MAX_BODY_BYTES) return json(413, 'payload_too_large', `본문은 ${MAX_BODY_BYTES}바이트까지 받습니다.`)
-    // 화면의 풀이는 늘 여울이다. 브라우저가 고르지 못하게 여기서 persona를 적어 넣는다(덮어쓴다).
+    // 화면에서 고를 수 있는 페르소나는 허용 목록뿐이다. 그 밖의 값은 여기서 여울이로 덮어쓴다.
     body = withWebPersona(new TextDecoder().decode(raw))
   }
   const send = (token: string | null) => {

@@ -41,6 +41,40 @@ const ART = {
 
 export type Art = keyof typeof ART
 
+/* ── 읽어 주는 캐릭터 (여울이, 밤눈이) ───────────────────────── */
+
+export type Character = 'yeoul' | 'bamnuni'
+
+export const CHARACTERS: Record<Character, { name: string; sub: string }> = {
+  yeoul: { name: '여울이', sub: '다정하고 담백하게 읽어 줘요' },
+  bamnuni: { name: '밤눈이', sub: '돌려 말하지 않고 또렷하게 짚어 줘요' },
+}
+
+/** 지금 풀이를 읽어 주는 캐릭터. 입력 화면에서 고르고, 기다림·결과의 표정 그림이 이 캐릭터를 따른다. 헤더의 여울이는 별사막의 마스코트라 늘 여울이다. */
+let character: Character = 'yeoul'
+export const setCharacter = (next: Character): void => {
+  character = next
+}
+export const getCharacter = (): Character => character
+export const characterName = (): string => CHARACTERS[character].name
+export const isCharacter = (value: unknown): value is Character => value === 'yeoul' || value === 'bamnuni'
+
+/** 밤눈이 그림(public/bamnuni/owl@*.webp): [1x 폭, 1x 높이, 2x 폭, 3x 폭]. 포즈가 한 장이라 모든 표정 자리에 같은 그림을 쓴다. */
+const OWL = [99, 140, 198, 298] as const
+const owlSrc = (scale: 1 | 2 | 3) => `/bamnuni/owl@${scale}x.webp`
+const owlSrcset = () => [`${owlSrc(1)} ${OWL[0]}w`, `${owlSrc(2)} ${OWL[2]}w`, `${owlSrc(3)} ${OWL[3]}w`].join(', ')
+
+/** 선택 카드의 작은 얼굴. 고른 캐릭터와 상관없이 그 캐릭터의 그림을 그린다. */
+export function characterThumb(id: Character, height: number): string {
+  if (id === 'bamnuni') {
+    const width = Math.round((OWL[0] / OWL[1]) * height)
+    return `<img class="persona__img" src="${owlSrc(1)}" srcset="${owlSrcset()}" sizes="${width}px" width="${width}" height="${height}" alt="" loading="lazy" decoding="async" />`
+  }
+  const [w1, h1] = ART['expr-idle']
+  const width = Math.round((w1 / h1) * height)
+  return `<img class="persona__img" src="${artSrc('expr-idle')}" srcset="${artSrcset('expr-idle')}" sizes="${width}px" width="${width}" height="${height}" alt="" loading="lazy" decoding="async" />`
+}
+
 export const artSrc = (name: Art, scale: 1 | 2 | 3 = 1): string => `/yeoul/${name}@${scale}x.webp`
 
 /** 폭 서술자 srcset. 브라우저가 표시 폭과 화면 배율에 맞는 파일을 고른다. */
@@ -62,6 +96,12 @@ export interface ArtOptions {
 
 /** 여울이 그림 한 장. width/height를 늘 적고, 첫 화면 밖은 lazy. */
 export function art(name: Art, { height, alt = '', cls = '', priority = false, stage = false }: ArtOptions): string {
+  // 밤눈이가 읽을 때는 여울이의 표정 그림(expr-*) 자리에 밤눈이를 그린다. 스티커와 헤더·히어로는 그대로다.
+  if (character === 'bamnuni' && name.startsWith('expr-')) {
+    const width = Math.round((OWL[0] / OWL[1]) * height)
+    const load = priority ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"'
+    return `<img class="${cls}" src="${owlSrc(1)}" srcset="${owlSrcset()}" sizes="${width}px" width="${width}" height="${height}" alt="${esc(alt.replaceAll('여울이', characterName()))}" ${load} />`
+  }
   const [w1, h1] = ART[name]
   const width = Math.round((w1 / h1) * height)
   const load = priority ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"'
