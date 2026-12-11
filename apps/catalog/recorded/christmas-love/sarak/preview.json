@@ -1,9 +1,9 @@
 {
-  "recordedAt": "2026-12-03T19:02:47.260Z",
+  "recordedAt": "2026-12-11T01:23:51.071Z",
   "versions": {
     "CALC_VERSION": "4",
     "ENGINE": "manseryeok@2.0.0",
-    "PROMPT_VERSION": "9",
+    "PROMPT_VERSION": "10",
     "DAILY_PROMPT_VERSION": "daily-1",
     "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
     "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
@@ -26,9 +26,9 @@
     }
   },
   "status": 200,
-  "wallMs": 4202,
+  "wallMs": 9293,
   "response": {
-    "requestId": "8170d73d-d613-4d84-a3a6-6cbe31d54c81",
+    "requestId": "5e2bd58a-b64b-4c52-b5e3-983b0a9f5fc8",
     "theme": "christmas-love",
     "title": "이브 연애 일기예보",
     "preview": true,
@@ -142,50 +142,50 @@
       }
     ],
     "reading": {
-      "intro": "모래판 위에 두터운 흙이 자리하고, 그 사이로 맑은 물이 스며드는 날이에요.",
-      "summary": "타고난 흙의 기운이 두터운 바탕에, 불의 기운이 따뜻하게 내려앉고 쇠와 물이 가볍게 흐르는 때예요. 서두르지 않고 손에 익은 것들을 곁에 두면 마음이 한결 편안해져요.",
+      "intro": "모래판 위에 두터운 흙이 깔리고, 그 위로 작은 물줄기가 스미는 날이에요.",
+      "summary": "타고난 흙의 기운이 든든하게 자리를 지키고 있어요. 여기에 따뜻한 불과 맑은 쇠, 그리고 반가운 물의 기운이 함께 닿아 마음이 한결 부드러워져요.",
       "scores": [
         {
-          "key": "love",
-          "label": "마음의 온도",
-          "score": 76,
-          "note": "두터운 흙 위로 따뜻한 불이 비추어, 조용히 마음이 데워지는 모습이에요."
+          "key": "warmth",
+          "label": "마음의 온기",
+          "score": 82,
+          "note": "두터운 흙 위로 따뜻한 불이 번져 천천히 데워져요."
         },
         {
           "key": "flow",
-          "label": "흐름의 결",
-          "score": 68,
-          "note": "없던 물의 기운이 천천히 스며들어, 굳어 있던 자리가 부드러워져요."
+          "label": "대화의 흐름",
+          "score": 74,
+          "note": "마른 땅에 물이 스미듯 굳어 있던 마음이 부드럽게 풀려요."
         }
       ],
       "lucky": {
         "color": "남색",
         "direction": "북쪽",
         "number": 1,
-        "item": "유리컵"
+        "item": "부드러운 머플러"
       },
-      "outro": "따뜻한 차를 담은 맑은 컵을 곁에 두고, 느린 걸음으로 하루를 보내면 좋아요.",
+      "outro": "서두르지 않고 조용히 곁을 내어주는 하루가 되면 좋아요.",
       "factLine": "해솔 사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 己未(기미) | 오행 목 1 화 1 토 5 금 1 수 0 | 2027세운 丁未(정미)",
       "sections": [
         {
-          "id": "nature",
-          "title": "두터운 흙과 스미는 물",
-          "body": "타고난 기운 가운데 흙이 다섯으로 가장 두텁고, 물은 보이지 않아 차분하고 단단한 바탕을 지녔어요. 이 무렵에는 쇠와 물의 기운이 함께 들어와, 마른 땅에 단비가 내리듯 생각과 마음이 부드럽게 풀려요. 힘을 뺀 차림으로 가볍게 거닐면 좋아요."
+          "id": "base_energy",
+          "title": "두터운 흙과 맑은 기운",
+          "body": "흙의 기운이 깊어서 평소에는 속마음을 쉽게 드러내지 않는 편이에요. 쇠와 물의 기운이 곁을 스치면, 굳어 있던 마음이 조금씩 풀리며 말투도 한결 가벼워져요. 힘을 뺀 차림에 부드러운 옷감이 잘 어울려요."
         },
         {
-          "id": "warmth",
-          "title": "겨울에 닿는 따뜻한 불",
-          "body": "한 해의 기운에서 불이 넉넉히 들어와, 두터운 흙을 천천히 데워 주는 때예요. 오래 입어 손에 익은 도톰한 옷을 걸치고, 오래 곁에 둔 물건을 꺼내 보면 따뜻한 기운이 잘 어울려요."
+          "id": "eve_flow",
+          "title": "따뜻한 불빛과 흐르는 물",
+          "body": "따뜻한 불의 기운이 흙을 천천히 데워 주어, 곁에 있는 사람에게 온기가 전해지는 때예요. 물의 기운이 더해져 조급함을 내려놓고 상대를 바라보면 좋아요. 오래 입어 손에 익은 것 하나를 챙겨 나가면 마음이 편안해요."
         }
       ]
     },
     "usage": {
       "inputTokens": 3818,
-      "outputTokens": 641,
-      "thoughtsTokens": 0,
+      "outputTokens": 606,
+      "thoughtsTokens": 1640,
       "estimatedTokens": false,
-      "estimatedKrw": 14.75,
-      "latencyMs": 4199
+      "estimatedKrw": 31.6,
+      "latencyMs": 9293
     }
   }
 }

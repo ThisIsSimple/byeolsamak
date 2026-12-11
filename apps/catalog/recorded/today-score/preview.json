@@ -1,9 +1,9 @@
 {
-  "recordedAt": "2026-12-03T19:03:18.519Z",
+  "recordedAt": "2026-12-11T01:24:05.989Z",
   "versions": {
     "CALC_VERSION": "4",
     "ENGINE": "manseryeok@2.0.0",
-    "PROMPT_VERSION": "9",
+    "PROMPT_VERSION": "10",
     "DAILY_PROMPT_VERSION": "daily-1",
     "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
     "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
@@ -18,9 +18,9 @@
     }
   },
   "status": 200,
-  "wallMs": 15,
+  "wallMs": 9,
   "response": {
-    "requestId": "86573e00-9b91-441d-8641-b79668e4e685",
+    "requestId": "51dff156-fac4-4e3b-9838-6709f8ecaae1",
     "theme": "today-score",
     "title": "오늘의 운세 점수",
     "on": "2026-12-04",
