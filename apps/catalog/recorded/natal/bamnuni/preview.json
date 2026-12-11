@@ -1,0 +1,206 @@
+{
+  "recordedAt": "2026-12-11T01:16:54.888Z",
+  "versions": {
+    "CALC_VERSION": "4",
+    "ENGINE": "manseryeok@2.0.0",
+    "PROMPT_VERSION": "10",
+    "DAILY_PROMPT_VERSION": "daily-1",
+    "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
+    "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
+  },
+  "path": "/v1/readings/natal",
+  "input": {
+    "persona": "bamnuni",
+    "preview": true,
+    "person": {
+      "nickname": "해솔",
+      "gender": "male",
+      "calendar": "lunar",
+      "isLeapMonth": false,
+      "date": "2000-01-26",
+      "time": "15:26",
+      "birthplace": {
+        "name": "울산 북구",
+        "longitude": 129.361
+      }
+    }
+  },
+  "status": 200,
+  "wallMs": 12410,
+  "response": {
+    "requestId": "2f4edc46-183a-4fe8-a19f-f3d4631b0477",
+    "theme": "natal",
+    "title": "타고난 사주",
+    "preview": true,
+    "persona": "bamnuni",
+    "cache": "miss",
+    "attempts": 1,
+    "provider": "gemini",
+    "model": "gemini-4-hydrogen",
+    "sample": false,
+    "charts": [
+      {
+        "pillars": {
+          "year": {
+            "ko": "경진",
+            "hanja": "庚辰",
+            "stem": {
+              "ko": "경",
+              "hanja": "庚",
+              "element": "금",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "비견"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무인",
+            "hanja": "戊寅",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "인",
+              "hanja": "寅",
+              "element": "목",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "비견",
+              "branch": "편관"
+            },
+            "stage": "장생"
+          },
+          "day": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "정인"
+            },
+            "stage": "제왕"
+          },
+          "hour": {
+            "ko": "기미",
+            "hanja": "己未",
+            "stem": {
+              "ko": "기",
+              "hanja": "己",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "branch": {
+              "ko": "미",
+              "hanja": "未",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "tenGod": {
+              "stem": "겁재",
+              "branch": "겁재"
+            },
+            "stage": "쇠"
+          }
+        },
+        "elements": {
+          "목": 1,
+          "화": 1,
+          "토": 5,
+          "금": 1,
+          "수": 0
+        },
+        "caveats": [
+          "시주는 균시차까지 보정한 진태양시로 잡았다. 균시차 없이 출생지 경도만 보정하는 만세력에서는 시주 庚申(경신)이다."
+        ],
+        "uncertain": [
+          "hour"
+        ]
+      }
+    ],
+    "outline": {
+      "sections": [
+        "총평",
+        "타고난 결",
+        "재능",
+        "일과 자리",
+        "돈의 결",
+        "사람 사이",
+        "대운의 흐름",
+        "행운과 습관"
+      ],
+      "approxChars": 3500
+    },
+    "reading": {
+      "intro": "밤하늘을 긋고 가는 별똥별처럼 찰나만 대추야자 없이 짧게 짚어 드리자면, 해솔님은 남의 말에 쉽게 흔들리지 않고 제 고집대로 밀고 나가는 힘이 아주 센 사람이에요.",
+      "summary": "해솔님은 움직이지 않는 큰 산처럼 묵직해서, 부탁을 받았을 때에도 싫으면 그 자리에서 선을 긋고 혼자 해결하는 편이에요. 다만 제 몫이나 값을 따지는 데는 서툴러서, 2027년에는 사람 사이에서 손해를 보지 않도록 기준을 세워야 해요.",
+      "scores": [
+        {
+          "key": "self",
+          "label": "고집과 추진력",
+          "score": 84,
+          "note": "제 뜻대로 밀고 나가는 힘은 좋지만 타협이 어려워요."
+        },
+        {
+          "key": "money",
+          "label": "현실 계산",
+          "score": 48,
+          "note": "마음 가는 대로 쓰기 쉬워서 기준을 정해 두어야 해요."
+        }
+      ],
+      "lucky": {
+        "color": "남색",
+        "direction": "북쪽",
+        "number": 1,
+        "item": "검은색 유리 물병"
+      },
+      "outro": "더 깊은 이야기는 본편에 남겨 두었으니, 우선 이번 주 안에 남을 위해 쓰는 돈의 한도부터 정해 보세요.",
+      "factLine": "해솔 사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 己未(기미) | 오행 목 1 화 1 토 5 금 1 수 0 | 2027세운 丁未(정미)",
+      "sections": [
+        {
+          "id": "core",
+          "title": "제 고집과 혼자만의 기준",
+          "basis": "일간 무 · 비겁 4 · 재성 없음",
+          "body": "약속을 잡을 때에도 남이 정한 시간이나 장소가 마음에 안 들면 끝내 내 쪽으로 끌어와야 직성이 풀리죠. 좋은 점은 줏대가 뚜렷하다는 거지만, 계산 없이 마음 가는 대로 돈을 쓰거나 혼자 다 떠안다가 뒤늦게 손해를 보기 쉬워요. 이번 주 안에 지갑에서 나가는 돈 중 남을 위해 쓰는 몫을 하루 만 원 이하로 정해 보세요."
+        },
+        {
+          "id": "year2027",
+          "title": "2027년에 부딪히는 자리",
+          "basis": "2027 세운 정미 · 정인 · 겁재",
+          "body": "곁의 사람이 울적해 보일 때에도 위로를 건네기보다 혼자 해결할 수 있게 내버려 두는 편이라 차갑다는 말을 듣곤 해요. 2027년에는 누군가와 몫을 나누거나 부딪히는 일이 생길 수 있으니, 먼저 나서서 가르치려 들지 말고 상대의 말을 끝까지 듣는 연습이 필요해요. 다음 달이 오기 전에 가까운 사람과 대화할 때 상대의 말을 끊지 않고 다섯 번만 고개를 끄덕여 보세요."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 4336,
+      "outputTokens": 766,
+      "thoughtsTokens": 1968,
+      "estimatedTokens": false,
+      "estimatedKrw": 37.81,
+      "latencyMs": 12409
+    }
+  }
+}

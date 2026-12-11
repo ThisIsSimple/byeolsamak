@@ -1,0 +1,316 @@
+{
+  "recordedAt": "2026-12-11T01:17:28.816Z",
+  "versions": {
+    "CALC_VERSION": "4",
+    "ENGINE": "manseryeok@2.0.0",
+    "PROMPT_VERSION": "10",
+    "DAILY_PROMPT_VERSION": "daily-1",
+    "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
+    "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
+  },
+  "path": "/v1/readings/compatibility",
+  "input": {
+    "persona": "bamnuni",
+    "preview": false,
+    "personA": {
+      "nickname": "해솔",
+      "gender": "male",
+      "calendar": "lunar",
+      "isLeapMonth": false,
+      "date": "2000-01-26",
+      "time": "15:26",
+      "birthplace": {
+        "name": "울산 북구",
+        "longitude": 129.361
+      }
+    },
+    "personB": {
+      "nickname": "달이",
+      "gender": "female",
+      "calendar": "solar",
+      "isLeapMonth": false,
+      "date": "1988-07-01",
+      "time": "00:10",
+      "birthplace": {
+        "name": "서울",
+        "longitude": 126.978
+      }
+    }
+  },
+  "status": 200,
+  "wallMs": 13522,
+  "response": {
+    "requestId": "cd6b7cb1-413e-4ce4-83f1-f1a851bc6952",
+    "theme": "compatibility",
+    "title": "궁합",
+    "preview": false,
+    "persona": "bamnuni",
+    "cache": "miss",
+    "attempts": 1,
+    "provider": "gemini",
+    "model": "gemini-4-hydrogen",
+    "sample": false,
+    "charts": [
+      {
+        "pillars": {
+          "year": {
+            "ko": "경진",
+            "hanja": "庚辰",
+            "stem": {
+              "ko": "경",
+              "hanja": "庚",
+              "element": "금",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "비견"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무인",
+            "hanja": "戊寅",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "인",
+              "hanja": "寅",
+              "element": "목",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "비견",
+              "branch": "편관"
+            },
+            "stage": "장생"
+          },
+          "day": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "정인"
+            },
+            "stage": "제왕"
+          },
+          "hour": {
+            "ko": "기미",
+            "hanja": "己未",
+            "stem": {
+              "ko": "기",
+              "hanja": "己",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "branch": {
+              "ko": "미",
+              "hanja": "未",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "tenGod": {
+              "stem": "겁재",
+              "branch": "겁재"
+            },
+            "stage": "쇠"
+          }
+        },
+        "elements": {
+          "목": 1,
+          "화": 1,
+          "토": 5,
+          "금": 1,
+          "수": 0
+        },
+        "caveats": [
+          "시주는 균시차까지 보정한 진태양시로 잡았다. 균시차 없이 출생지 경도만 보정하는 만세력에서는 시주 庚申(경신)이다."
+        ],
+        "uncertain": [
+          "hour"
+        ]
+      },
+      {
+        "pillars": {
+          "year": {
+            "ko": "무진",
+            "hanja": "戊辰",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "식신"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "겁재"
+            },
+            "stage": "제왕"
+          },
+          "day": {
+            "ko": "병진",
+            "hanja": "丙辰",
+            "stem": {
+              "ko": "병",
+              "hanja": "丙",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "식신"
+            },
+            "stage": "관대"
+          },
+          "hour": {
+            "ko": "기해",
+            "hanja": "己亥",
+            "stem": {
+              "ko": "기",
+              "hanja": "己",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "branch": {
+              "ko": "해",
+              "hanja": "亥",
+              "element": "수",
+              "yinYang": "음"
+            },
+            "tenGod": {
+              "stem": "상관",
+              "branch": "편관"
+            },
+            "stage": "절"
+          }
+        },
+        "elements": {
+          "목": 0,
+          "화": 2,
+          "토": 5,
+          "금": 0,
+          "수": 1
+        },
+        "caveats": [
+          "진태양시 보정으로 태어난 시각이 자정을 넘어, 일주는 태어난 날의 전날 기준이다."
+        ],
+        "uncertain": []
+      }
+    ],
+    "reading": {
+      "intro": "찻주전자에서 오르는 김이 금세 식지 않고 잔 위를 맴도네요. 두 손님 모두 속이 단단해서 한 번 마음먹으면 쉽게 물러서지 않는 모습이 먼저 눈에 들어와요.",
+      "summary": "해솔님은 큰 산처럼 자기 기준을 지키는 편이고, 달이님은 숨기지 못하는 해처럼 생각난 것을 바로 꺼내는 편이에요. 둘 다 값을 따지기보다 마음 가는 대로 베풀어 잘 통하지만, 말의 속도가 달라 부딪힐 때가 있어요.",
+      "scores": [
+        {
+          "key": "warmth",
+          "label": "마음이 통하는 힘",
+          "score": 82,
+          "note": "둘 다 계산하지 않고 진심으로 대하는 편이라 함께 있으면 든든해요."
+        },
+        {
+          "key": "conversation",
+          "label": "말이 오가는 속도",
+          "score": 56,
+          "note": "달이님은 바로 말하고 해솔님은 속으로 삭여서 엇갈릴 때가 있어요."
+        },
+        {
+          "key": "spending",
+          "label": "돈을 다루는 감각",
+          "score": 64,
+          "note": "둘 다 마음 가는 대로 쓰는 편이라 함께 쓸 예산을 미리 정해 두면 좋아요."
+        }
+      ],
+      "lucky": {
+        "color": "남색",
+        "direction": "북쪽",
+        "number": 1,
+        "item": "남색 손수건"
+      },
+      "outro": "둘 다 속이 깊고 고집이 있으니, 서운한 일이 생기면 그날 밤이 지나기 전에 짧은 쪽지 한 장이라도 건네 보세요. 말로 다투기보다 글로 먼저 마음을 보여 주면 훨씬 부드럽게 풀릴 거예요.",
+      "factLine": "해솔 사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 己未(기미) | 오행 목 1 화 1 토 5 금 1 수 0 || 달이 사주 연주 戊辰(무진) 월주 戊午(무오) 일주 丙辰(병진) 시주 己亥(기해) | 오행 목 0 화 2 토 5 금 0 수 1 | 2027세운 丁未(정미)",
+      "sections": [
+        {
+          "id": "first_person",
+          "title": "해솔님의 모습",
+          "basis": "일간 무토 · 비겁 4 · 재성 없음",
+          "body": "해솔님은 물건을 고를 때도 남의 추천보다 자기 눈에 든 것을 끝까지 고집하는 편이에요. 도움을 청하기보다 혼자 해내려다 보니, 일이 벅차도 내색하지 않고 속으로 삭이죠. 셈을 따지기보다 마음 가는 대로 쓰는 편이라, 나중에 지갑을 보고 뒤늦게 놀라기도 해요. 이번 주 안에 꼭 써야 할 돈과 모을 돈을 두 개의 통장으로 나누어 두세요."
+        },
+        {
+          "id": "second_person",
+          "title": "달이님의 모습",
+          "basis": "일간 병화 · 식상 5 · 인성 없음",
+          "body": "달이님은 아침에 눈을 떴을 때부터 떠오르는 생각이 많고, 하고 싶은 말은 바로 꺼내야 직성이 풀리는 편이에요. 남에게 기대기보다 직접 부딪쳐서 익히는 쪽이라, 되풀이되는 일은 금방 답답해하죠. 말부터 앞서 나갔다가 뒤늦게 수습하는 일이 잦으니, 한 박자 쉬어 가는 연습이 필요해요. 중요한 이야기를 꺼내기 전에는 속으로 열까지 세고 나서 입을 떼 보세요."
+        },
+        {
+          "id": "chemistry",
+          "title": "함께할 때의 자리",
+          "basis": "토 5 · 첫째 비겁 4 · 둘째 식상 5",
+          "body": "두 손님은 차례를 양보해야 할 때나 누군가를 챙길 때, 계산하지 않고 묵직하게 나서는 점이 잘 맞아요. 다만 일이 한꺼번에 몰릴 때는 달이님이 답답해서 말을 쏟아내고, 해솔님은 자존심 때문에 입을 다물어 어색해지기 쉬워요. 둘 다 고집이 세서 한 번 틀어지면 먼저 손을 내미는 데 시간이 오래 걸려요. 의견이 갈릴 때는 그날 저녁이 지나기 전에 각자 원하는 것 두 가지만 적어 바꿔 읽어 보세요."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 4970,
+      "outputTokens": 1084,
+      "thoughtsTokens": 1987,
+      "estimatedTokens": false,
+      "estimatedKrw": 42.68,
+      "latencyMs": 13520
+    }
+  }
+}
