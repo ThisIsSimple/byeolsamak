@@ -30,10 +30,16 @@ const post = (path: string, body: string, headers: Record<string, string> = {}) 
   new Request(`https://byeolsamak.com${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body })
 
 describe('withWebPersona', () => {
-  it('adds persona yeoul and overwrites whatever was sent', () => {
+  it('adds persona yeoul, keeps bamnuni, and overwrites anything else that was sent', () => {
     expect(WEB_PERSONA).toBe('yeoul')
     expect(JSON.parse(withWebPersona('{"person":{"nickname":"모래"},"preview":true}'))).toEqual({ person: { nickname: '모래' }, preview: true, persona: 'yeoul' })
     for (const sent of ['"sarak"', '7', 'null', '["sarak"]', '{"id":"sarak"}']) {
+      expect(JSON.parse(withWebPersona(`{"person":{},"persona":${sent}}`)).persona).toBe('yeoul')
+    }
+    // 화면이 고를 수 있는 밤눈이는 그대로 통과한다. 사락 같은 private 페르소나와 모르는 값은 여울이가 된다.
+    expect(JSON.parse(withWebPersona('{"person":{},"persona":"bamnuni"}')).persona).toBe('bamnuni')
+    expect(JSON.parse(withWebPersona('{"person":{},"persona":"yeoul"}')).persona).toBe('yeoul')
+    for (const sent of ['"Bamnuni"', '"bamnuni "', '"sarak"', '["bamnuni"]']) {
       expect(JSON.parse(withWebPersona(`{"person":{},"persona":${sent}}`)).persona).toBe('yeoul')
     }
     // 같은 키를 두 번 적어도 하나만 남는다.
@@ -46,24 +52,25 @@ describe('withWebPersona', () => {
 })
 
 describe('web worker proxy', () => {
-  it('injects persona yeoul into reading POSTs, server-side, with the token', async () => {
+  it('lets a visitor pick bamnuni but never a private persona, server-side, with the token', async () => {
     const { env, calls } = fakeEnv()
     for (const [path, sent] of [
       ['/v1/readings/natal', { person: { nickname: '모래' }, preview: true }],
       ['/v1/readings/natal', { person: { nickname: '모래' }, persona: 'sarak' }],
       ['/v1/readings/compatibility', { personA: {}, personB: {}, persona: 'anything' }],
+      ['/v1/readings/natal', { person: { nickname: '모래' }, persona: 'bamnuni' }],
     ] as const) {
       const response = await worker.fetch(post(path, JSON.stringify(sent)), env)
       expect(response.status).toBe(200)
       const { echoed } = (await response.json()) as { echoed: Record<string, unknown> }
-      expect(echoed).toEqual({ ...sent, persona: 'yeoul' })
+      expect(echoed).toEqual({ ...sent, persona: 'persona' in sent && sent.persona === 'bamnuni' ? 'bamnuni' : 'yeoul' })
     }
     const readings = calls.filter((call) => call.path.startsWith('/v1/readings/'))
-    expect(readings.length).toBe(3)
+    expect(readings.length).toBe(4)
+    expect(readings.map((call) => JSON.parse(call.body).persona)).toEqual(['yeoul', 'yeoul', 'yeoul', 'bamnuni'])
     for (const call of readings) {
       expect(call.authorization).toBe(`Bearer ${TOKEN}`)
       expect(call.contentType).toBe('application/json')
-      expect(JSON.parse(call.body).persona).toBe('yeoul')
     }
   })
 

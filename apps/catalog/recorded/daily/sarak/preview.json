@@ -1,9 +1,9 @@
 {
-  "recordedAt": "2026-12-03T19:03:16.223Z",
+  "recordedAt": "2026-12-11T01:24:07.521Z",
   "versions": {
     "CALC_VERSION": "4",
     "ENGINE": "manseryeok@2.0.0",
-    "PROMPT_VERSION": "9",
+    "PROMPT_VERSION": "10",
     "DAILY_PROMPT_VERSION": "daily-1",
     "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
     "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
@@ -19,9 +19,9 @@
     }
   },
   "status": 200,
-  "wallMs": 4321,
+  "wallMs": 4237,
   "response": {
-    "requestId": "bd74ed5f-9c27-4d09-8c73-603eb4574d17",
+    "requestId": "ddd53943-9a23-4dea-81af-dd7ce91bbbea",
     "theme": "daily",
     "title": "일일 풀이",
     "on": "2026-12-04",
@@ -133,16 +133,16 @@
     },
     "reading": {
       "line": "물이 천천히 스미는 날이에요. 힘을 뺀 차림이 잘 어울려요.",
-      "body": "타고난 흙에 물이 닿는 날이에요. 젖은 모래에 발자국이 오래 남듯, 서두르지 않은 것이 오래 남아요. 부드럽게 흐르는 옷감이 잘 어울려요.",
+      "body": "두터운 흙 위로 맑은 물이 흐르는 날이에요. 마른 모래가 물을 머금듯, 마음이 한결 부드러워져요. 조용한 자리에 앉아 천천히 숨을 고르면 좋아요.",
       "factLine": "사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 없음 | 오행 목 1 화 1 토 3 금 1 수 0"
     },
     "usage": {
       "inputTokens": 2995,
-      "outputTokens": 97,
-      "thoughtsTokens": 300,
+      "outputTokens": 100,
+      "thoughtsTokens": 614,
       "estimatedTokens": false,
-      "estimatedKrw": 10.46,
-      "latencyMs": 4320
+      "estimatedKrw": 13.79,
+      "latencyMs": 4234
     }
   }
 }

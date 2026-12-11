@@ -1,9 +1,9 @@
 {
-  "recordedAt": "2026-12-03T19:02:17.765Z",
+  "recordedAt": "2026-12-11T01:23:16.265Z",
   "versions": {
     "CALC_VERSION": "4",
     "ENGINE": "manseryeok@2.0.0",
-    "PROMPT_VERSION": "9",
+    "PROMPT_VERSION": "10",
     "DAILY_PROMPT_VERSION": "daily-1",
     "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
     "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
@@ -26,9 +26,9 @@
     }
   },
   "status": 200,
-  "wallMs": 11103,
+  "wallMs": 9405,
   "response": {
-    "requestId": "5c9b8309-f028-4089-a265-6dbd8b93535d",
+    "requestId": "47184a56-c718-41e2-95ed-a50784f4d191",
     "theme": "love-2027",
     "title": "2027 연애운",
     "preview": true,
@@ -142,52 +142,52 @@
       }
     ],
     "reading": {
-      "intro": "흙의 기운이 두텁게 깔린 자리에 따뜻한 불빛이 스미는 해예요.",
-      "summary": "타고난 흙이 이미 깊고, 거기에 불의 기운이 겹쳐 마음이 한층 더 묵직해져요. 서두르기보다 천천히 온기를 나누는 쪽이 잘 어울려요.",
+      "intro": "모래판 위에 두터운 흙과 따뜻한 불이 나란히 놓여 있어요.",
+      "summary": "타고난 흙의 기운이 넉넉한데, 불빛이 더해져 마음이 천천히 데워지는 해예요. 한자리에 오래 머무르려는 힘이 크니, 서두르지 않고 부드럽게 마음을 열어 보면 좋아요.",
       "scores": [
         {
           "key": "warmth",
           "label": "마음의 온기",
-          "score": 78,
-          "note": "두터운 흙 위로 불빛이 천천히 번지는 모습이에요."
+          "score": 72,
+          "note": "불의 기운이 더해져 속으로 온기가 천천히 쌓여요."
         },
         {
-          "key": "flexibility",
-          "label": "여유와 흐름",
-          "score": 54,
-          "note": "물이 비어 있어 스스로 숨을 고르는 시간이 필요해요."
+          "key": "flow",
+          "label": "흐름의 여유",
+          "score": 58,
+          "note": "흙이 두터워 물처럼 부드럽게 흐르는 여유가 필요해요."
         }
       ],
       "lucky": {
         "color": "남색",
         "direction": "북쪽",
         "number": 1,
-        "item": "부드러운 손수건"
+        "item": "부드러운 남색 손수건"
       },
-      "outro": "어두운 빛깔의 작은 물건 하나를 곁에 두면 마음이 한결 부드러워져요.",
+      "outro": "마음이 머무는 자리에 가벼운 여유를 하나 놓아두면 좋아요.",
       "factLine": "해솔 사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 己未(기미) | 오행 목 1 화 1 토 5 금 1 수 0 | 2027세운 丁未(정미)",
       "sections": [
         {
           "id": "warmth",
-          "title": "두터운 흙과 불빛",
-          "basis": "토 5개에 불과 흙의 기운이 더해지는 흐름",
-          "body": "흙이 두터워 제 자리가 단단한 편이에요. 그 위에 불이 닿으니 볕을 받은 모래처럼 마음이 천천히 데워져요. 오래 곁에 둔 물건처럼 익숙한 온기가 편안하게 느껴져요."
+          "title": "천천히 데워지는 마음",
+          "basis": "타고난 흙과 드는 불의 기운",
+          "body": "두터운 흙 위로 따뜻한 불의 기운이 스며들어요. 볕을 받은 땅처럼 속으로 온기가 쌓이지만, 겉으로 드러내는 데는 시간이 걸려요. 오래 곁에 둔 물건처럼 편안한 분위기에서 마음이 먼저 움직여요."
         },
         {
           "id": "flow",
-          "title": "물의 기운을 보태는 법",
-          "basis": "표면 오행에서 수 기운이 없는 점",
-          "body": "물의 기운이 비어 있어 마음이 마르기 쉬워요. 힘을 뺀 차림으로 부드러운 옷감을 걸치면 한결 숨이 트여요. 조용한 자리에서 천천히 마음을 기울여 보면 좋아요."
+          "title": "힘을 빼고 흐르는 자리",
+          "basis": "겹치는 흙과 옅은 물의 기운",
+          "body": "흙이 겹치는 때라 자기만의 보폭이 또렷해져요. 물의 기운이 옅은 편이니, 한 걸음 물러서서 상대의 속도에 맞추어 보면 좋아요. 부드럽게 흐르는 옷감처럼 힘을 뺀 차림이 잘 어울려요."
         }
       ]
     },
     "usage": {
       "inputTokens": 3746,
-      "outputTokens": 606,
-      "thoughtsTokens": 1430,
+      "outputTokens": 484,
+      "thoughtsTokens": 1693,
       "estimatedTokens": false,
-      "estimatedKrw": 29.24,
-      "latencyMs": 11100
+      "estimatedKrw": 30.73,
+      "latencyMs": 9402
     }
   }
 }
