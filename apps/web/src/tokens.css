@@ -42,6 +42,7 @@
   /* 주제 카드 (card 면 / plate 모양판 / name 이름판) */
   --card-newyear: #f8e6c9;  --plate-newyear: #e6c078;
   --card-eve: #f7e8bd;      --plate-eve: #e2bd62;
+  --card-gift: #f4d6d2;     --plate-gift: #d98c86;
   --card-natal: #d3e3d6;    --plate-natal: #7ea392;
   --card-love: #d9cee9;     --plate-love: #9c86bf;
   --card-money: #f6d9c6;    --plate-money: #dd9d7c;

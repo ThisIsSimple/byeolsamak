@@ -8,7 +8,7 @@ const MAX_BODY_BYTES = 16 * 1024
 
 /**
  * 개발 서버에서 화면 Worker(worker/index.ts)가 하는 일 가운데 한 가지를 흉내 낸다:
- * 풀이 요청(POST /v1/readings/<주제>) 본문의 persona를 허용 목록(yeoul, bamnuni)으로 맞추고 로컬 API로 넘긴다.
+ * 풀이 요청(POST /v1/readings/<주제>) 본문의 persona를 허용 목록(yeoul, bamnuni, santa)으로 맞추고 로컬 API로 넘긴다.
  * 그 밖의 /v1, /api 요청은 아래 proxy가 그대로 넘긴다. 로컬 API에는 키와 토큰을 붙이지 않는다(node.ts가 인증 없이 열려 있을 때의 개발 경로다).
  */
 function webPersonaDevProxy(): Plugin {

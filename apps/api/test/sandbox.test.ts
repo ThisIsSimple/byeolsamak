@@ -10,7 +10,7 @@ import { createApp } from '../src/api/app.js'
 import { MemoryCache } from '../src/cache/memory.js'
 import { MockProvider } from '../src/llm/mock.js'
 import { readingSchema } from '../src/reading/schema.js'
-import { THEME_IDS } from '../src/reading/themes.js'
+import { THEME_IDS, hasMonths } from '../src/reading/themes.js'
 import {
   MAX_BODY_BYTES,
   SANDBOX_DEMO_KEY,
@@ -554,7 +554,7 @@ describe('readings', () => {
         expect(json.reading.factLine).toContain('모래 사주 연주 乙亥(을해) 월주 己卯(기묘) 일주 乙巳(을사) 시주 癸未(계미)')
         expect(JSON.stringify(json.reading)).not.toMatch(/결제|대추야자|여울이|손님/)
         expect(JSON.stringify(json.reading)).toContain('모래님')
-        expect(json.reading.months?.length).toBe(!preview && theme !== 'natal' && theme !== 'christmas-love' ? 12 : undefined)
+        expect(json.reading.months?.length).toBe(!preview && hasMonths(theme) ? 12 : undefined)
         expect(response.headers.get('x-saju-sandbox-seed')).toBe(parsed.seed)
         expect(response.headers.get('etag')).toBe(`"${parsed.seed}"`)
         expect(response.headers.get('cache-control')).toBe('private, max-age=0')

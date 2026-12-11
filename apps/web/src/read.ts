@@ -35,12 +35,15 @@ if (!theme || theme.id === 'compatibility' || !(form instanceof HTMLFormElement)
       ).join('')}</div>
     </fieldset>` : ''
   // ?by=bamnuni 로 들어오면 밤눈이가 골라져 있다. 고른 값은 이번 풀이에만 쓰고 기억하지 않는다.
+  // 산타 할아버지는 산타 선물 확인서 입력 화면에서만 고를 수 있고, 거기서는 처음부터 골라져 있다.
+  const santaHere = theme.id === 'santa-gift'
+  const choices = (Object.keys(CHARACTERS) as Character[]).filter((id) => id !== 'santa' || santaHere)
   const asked = new URLSearchParams(location.search).get('by')
-  const initial: Character = isCharacter(asked) ? asked : 'yeoul'
+  const initial: Character = isCharacter(asked) && choices.includes(asked) ? asked : santaHere ? 'santa' : 'yeoul'
   const personaField = `
     <fieldset class="persona" data-testid="persona">
       <legend class="field__label">누가 읽어 줄까요?</legend>
-      <div class="persona__choices">${(Object.keys(CHARACTERS) as Character[]).map((id) => `
+      <div class="persona__choices">${choices.map((id) => `
         <label class="persona__card">
           <input type="radio" name="persona" value="${id}"${id === initial ? ' checked' : ''} data-testid="persona-${id}" />
           <span class="persona__body">
@@ -61,7 +64,7 @@ if (!theme || theme.id === 'compatibility' || !(form instanceof HTMLFormElement)
   wireReuse(form)
   const picked = (): Character => {
     const value = new FormData(form).get('persona')
-    return isCharacter(value) ? value : 'yeoul'
+    return isCharacter(value) && choices.includes(value) ? value : 'yeoul'
   }
   const showName = () => document.querySelectorAll('[data-character-name]').forEach((el) => (el.textContent = CHARACTERS[picked()].name))
   form.addEventListener('change', (event) => {

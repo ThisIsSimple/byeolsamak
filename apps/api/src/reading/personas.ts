@@ -7,7 +7,7 @@
  * - 페르소나 전용 출력 검사: reading/persona-checks.ts
  * 페르소나를 더하면 PERSONA_IDS와 PERSONAS, 그리고 위의 곳들을 같이 채운다.
  */
-export const PERSONA_IDS = ['yeoul', 'bamnuni', 'sarak'] as const
+export const PERSONA_IDS = ['yeoul', 'bamnuni', 'sarak', 'santa'] as const
 export type PersonaId = (typeof PERSONA_IDS)[number]
 
 /** 요청에 persona가 없을 때 쓰는 페르소나. 지금까지의 풀이가 곧 이 목소리다. */
@@ -49,6 +49,17 @@ export const PERSONAS: Record<PersonaId, Persona> = {
     plainBody: true,
     displayName: '밤눈이',
     description: '별사막 밤하늘을 지키는 사막 올빼미 점술사. 돌려 말하지 않고 약한 자리와 해 볼 일을 또렷하게 짚어 준다.',
+  },
+  // 크리스마스에 별사막을 찾아온 호탕한 산타 할아버지. 여울이와 같은 긴 본편·쉬운 말 규칙에 intro·outro의 웃음과 인사만 다르다.
+  // 어느 주제에나 쓸 수 있다(주제와 묶이지 않는다). 화면은 santa-gift 입력 화면에서만 고르게 한다. 프롬프트: persona-voice.ts, 문장 틀은 여울이의 것을 그대로 쓴다.
+  santa: {
+    id: 'santa',
+    visibility: 'public',
+    usesNicknames: true,
+    longReading: true,
+    plainBody: true,
+    displayName: '산타 할아버지',
+    description: '크리스마스에 별사막을 찾아온 호탕한 산타 할아버지. 웃음과 인사로 크게 맞이하고, 풀이는 쉬운 말로 길고 자세하게 건네 준다.',
   },
   // 츠구미 월드의 캐릭터. 규칙의 출처는 docs/personas/sarak.md다. 그 문서에 없는 설정은 넣지 않는다.
   // 문서가 '제안'으로 적은 규칙은 운영자 확인을 기다린다(목록은 persona-voice.ts와 docs/personas.md).

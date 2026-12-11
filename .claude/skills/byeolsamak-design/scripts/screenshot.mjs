@@ -20,6 +20,7 @@ const PAGES = [
   ['landing', '/'],
   ['read-newyear', '/read.html?theme=new-year-2027'],
   ['read-christmas', '/read.html?theme=christmas-love'],
+  ['read-santa', '/read.html?theme=santa-gift'],
   ['compatibility', '/compatibility.html'],
 ]
 

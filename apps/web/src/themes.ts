@@ -4,13 +4,14 @@ import { art, dateBadge, type Art } from './ui.js'
 export type ThemeId =
   | 'new-year-2027'
   | 'christmas-love'
+  | 'santa-gift'
   | 'natal'
   | 'money-work-2027'
   | 'love-2027'
   | 'compatibility'
   | typeof TODAY_FORTUNE.id
 
-export type Tone = 'newyear' | 'eve' | 'natal' | 'love' | 'money' | 'compat'
+export type Tone = 'newyear' | 'eve' | 'gift' | 'natal' | 'love' | 'money' | 'compat'
 
 export interface ThemeMeta {
   id: ThemeId
@@ -29,9 +30,10 @@ export interface ThemeMeta {
   months: boolean
 }
 
-/** 스티커가 있는 네 주제가 앞에 온다. */
+/** 스티커가 있는 주제가 앞에 온다. 연말 한정 두 장(산타 선물, 이브 연애)은 신년운세 바로 뒤다. */
 export const THEMES: ThemeMeta[] = [
   { id: 'new-year-2027', title: '2027 신년운세', chip: '2027 신년운세', sub: '한 해와 열두 달', tone: 'newyear', sticker: 'sticker-newyear-star', flag: 'NEW', href: '/read.html?theme=new-year-2027', months: true },
+  { id: 'santa-gift', title: '산타 선물 확인서', chip: '산타 선물', sub: '착한 일 확인하고 선물 받기', tone: 'gift', fox: 'expr-result-good', flag: '연말 한정', href: '/read.html?theme=santa-gift', months: false },
   { id: 'christmas-love', title: '이브 연애 일기예보', chip: '이브 연애', sub: '크리스마스 전후 연애', tone: 'eve', sticker: 'sticker-eve-moon', flag: '이브 한정', href: '/read.html?theme=christmas-love', months: false },
   { id: 'natal', title: '타고난 사주', chip: '타고난 사주', sub: '원국과 오행, 대운', tone: 'natal', sticker: 'sticker-natal-dune', href: '/read.html?theme=natal', months: false },
   { id: 'love-2027', title: '2027 연애운', chip: '연애운', sub: '설렘은 몇 월에 올까', tone: 'love', sticker: 'sticker-love-heart', href: '/read.html?theme=love-2027', months: true },
@@ -48,6 +50,8 @@ export function themeById(id: string | null | undefined): ThemeMeta | undefined 
 const PLATES: Partial<Record<Tone, string>> = {
   // 돈·일: 둥근 금화 모양 해
   money: '<circle cx="60" cy="52" r="40"/><g class="plate__dots"><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(30 40) scale(1)"/><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(92 34) scale(.8)"/><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(88 74) scale(1.1)"/><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(34 70) scale(.7)"/></g>',
+  // 산타 선물: 리본을 맨 선물 상자
+  gift: '<rect x="22" y="42" width="76" height="48" rx="7"/><rect x="16" y="30" width="88" height="20" rx="6"/><g class="plate__dots"><rect x="54" y="30" width="12" height="60"/><path d="M60 30c-8-18-30-14-22-4 4 5 16 4 22 4zM60 30c8-18 30-14 22-4-4 5-16 4-22 4z"/></g>',
   // 궁합: 맞닿은 두 달
   compat: '<circle cx="42" cy="54" r="32"/><circle cx="80" cy="50" r="30"/><g class="plate__dots"><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(20 44) scale(1)"/><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(100 38) scale(.8)"/><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(98 68) scale(1.1)"/><path d="M0-5q.8 4.200 5 5-4.200.8-5 5-.8-4.200-5-5 4.200-.8 5-5z" transform="translate(24 70) scale(.7)"/></g>',
 }

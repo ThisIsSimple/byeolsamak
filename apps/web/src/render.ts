@@ -23,7 +23,7 @@ const LOADER_STEPS: Array<[number, string]> = [
 ]
 
 /** 밤눈이(올빼미)에게는 귀가 아니라 눈이 어울린다. */
-const LOADER_FIRST: Record<Character, string> = { yeoul: LOADER_STEPS[0]![1], bamnuni: '눈 크게 뜨고, 보는 중이에요' }
+const LOADER_FIRST: Record<Character, string> = { yeoul: LOADER_STEPS[0]![1], bamnuni: '눈 크게 뜨고, 보는 중이에요', santa: '호호호, 명단을 펼치는 중이에요' }
 
 /** 여울이가 별 여덟 개를 잇는다. 돌려주는 함수로 문구 타이머를 멈춘다. */
 export function renderLoader(target: HTMLElement): () => void {

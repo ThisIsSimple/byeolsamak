@@ -56,6 +56,7 @@ h2 { font-size:clamp(24px,2.8vw,34px); line-height:1.25; letter-spacing:-.055em 
 .book[data-book="natal"] { --cover:#b5cdb7; --edge:#487666 }
 .book[data-book="love-2027"] { --cover:#dac9e2; --edge:#916b9e }
 .book[data-book="christmas-love"] { --cover:#e4caad; --edge:#8a5a48 }
+.book[data-book="santa-gift"] { --cover:#e8c4bd; --edge:#8f4a4a }
 .book[data-book="compatibility"] { --cover:#bfd0e3; --edge:#506c8f }
 .book[data-book="daily"] { --cover:#bfc5db; --edge:#616b8e }
 .cover { isolation:isolate; position:relative; height:150px; display:grid; place-items:center; background:radial-gradient(ellipse at 62% 50%,#fff7,transparent 57%),var(--cover); color:var(--edge); overflow:hidden }

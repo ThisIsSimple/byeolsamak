@@ -108,7 +108,7 @@ curl -s https://api-staging.byeolsamak.com/v1/readings/natal \
 - `cache: "none"`, `attempts: 1`, `provider: "sandbox-template"`, `model: "none"`, `sample: true`
 - `usage`는 전부 0이다(`inputTokens`, `outputTokens`, `thoughtsTokens`, `estimatedKrw`, `latencyMs`). `estimatedTokens`는 false.
 - `charts`는 프로덕션과 같은 계산 결과이고 같은 네 칸이다(`pillars`, `elements`, `caveats`, `uncertain`). 받은 닉네임, 성별, 생년월일, 시간, 출생지는 돌려주지 않는다. `reading.factLine`도 프로덕션과 같은 문자열이다.
-- **본편의 길이는 프로덕션과 다르다.** 프로덕션의 기본 페르소나 본편은 다섯 주제와 궁합 모두 긴 본편이다(`outline`, `keywords`, 칸마다 `basis`, 서버가 정한 칸 제목. [reading-schema.md](reading-schema.md)의 '긴 본편'). 샌드박스의 문장 틀은 아직 한 번에 받는 짧은 모양(`sections` 2~3개)이고 `outline`을 싣지 않는다. 궁합도 같다: 프로덕션 궁합 본편의 칸 id(`people`, `talk`, `fill`, `friction`, `daily`, `year`)와 `keywords`, `lucky.note`는 샌드박스에 없다. 계약(`readingResponseSchema`)은 두 모양을 다 받는다. 긴 본편의 칸을 그리는 화면은 프로덕션 미리보기의 `outline`으로 맞춰 본다.
+- **본편의 길이는 프로덕션과 다르다.** 프로덕션의 기본 페르소나 본편은 여섯 주제와 궁합 모두 긴 본편이다(`outline`, `keywords`, 칸마다 `basis`, 서버가 정한 칸 제목. [reading-schema.md](reading-schema.md)의 '긴 본편'). 샌드박스의 문장 틀은 아직 한 번에 받는 짧은 모양(`sections` 2~3개)이고 `outline`을 싣지 않는다. 궁합도 같다: 프로덕션 궁합 본편의 칸 id(`people`, `talk`, `fill`, `friction`, `daily`, `year`)와 `keywords`, `lucky.note`는 샌드박스에 없다. 계약(`readingResponseSchema`)은 두 모양을 다 받는다. 긴 본편의 칸을 그리는 화면은 프로덕션 미리보기의 `outline`으로 맞춰 본다.
 - `reading.summary`는 `[샌드박스 예시] `로 시작한다. 진짜 풀이로 착각하지 않게 하는 표시다.
 
 풀이 응답 헤더: `X-Saju-Sandbox-Seed: <seed>`, `ETag: "<seed>"`, `x-request-id`, `Cache-Control: private, max-age=0`. `If-None-Match`가 맞으면 304다.

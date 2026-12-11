@@ -501,6 +501,7 @@ main { position: relative; flex: 1; padding-top: 104px; padding-bottom: var(--s-
 /* ── 상품 카드 ─────────────────────────────────────── */
 .tone-newyear { --card: var(--card-newyear); --plate: var(--plate-newyear); }
 .tone-eve { --card: var(--card-eve); --plate: var(--plate-eve); }
+.tone-gift { --card: var(--card-gift); --plate: var(--plate-gift); }
 .tone-natal { --card: var(--card-natal); --plate: var(--plate-natal); }
 .tone-love { --card: var(--card-love); --plate: var(--plate-love); }
 .tone-money { --card: var(--card-money); --plate: var(--plate-money); }
@@ -978,6 +979,7 @@ main { position: relative; flex: 1; padding-top: 104px; padding-bottom: var(--s-
 .persona { border: 0; padding: 0; margin: 0; min-width: 0; }
 .persona__choices { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); margin-top: var(--s-2); }
 .persona__card { position: relative; display: block; min-width: 0; cursor: pointer; }
+.persona__card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .persona__card input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .persona__body {
   display: flex;
