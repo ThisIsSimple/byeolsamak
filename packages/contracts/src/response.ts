@@ -39,7 +39,48 @@ export const chartViewSchema = z.object({
    */
   uncertain: z.array(z.enum(['year', 'month', 'day', 'hour', 'daeun'])).optional(),
 })
-  
+
+
+const positionSchema = z.enum(['year', 'month', 'day', 'hour'])
+const whoSchema = z.union([z.literal(0), z.literal(1)])
+
+/** 두 사람의 한 자리씩이 맺는 관계. positions·chars·ko는 [첫째(personA)의 것, 둘째(personB)의 것] 순서다. */
+export const pairRelationSchema = z.object({
+  kind: z.enum(['천간합', '천간충', '육합', '삼합', '반합', '방합', '충', '형', '파', '해', '원진']),
+  layer: z.enum(['stem', 'branch']),
+  positions: z.tuple([positionSchema, positionSchema]),
+  chars: z.tuple([z.string(), z.string()]),
+  ko: z.tuple([z.string(), z.string()]),
+  /** 합이 만드는 오행(천간합, 반합, 방합). */
+  element: elementSchema.optional(),
+})
+
+/**
+ * 궁합의 두 사람 사이(엔진의 calculatePair). 두 원국의 글자끼리 표를 찾은 계산 결과이고, 받은 값은 없다.
+ * 어느 한쪽의 기둥이 갈리거나(uncertain) 시간을 모르면 그 자리는 보지 않고 skipped에 적는다.
+ * dayStem·dayBranch·yearBranch가 null이면 그 자리를 보지 않은 것이고, 빈 배열이면 보았지만 관계가 없는 것이다.
+ */
+export const pairViewSchema = z.object({
+  dayStem: z
+    .object({
+      chars: z.tuple([z.string(), z.string()]),
+      ko: z.tuple([z.string(), z.string()]),
+      elements: z.tuple([elementSchema, elementSchema]),
+      /** 두 일간의 오행 사이. from은 생하거나 극하는 쪽이다(같음이면 없다). */
+      flow: z.object({ kind: z.enum(['같음', '생', '극']), from: whoSchema.optional() }),
+      /** [첫째의 일간에서 본 둘째의 일간, 둘째에서 본 첫째]. */
+      tenGods: z.tuple([z.string(), z.string()]),
+      relation: pairRelationSchema.optional(),
+    })
+    .nullable(),
+  dayBranch: z.array(pairRelationSchema).nullable(),
+  yearBranch: z.array(pairRelationSchema).nullable(),
+  /** 일간끼리·일지끼리·연지끼리를 뺀 나머지 자리끼리의 관계. */
+  others: z.array(pairRelationSchema),
+  /** 한쪽에 없거나 모자란 오행을 상대가 2개 이상 가졌을 때. to가 받는 사람이다. */
+  fills: z.array(z.object({ to: whoSchema, element: elementSchema, level: z.enum(['없음', '부족']), giverCount: z.number() })),
+  skipped: z.array(z.object({ who: whoSchema, position: positionSchema, reason: z.enum(['unknown', 'uncertain']) })),
+})
 
 /**
  * 긴 본편(outline이 있는 주제의 본편)에서만 오는 칸: keywords, lucky.note.
@@ -112,6 +153,8 @@ export const readingResponseSchema = z.object({
   charts: z.array(chartViewSchema).min(1).max(2),
   /** 긴 본편이 있는 주제면 그 본편의 차례(칸 제목)와 글자 수 어림. 미리보기에도 온다: 무엇이 잠겨 있는지 보여 줄 때 쓴다. */
   outline: z.object({ sections: z.array(z.string()), approxChars: z.number() }).optional(),
+  /** 궁합(`POST /v1/readings/compatibility`)에서만 온다. 두 사람 사이의 계산 결과. */
+  pair: pairViewSchema.optional(),
   reading: readingViewSchema,
   usage: usageSchema,
 })
@@ -194,6 +237,8 @@ export type ChartPillar = z.infer<typeof chartPillarSchema>
 export type ChartView = z.infer<typeof chartViewSchema>
 export type ReadingView = z.infer<typeof readingViewSchema>
 export type ReadingResponse = z.infer<typeof readingResponseSchema>
+export type PairView = z.infer<typeof pairViewSchema>
+export type PairRelationView = z.infer<typeof pairRelationSchema>
 export type DailyChartView = z.infer<typeof dailyChartViewSchema>
 export type Today = z.infer<typeof todaySchema>
 export type DailyReadingView = z.infer<typeof dailyReadingViewSchema>

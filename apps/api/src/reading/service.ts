@@ -4,7 +4,7 @@ import type { ReadingCache } from '../cache/memory.js'
 import { estimateKrw, type PriceRates } from '../llm/pricing.js'
 import { LlmError, type LlmProvider, type LlmResponse, type TokenUsage } from '../llm/types.js'
 import { checkMinorReading, readingIsMinor } from './age.js'
-import { checkClaims, checkUncertain } from './claims.js'
+import { checkClaims, checkPairClaims, checkUncertain } from './claims.js'
 import { renderForGuests } from './facts.js'
 import { toGeminiSchema } from './gemini-schema.js'
 import { normalizeReading } from './normalize.js'
@@ -16,6 +16,7 @@ import { buildMessages, promptContext } from './prompts.js'
 import { formatZodError, type Reading, type ReadingPart } from './schema.js'
 import { checkTone } from './tone.js'
 import type { ThemeId } from './themes.js'
+import { COMPATIBILITY_PROMPT_VERSION } from '../version.js'
 
 export class ReadingError extends Error {
   constructor(
@@ -123,6 +124,8 @@ export async function generateReading(args: GenerateArgs): Promise<ReadingOutcom
           (message) => message.content,
         ),
         ...(persona === DEFAULT_PERSONA_ID ? {} : { persona }),
+        // 궁합의 프롬프트·검사 버전. 궁합 키에만 넣는다. 다섯 주제의 키는 이 값이 없던 때와 같다.
+        ...(args.theme === 'compatibility' ? { compatibility: COMPATIBILITY_PROMPT_VERSION } : {}),
       }),
     ),
   )
@@ -362,7 +365,7 @@ function validate(
   // 페르소나 전용 검사는 그 페르소나의 풀이에만 돈다. 어기면 다른 검사와 같이 한 번 다시 쓰게 하고, 또 어기면 502다.
   // 쉬운 말 검사는 모델이 쓴 여울이 계열 풀이(여울이, 밤눈이)에만 돈다. 스테이징 샌드박스의 문장 틀은 이 검사를 받지 않는다.
   const plain = personaWritesPlain(persona) ? [checkPlain] : []
-  for (const check of [checkMinorReading, checkClaims, checkUncertain, checkTone, ...plain, ...personaChecks(persona)]) {
+  for (const check of [checkMinorReading, checkClaims, checkPairClaims, checkUncertain, checkTone, ...plain, ...personaChecks(persona)]) {
     const result = check(lifted, charts)
     if (!result.ok) return result
   }

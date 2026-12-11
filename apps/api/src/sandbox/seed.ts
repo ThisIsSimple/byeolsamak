@@ -7,6 +7,12 @@ import { CALC_VERSION, ENGINE } from '../version.js'
 /** 샌드박스 문장 틀의 버전. 문장 묶음이나 고르는 방식을 바꾸면 올린다. 시드와 골든 값이 함께 바뀐다. */
 export const SANDBOX_TEMPLATE_VERSION = 'sandbox-1'
 
+/**
+ * 궁합 응답에 pair(두 사람 사이)를 실은 뒤의 모양. 궁합 시드에만 넣는다: 같은 시드면 같은 바이트(ETag)여야 해서,
+ * pair가 없던 응답의 ETag로 304를 받지 않게 한다. 다섯 주제의 시드는 그대로다.
+ */
+export const SANDBOX_PAIR_SHAPE = 'pair-1'
+
 export interface SeedMaterial {
   theme: ThemeId | 'compatibility'
   preview: boolean
@@ -49,6 +55,7 @@ export function sandboxSeed(material: SeedMaterial): Promise<string> {
       calcVersion: CALC_VERSION,
       sandboxTemplateVersion: SANDBOX_TEMPLATE_VERSION,
       theme: material.theme,
+      ...(material.theme === 'compatibility' ? { pairShape: SANDBOX_PAIR_SHAPE } : {}),
       ...(sections ? { sections } : {}),
       preview: material.preview,
       normalizedInput: normalizeInput(material),

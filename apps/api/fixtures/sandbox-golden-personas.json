@@ -78,8 +78,8 @@
       },
       "expect": {
         "status": 200,
-        "seed": "028e0271900abb2c0ab05ec4e30d9be63b9a944253078b6d19280a28eb15fed5",
-        "bodySha256": "e6fd486104eeb025556148b365e6127f5604f343b08b8460c2fec9b3e9061e77"
+        "seed": "ab96ed6d8598efbe1e9e1b264acae8b31ef38b8c19b422f77ef76389782d93c3",
+        "bodySha256": "62b89f93055b706e8a7b30651bf19a4cecabd9968e0fb1e68a051290d8c817d1"
       }
     },
     {

@@ -13,6 +13,13 @@ export const PROMPT_VERSION = '10'
  */
 export const DAILY_PROMPT_VERSION = 'daily-1'
 
+/**
+ * 궁합(POST /v1/readings/compatibility)의 프롬프트·검사 버전. 궁합 캐시 키에만 들어간다.
+ * 궁합의 지시문, [두 사람 사이] 줄, 근거 줄 검사(checkPairClaims)를 고치면 이 값만 올린다. 다섯 주제의 캐시 키는 그대로다.
+ * 두 사람 사이를 계산하는 규칙(엔진의 pair.ts)을 고치면 CALC_VERSION을 올린다.
+ */
+export const COMPATIBILITY_PROMPT_VERSION = 'compatibility-1'
+
 export const TODAY_FORTUNE_PROMPT_VERSION = 'today-fortune-3'
 
 /**

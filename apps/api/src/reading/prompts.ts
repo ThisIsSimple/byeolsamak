@@ -1,7 +1,7 @@
-import type { Chart } from '@byeolsamak/saju-engine'
+import { calculatePair, type Chart } from '@byeolsamak/saju-engine'
 import type { LlmMessage } from '../llm/types.js'
 import { readingIsMinor } from './age.js'
-import { chartFacts, guestFactLine, guestLabels, wantsMonths } from './facts.js'
+import { chartFacts, guestFactLine, guestLabels, pairFacts, wantsMonths } from './facts.js'
 import {
   CHILD_INSTRUCTIONS,
   NATAL_SECTION,
@@ -211,6 +211,7 @@ function userPrompt(input: PromptInput): string {
     ...(voice.moments && moments.length > 0 ? ['[자리]', moments.join(' / ')] : []),
     '[사실]',
     ...input.charts.map((chart, index) => chartFacts(chart, labels[index], options)),
+    ...(input.theme === 'compatibility' ? [pairFacts(calculatePair(input.charts[0], input.charts[1]), input.preview)] : []),
     ...(writesIntro ? ['[factLine]', guestFactLine(input.charts)] : []),
   ]
     .filter(Boolean)
@@ -222,7 +223,7 @@ function wholeShape(input: PromptInput, voice: PersonaVoice): string {
   const hint = (text: string) => (text ? `(${text})` : '')
   // 근거 한 줄을 받는 페르소나에게만 칸의 basis를 청한다. 받지 않는 페르소나의 문장은 이 줄을 더하기 전과 같다.
   const basis = voice.basis ? `basis 한 줄과 body ` : ''
-  const tail = voice.basis ? `\n${WHOLE_BASIS}` : ''
+  const tail = voice.basis ? `\n${input.theme === 'compatibility' ? PAIR_BASIS : WHOLE_BASIS}` : ''
   const sections = configuredSections(input.theme, input.preview)
   const sectionRule = sections
     ? `sections ${sections.length}개. 이 순서와 id·제목을 그대로 쓴다: ${sections.map(s => `${s.id} '${s.title}' (${s.focus})`).join(', ')}`
@@ -251,6 +252,9 @@ const basisRule = (example: string) =>
 
 /** 한 번에 받는 풀이(미리보기, 궁합)의 칸에 붙는 근거 줄. 미리보기의 [사실]에는 대운과 월운이 없어 보기를 짧게 든다. */
 const WHOLE_BASIS = basisRule('일간 ○○ · 세운 ○○ 식신')
+
+/** 궁합의 근거 줄. [두 사람 사이]의 값을 고른다. 두 글자는 붙여 쓰지 않고 '·'로 띄운다(붙이면 간지로 읽힌다). */
+const PAIR_BASIS = `${basisRule('일간 ○·○ · 일지 ○·○ 육합')} 두 사람 사이의 글자는 [두 사람 사이]에 적힌 대로 '○·○ 관계' 꼴로 띄워 쓰고, 거기 없는 관계를 적지 않는다.`
 
 /**
  * 긴 본편의 조각. 한 사람의 풀이를 여러 번에 나눠 동시에 받으므로, 조각마다 자기 몫만 쓰게 한다.
@@ -299,11 +303,15 @@ function partShape(input: PromptInput, part: Exclude<PartId, 'whole'>, minor: bo
   ].join('\n')
 }
 
+/** 궁합의 비교는 [두 사람 사이]에 기댄다. 같은 관계도 좋다·나쁘다로 가르지 않고 둘이 맞춰 갈 방법으로 쓴다. */
+const PAIR_RULE =
+  "잘 맞는 자리와 부딪히는 자리는 [두 사람 사이]의 값(일간끼리, 일지끼리, 채움 등)을 근거로 쓰고, 거기 없는 합·충·형을 만들지 않는다. 합이라서 좋다, 충이라서 나쁘다로 단정하지 않고 그 맞물림이 생활에서 어떻게 드러나는지와 둘이 어떻게 맞춰 가면 좋은지를 쓴다."
+
 function themeText(theme: ThemeId | 'compatibility', minor: boolean, preview: boolean): string {
   if (theme === 'compatibility') {
     return minor
-      ? '주제: 궁합. 친구나 가족으로서의 사이다. 두 사람이 각각 어떤 사람인지(일간과 오행을 재료로) 말하고, 둘이 만났을 때 잘 맞는 자리와 부딪히는 자리를 비교한다. 기둥을 평균내거나 합치지 않는다. 연애, 썸, 데이트, 결혼은 쓰지 않는다. lucky는 첫째 손님의 행운 기준을 따른다.'
-      : '주제: 궁합. 두 사람이 각각 어떤 사람인지(일간과 오행을 재료로) 말하고, 둘이 만났을 때 잘 맞는 자리와 부딪히는 자리를 비교한다. 기둥을 평균내거나 합치지 않는다. 누구 이야기인지 첫째 손님, 둘째 손님으로 가리킨다. 헤어진다, 이혼한다 같은 결말을 단정하지 않는다. lucky는 첫째 손님의 행운 기준을 따른다.'
+      ? `주제: 궁합. 친구나 가족으로서의 사이다. 두 사람이 각각 어떤 사람인지(일간과 오행을 재료로) 말하고, 둘이 만났을 때 잘 맞는 자리와 부딪히는 자리를 비교한다. 기둥을 평균내거나 합치지 않는다. 연애, 썸, 데이트, 결혼은 쓰지 않는다. ${PAIR_RULE} lucky는 첫째 손님의 행운 기준을 따른다.`
+      : `주제: 궁합. 두 사람이 각각 어떤 사람인지(일간과 오행을 재료로) 말하고, 둘이 만났을 때 잘 맞는 자리와 부딪히는 자리를 비교한다. 기둥을 평균내거나 합치지 않는다. 누구 이야기인지 첫째 손님, 둘째 손님으로 가리킨다. 헤어진다, 이혼한다 같은 결말을 단정하지 않는다. ${PAIR_RULE} lucky는 첫째 손님의 행운 기준을 따른다.`
   }
   const child = minor ? CHILD_INSTRUCTIONS[theme] : undefined
   if (preview) {

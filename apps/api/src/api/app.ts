@@ -24,11 +24,13 @@ import {
   calculateChart,
   calculateDailyChart,
   calculateManse,
+  calculatePair,
   calculateToday,
   type BirthRequest,
   type CalcOptions,
   type Chart,
   type DailyChart,
+  type Pair,
 } from '@byeolsamak/saju-engine'
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
@@ -188,7 +190,7 @@ export function createApp(deps: AppDeps) {
         charts,
         persona: persona.id,
       })
-      return c.json(toResponse(outcome, c.get('requestId'), persona.requested))
+      return c.json(toResponse(outcome, c.get('requestId'), persona.requested, calculatePair(charts[0], charts[1])))
     } catch (error) {
       return fail(c, error)
     }
@@ -392,7 +394,8 @@ function dailyChartView(chart: DailyChart): DailyChartView {
 }
 
 /** echoPersona: 요청에 persona가 있었을 때만 응답에 적는다. */
-function toResponse(outcome: ReadingOutcome, requestId: string, echoPersona: boolean): ReadingResponse {
+/** pair: 궁합에서만 싣는 두 사람 사이(calculatePair). 계산 결과뿐이라 받은 값이 없다. */
+function toResponse(outcome: ReadingOutcome, requestId: string, echoPersona: boolean, pair?: Pair): ReadingResponse {
   const title = outcome.theme === 'compatibility' ? '궁합' : THEMES[outcome.theme].title
   // 차례는 긴 본편의 것이다. 본편을 짧게 받는 페르소나의 응답에는 싣지 않는다.
   const outline = personaWritesLong(outcome.persona) ? outlineOf(outcome.theme, readingIsMinor(outcome.charts)) : null
@@ -409,6 +412,7 @@ function toResponse(outcome: ReadingOutcome, requestId: string, echoPersona: boo
     sample: outcome.provider === 'mock',
     charts: outcome.charts.map(chartView),
     ...(outline ? { outline } : {}),
+    ...(pair ? { pair } : {}),
     reading: outcome.reading,
     usage: outcome.usage,
   }

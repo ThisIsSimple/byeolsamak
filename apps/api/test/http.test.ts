@@ -3,6 +3,7 @@ import {
   errorResponseSchema,
   healthResponseSchema,
   manseResponseSchema,
+  pairViewSchema,
   readingResponseSchema,
   themesResponseSchema,
 } from '@byeolsamak/contracts'
@@ -320,10 +321,12 @@ describe('personal data', () => {
       const text = await response.text()
       const json = JSON.parse(text) as Record<string, unknown> & { requestId: string; charts: Array<Record<string, unknown>>; reading: unknown }
       // 응답에는 계약에 적힌 필드만 있다. outline은 긴 본편이 있는 주제에만 온다(칸 제목뿐이다). 궁합에는 없다.
-      // persona는 요청에 적었을 때만, environment·sandboxTemplateVersion·seed는 스테이징 샌드박스만 싣는다.
-      const absent = ['persona', 'environment', 'sandboxTemplateVersion', 'seed', ...(long ? [] : ['outline'])]
+      // pair(두 사람 사이)는 궁합에만 온다. persona는 요청에 적었을 때만, environment·sandboxTemplateVersion·seed는 스테이징 샌드박스만 싣는다.
+      const absent = ['persona', 'environment', 'sandboxTemplateVersion', 'seed', ...(long ? ['pair'] : ['outline'])]
       expect(Object.keys(json).sort()).toEqual(Object.keys(readingResponseSchema.shape).filter((key) => !absent.includes(key)).sort())
       for (const chart of json.charts) expect(Object.keys(chart).sort()).toEqual(['caveats', 'elements', 'pillars', 'uncertain'])
+      // 두 사람 사이는 계산 결과뿐이다. 계약의 모양 그대로다.
+      if (!long) expect(pairViewSchema.strict().safeParse(json.pair).success).toBe(true)
       expect(json.requestId).toMatch(UUID)
       expect(response.headers.get('x-request-id')).toBe(json.requestId)
       for (const value of RECEIVED) expect(text, value).not.toContain(value)

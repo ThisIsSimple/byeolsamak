@@ -36,12 +36,18 @@ const other = { ...person, nickname: '별', gender: 'male', date: '1990-05-15' }
 const child = { ...person, nickname: '콩', date: '2016-07-02' } as const
 
 /**
- * 기본 풀이(여울이)의 프롬프트 묶음의 해시. 프롬프트 v10(쉬운 말 본문과 근거 한 줄, 손님마다 다른 [자리]. 긴 본편의 조각 포함. 여는 말에 대추야자를 받았다는 안내를 더하지 않는다)의 buildMessages·promptContext 출력이다.
+ * 기본 풀이(여울이)의 프롬프트 묶음의 해시. 다섯 주제(긴 본편의 조각 포함)와 재시도 문장의 buildMessages·promptContext 출력이다.
+ * 프롬프트 v10(쉬운 말 본문과 근거 한 줄, 손님마다 다른 [자리]. 여는 말에 대추야자를 받았다는 안내를 더하지 않는다). 궁합을 따로 떼어 낸 뒤의 값이고, 떼기 전 묶음에서 궁합만 뺀 것과 같은 바이트다.
  * promptContext는 차트를 통째로 담으므로 차트 JSON의 모양이 바뀌어도(계산 v4의 meanSolar와 기둥의 12운성 stage) 다시 적는다. 그때 buildMessages는 그대로여야 한다.
  * 페르소나 코드를 고치다가 기본 풀이의 프롬프트가 한 글자라도 바뀌면 여기서 걸린다.
  * 기본 풀이의 프롬프트를 일부러 고칠 때만(PROMPT_VERSION을 올리면서) 다시 적는다.
  */
-const BASELINE_PROMPTS_SHA256 = 'c4424da0e665d3114bb9cb3bbb9f9648491112782e81aebc09f40bac9b34e816'
+const BASELINE_PROMPTS_SHA256 = 'cfcecfd8c11aa5817e1f7822bba42aba74e03348c87113c107180d3f7b53804e'
+/**
+ * 궁합의 프롬프트 묶음([두 사람 사이] 포함). 궁합의 프롬프트를 일부러 고칠 때만(COMPATIBILITY_PROMPT_VERSION을 올리면서) 다시 적는다.
+ * 궁합의 프롬프트는 compatibility-1(공통 규칙은 프롬프트 v10).
+ */
+const COMPATIBILITY_PROMPTS_SHA256 = '52e6e7b58d3c9f238e84fb36a135c56849763201bb1306658c06890c4838f412'
 
 function promptCorpus(persona?: 'yeoul'): unknown[] {
   const extra = persona ? { persona } : {}
@@ -57,11 +63,17 @@ function promptCorpus(persona?: 'yeoul'): unknown[] {
       }
     }
   }
+  out.push(buildMessages({ theme: 'natal', preview: false, charts: [calculateChart(person)], retry: { reason: 'r', previous: 'p' }, ...extra }))
+  return out
+}
+
+function compatibilityCorpus(persona?: 'yeoul'): unknown[] {
+  const extra = persona ? { persona } : {}
+  const out: unknown[] = []
   for (const preview of [false, true]) {
     const input = { theme: 'compatibility' as const, preview, charts: [calculateChart(person), calculateChart(other)], ...extra }
     out.push(buildMessages(input), promptContext(input))
   }
-  out.push(buildMessages({ theme: 'natal', preview: false, charts: [calculateChart(person)], retry: { reason: 'r', previous: 'p' }, ...extra }))
   return out
 }
 
@@ -102,10 +114,12 @@ describe('persona registry', () => {
 describe('prompts', () => {
   it('without a persona, are byte-identical to the pinned default prompts', () => {
     expect(sha256(JSON.stringify(promptCorpus()))).toBe(BASELINE_PROMPTS_SHA256)
+    expect(sha256(JSON.stringify(compatibilityCorpus()))).toBe(COMPATIBILITY_PROMPTS_SHA256)
   })
 
   it('with persona yeoul, are the same as without', () => {
     expect(promptCorpus('yeoul')).toEqual(promptCorpus())
+    expect(compatibilityCorpus('yeoul')).toEqual(compatibilityCorpus())
     expect(sha256(JSON.stringify(promptCorpus('yeoul')))).toBe(BASELINE_PROMPTS_SHA256)
   })
 

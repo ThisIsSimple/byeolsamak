@@ -61,7 +61,7 @@ import {
 export type Position = 'year' | 'month' | 'day' | 'hour'
 export const POSITIONS: Position[] = ['year', 'month', 'day', 'hour']
 export const POSITION_KO: Record<Position, string> = { year: '연', month: '월', day: '일', hour: '시' }
-type Layer = 'stem' | 'branch'
+export type Layer = 'stem' | 'branch'
 type Natal = Pick<Chart | DailyChart, 'pillars' | 'elements'>
 
 export interface ManseChar {
@@ -242,7 +242,7 @@ function sortPair(a: string, b: string): string {
   return rank(a) <= rank(b) ? `${a}${b}` : `${b}${a}`
 }
 
-function branchPairRelations(a: Position, ba: Branch, b: Position, bb: Branch, natal: Natal | null): Relation[] {
+export function branchPairRelations(a: Position, ba: Branch, b: Position, bb: Branch, natal: Natal | null): Relation[] {
   const key = keyOf(ba, bb)
   const pair = { layer: 'branch' as const, positions: [a, b], chars: [ba, bb] }
   const out: Relation[] = []
@@ -346,7 +346,7 @@ export function sinsalOf(natal: Natal): SinsalMark[] {
   return out.sort((x, y) => POSITIONS.indexOf(x.position) - POSITIONS.indexOf(y.position))
 }
 
-function elementLevel(count: number): ElementLevel {
+export function elementLevel(count: number): ElementLevel {
   return count === 0 ? '없음' : count === 1 ? '부족' : count === 2 ? '적당' : count === 3 ? '많음' : '과다'
 }
 
