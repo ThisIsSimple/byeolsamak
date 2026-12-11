@@ -1,0 +1,205 @@
+{
+  "recordedAt": "2026-12-11T03:32:54.990Z",
+  "versions": {
+    "CALC_VERSION": "4",
+    "ENGINE": "manseryeok@2.0.0",
+    "PROMPT_VERSION": "10",
+    "DAILY_PROMPT_VERSION": "daily-1",
+    "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
+    "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
+  },
+  "path": "/v1/readings/santa-gift",
+  "input": {
+    "persona": "yeoul",
+    "preview": true,
+    "person": {
+      "nickname": "해솔",
+      "gender": "male",
+      "calendar": "lunar",
+      "isLeapMonth": false,
+      "date": "2000-01-26",
+      "time": "15:26",
+      "birthplace": {
+        "name": "울산 북구",
+        "longitude": 129.361
+      }
+    }
+  },
+  "status": 200,
+  "wallMs": 12025,
+  "response": {
+    "requestId": "d5ed0bbe-6798-4135-8f88-73001d689e76",
+    "theme": "santa-gift",
+    "title": "산타 선물 확인서",
+    "preview": true,
+    "persona": "yeoul",
+    "cache": "miss",
+    "attempts": 1,
+    "provider": "gemini",
+    "model": "gemini-4-hydrogen",
+    "sample": false,
+    "charts": [
+      {
+        "pillars": {
+          "year": {
+            "ko": "경진",
+            "hanja": "庚辰",
+            "stem": {
+              "ko": "경",
+              "hanja": "庚",
+              "element": "금",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "비견"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무인",
+            "hanja": "戊寅",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "인",
+              "hanja": "寅",
+              "element": "목",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "비견",
+              "branch": "편관"
+            },
+            "stage": "장생"
+          },
+          "day": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "정인"
+            },
+            "stage": "제왕"
+          },
+          "hour": {
+            "ko": "기미",
+            "hanja": "己未",
+            "stem": {
+              "ko": "기",
+              "hanja": "己",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "branch": {
+              "ko": "미",
+              "hanja": "未",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "tenGod": {
+              "stem": "겁재",
+              "branch": "겁재"
+            },
+            "stage": "쇠"
+          }
+        },
+        "elements": {
+          "목": 1,
+          "화": 1,
+          "토": 5,
+          "금": 1,
+          "수": 0
+        },
+        "caveats": [
+          "시주는 균시차까지 보정한 진태양시로 잡았다. 균시차 없이 출생지 경도만 보정하는 만세력에서는 시주 庚申(경신)이다."
+        ],
+        "uncertain": [
+          "hour"
+        ]
+      }
+    ],
+    "outline": {
+      "sections": [
+        "총평",
+        "타고난 결",
+        "올해의 착한 일",
+        "눈감아 줄 일",
+        "산타의 선물",
+        "새해 소원",
+        "행운과 습관"
+      ],
+      "approxChars": 3000
+    },
+    "reading": {
+      "intro": "새벽이 오기 전 가장 어두운 하늘을 올려다보며, 여울이가 해솔님의 크리스마스 선물 미리보기를 짧게 짚어 줄게요.",
+      "summary": "누가 도와 달라고 할 때면 해솔님은 제 몫이 밀려도 일단 혼자 짊어지려 하는 편이에요. 움직이지 않는 큰 산처럼 버티는 힘은 좋지만, 계산 없이 마음 가는 대로 베풀다 뒤늦게 속이 쓰릴 수 있어요.",
+      "scores": [
+        {
+          "key": "self",
+          "label": "뚝심",
+          "score": 84,
+          "note": "혼자서도 끝까지 해내는 힘이 단단해요."
+        },
+        {
+          "key": "gift",
+          "label": "연말 실속",
+          "score": 62,
+          "note": "마음만 앞서지 않으면 작은 결실을 쥘 수 있어요."
+        }
+      ],
+      "lucky": {
+        "color": "남색",
+        "direction": "북쪽",
+        "number": 1,
+        "item": "까만 만년필"
+      },
+      "outro": "해솔님이 놓치기 쉬운 실속을 챙기는 법과 더 깊은 이야기는 본편에서 마저 들려줄게요.",
+      "factLine": "해솔 사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 己未(기미) | 오행 목 1 화 1 토 5 금 1 수 0 | 2027세운 丁未(정미)",
+      "sections": [
+        {
+          "id": "nature",
+          "title": "혼자 버티는 산",
+          "basis": "일간 무 · 비겁 4 · 재성 없음",
+          "body": "길을 헤맬 때도 남에게 먼저 묻기보다 혼자 지도를 몇 번이고 다시 보며 답을 찾죠. 자기 기준이 뚜렷해 듬직하지만, 지기 싫은 마음에 무리한 부탁까지 덜컥 떠안기 쉬워요. 이번 연말에는 누군가 손을 내밀 때 바로 답하지 말고 딱 십 분만 숨을 고른 뒤 내 일정을 먼저 확인해 보세요."
+        },
+        {
+          "id": "christmas",
+          "title": "크리스마스의 선물",
+          "basis": "세운 병오 · 월운 경자 식신 · 정재",
+          "body": "쉬는 날 오후에 머릿속으로만 굴리던 생각이 크리스마스 무렵에는 손에 잡히는 작은 결과로 이어지기 쉬워요. 평소엔 돈이나 대가를 따지는 게 어색해도, 이때는 내가 들인 품만큼 실속을 챙길 기회가 찾아와요. 고마운 사람에게 선물을 고를 때도 기분 따라 큰돈을 쓰기보다 미리 정해 둔 예산 안에서 실용적인 물건 하나를 골라 보세요."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 3714,
+      "outputTokens": 555,
+      "thoughtsTokens": 1764,
+      "estimatedTokens": false,
+      "estimatedKrw": 32.15,
+      "latencyMs": 12005
+    }
+  }
+}

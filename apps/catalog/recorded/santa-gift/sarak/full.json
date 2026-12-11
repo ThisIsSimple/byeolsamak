@@ -1,0 +1,202 @@
+{
+  "recordedAt": "2026-12-11T03:33:17.840Z",
+  "versions": {
+    "CALC_VERSION": "4",
+    "ENGINE": "manseryeok@2.0.0",
+    "PROMPT_VERSION": "10",
+    "DAILY_PROMPT_VERSION": "daily-1",
+    "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
+    "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
+  },
+  "path": "/v1/readings/santa-gift",
+  "input": {
+    "persona": "sarak",
+    "preview": false,
+    "person": {
+      "nickname": "해솔",
+      "gender": "male",
+      "calendar": "lunar",
+      "isLeapMonth": false,
+      "date": "2000-01-26",
+      "time": "15:26",
+      "birthplace": {
+        "name": "울산 북구",
+        "longitude": 129.361
+      }
+    }
+  },
+  "status": 200,
+  "wallMs": 22848,
+  "response": {
+    "requestId": "99d65c39-710d-49d6-b875-2ab122a59114",
+    "theme": "santa-gift",
+    "title": "산타 선물 확인서",
+    "preview": false,
+    "persona": "sarak",
+    "cache": "miss",
+    "attempts": 2,
+    "provider": "gemini",
+    "model": "gemini-4-hydrogen",
+    "sample": false,
+    "charts": [
+      {
+        "pillars": {
+          "year": {
+            "ko": "경진",
+            "hanja": "庚辰",
+            "stem": {
+              "ko": "경",
+              "hanja": "庚",
+              "element": "금",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "비견"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무인",
+            "hanja": "戊寅",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "인",
+              "hanja": "寅",
+              "element": "목",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "비견",
+              "branch": "편관"
+            },
+            "stage": "장생"
+          },
+          "day": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "정인"
+            },
+            "stage": "제왕"
+          },
+          "hour": {
+            "ko": "기미",
+            "hanja": "己未",
+            "stem": {
+              "ko": "기",
+              "hanja": "己",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "branch": {
+              "ko": "미",
+              "hanja": "未",
+              "element": "토",
+              "yinYang": "음"
+            },
+            "tenGod": {
+              "stem": "겁재",
+              "branch": "겁재"
+            },
+            "stage": "쇠"
+          }
+        },
+        "elements": {
+          "목": 1,
+          "화": 1,
+          "토": 5,
+          "금": 1,
+          "수": 0
+        },
+        "caveats": [
+          "시주는 균시차까지 보정한 진태양시로 잡았다. 균시차 없이 출생지 경도만 보정하는 만세력에서는 시주 庚申(경신)이다."
+        ],
+        "uncertain": [
+          "hour"
+        ]
+      }
+    ],
+    "reading": {
+      "intro": "조용히 겨울바람이 부는 밤, 모래판 위에 연말의 기운을 펼쳐 보아요. 산타 할아버지의 명단에 어떤 마음의 결이 적혀 있을지 천천히 살펴보아요.",
+      "summary": "두터운 흙의 기운을 타고나서, 곁을 지키는 마음이 깊고 한결같은 해였어요. 따뜻한 차 한 잔을 손에 쥐고, 하루를 천천히 마무리해 보면 좋아요.",
+      "scores": [
+        {
+          "key": "warmth",
+          "label": "마음의 온도",
+          "score": 86,
+          "note": "두터운 흙 위에 따뜻한 불빛이 더해져 주변을 포근하게 감싸는 기운이에요."
+        },
+        {
+          "key": "steadiness",
+          "label": "한결같음",
+          "score": 91,
+          "note": "제자리를 묵묵히 지키며 흔들리지 않는 단단한 기운이에요."
+        },
+        {
+          "key": "flexibility",
+          "label": "흐름의 여유",
+          "score": 54,
+          "note": "물의 기운이 적어 가끔은 물 흐르듯 힘을 빼는 연습이 필요한 기운이에요."
+        }
+      ],
+      "lucky": {
+        "color": "남색",
+        "direction": "북쪽",
+        "number": 1,
+        "item": "남색 손수건"
+      },
+      "outro": "올 한 해도 묵묵히 걸어온 발걸음이 참 고와요. 포근하고 고요한 연말 밤이 되기를 바라요.",
+      "factLine": "해솔 사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 己未(기미) | 오행 목 1 화 1 토 5 금 1 수 0 | 2027세운 丁未(정미)",
+      "sections": [
+        {
+          "id": "nature",
+          "title": "타고난 결",
+          "body": "넓고 두터운 흙의 기운을 바탕에 두고 태어났어요. 비가 오나 바람이 부나 제자리를 지키는 듬직한 땅처럼, 한 번 마음을 주면 쉽게 변하지 않는 결을 지녔어요. 나무와 불, 쇠의 기운이 고루 곁에 있어, 혼자서도 묵묵히 제 몫을 해내는 힘이 있어요. 다만 물의 기운이 비어 있어, 때로는 스스로에게 너무 엄격해지기 쉬운 편이에요."
+        },
+        {
+          "id": "good_deed",
+          "title": "올해의 착한 일",
+          "body": "올해는 따뜻한 불의 기운이 더해져, 곁에 있는 이들의 마음을 살피고 보듬기 쉬운 해였어요. 산타 할아버지의 명단에도 말없이 먼저 손을 내밀고, 다정한 온기를 나누려 애쓴 마음의 결이 고스란히 적혀 있어요. 쇠와 물의 기운이 스미는 연말에는, 그 다정함이 더욱 또렷하게 빛나요. 가까운 사람에게 고맙다는 짧은 인사를 건네 보면 좋아요."
+        },
+        {
+          "id": "gift",
+          "title": "산타의 선물",
+          "body": "산타 할아버지의 선물 꾸러미에는 조급함을 내려놓는 부드러운 여유가 담겨 있어요. 단단하게 다져진 마음 위에 물의 기운을 조금씩 보태면, 일상이 한결 유연하고 편안해져요. 잠들기 전이나 아침에, 힘을 뺀 차림으로 깊게 숨을 내쉬는 습관을 생활에 놓아 보면 좋아요. 서두르지 않는 고요한 시간이 다가오는 날들을 더 맑게 밝혀 주어요."
+        }
+      ]
+    },
+    "usage": {
+      "inputTokens": 9608,
+      "outputTokens": 1850,
+      "thoughtsTokens": 2829,
+      "estimatedTokens": false,
+      "estimatedKrw": 69.31,
+      "latencyMs": 22847
+    }
+  }
+}
