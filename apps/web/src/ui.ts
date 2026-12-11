@@ -41,13 +41,14 @@ const ART = {
 
 export type Art = keyof typeof ART
 
-/* ── 읽어 주는 캐릭터 (여울이, 밤눈이) ───────────────────────── */
+/* ── 읽어 주는 캐릭터 (여울이, 밤눈이, 산타 할아버지) ──────────────── */
 
-export type Character = 'yeoul' | 'bamnuni'
+export type Character = 'yeoul' | 'bamnuni' | 'santa'
 
 export const CHARACTERS: Record<Character, { name: string; sub: string }> = {
   yeoul: { name: '여울이', sub: '다정하고 담백하게 읽어 줘요' },
   bamnuni: { name: '밤눈이', sub: '돌려 말하지 않고 또렷하게 짚어 줘요' },
+  santa: { name: '산타 할아버지', sub: '호탕하게 웃으며 크고 자세하게 읽어 줘요' },
 }
 
 /** 지금 풀이를 읽어 주는 캐릭터. 입력 화면에서 고르고, 기다림·결과의 표정 그림이 이 캐릭터를 따른다. 헤더의 여울이는 별사막의 마스코트라 늘 여울이다. */
@@ -57,19 +58,34 @@ export const setCharacter = (next: Character): void => {
 }
 export const getCharacter = (): Character => character
 export const characterName = (): string => CHARACTERS[character].name
-export const isCharacter = (value: unknown): value is Character => value === 'yeoul' || value === 'bamnuni'
+export const isCharacter = (value: unknown): value is Character => value === 'yeoul' || value === 'bamnuni' || value === 'santa'
 
 /** 밤눈이 그림(public/bamnuni/owl@*.webp): [1x 폭, 1x 높이, 2x 폭, 3x 폭]. 포즈가 한 장이라 모든 표정 자리에 같은 그림을 쓴다. */
 const OWL = [99, 140, 198, 298] as const
 const owlSrc = (scale: 1 | 2 | 3) => `/bamnuni/owl@${scale}x.webp`
 const owlSrcset = () => [`${owlSrc(1)} ${OWL[0]}w`, `${owlSrc(2)} ${OWL[2]}w`, `${owlSrc(3)} ${OWL[3]}w`].join(', ')
 
+/** 산타 할아버지 그림(public/santa/santa@*.webp, 생성 그림에서 배경을 지웠다): [1x 폭, 1x 높이, 2x 폭, 3x 폭]. 포즈가 한 장이라 모든 표정 자리에 같은 그림을 쓴다. */
+const SANTA = [100, 139, 200, 300] as const
+const santaSrc = (scale: 1 | 2 | 3) => `/santa/santa@${scale}x.webp`
+const santaSrcset = () => [`${santaSrc(1)} ${SANTA[0]}w`, `${santaSrc(2)} ${SANTA[2]}w`, `${santaSrc(3)} ${SANTA[3]}w`].join(', ')
+
+/** 포즈가 한 장인 캐릭터의 그림. 비율은 폭/높이. 없으면 여울이의 표정 그림을 쓴다. */
+const POSE: Partial<Record<Character, { src: string; srcset?: string; ratio: number }>> = {
+  bamnuni: { src: owlSrc(1), srcset: owlSrcset(), ratio: OWL[0] / OWL[1] },
+  santa: { src: santaSrc(1), srcset: santaSrcset(), ratio: SANTA[0] / SANTA[1] },
+}
+
+function poseImg(pose: NonNullable<(typeof POSE)[Character]>, height: number, attrs: string): string {
+  const width = Math.round(pose.ratio * height)
+  const set = pose.srcset ? ` srcset="${pose.srcset}" sizes="${width}px"` : ''
+  return `src="${pose.src}"${set} width="${width}" height="${height}" ${attrs}`
+}
+
 /** 선택 카드의 작은 얼굴. 고른 캐릭터와 상관없이 그 캐릭터의 그림을 그린다. */
 export function characterThumb(id: Character, height: number): string {
-  if (id === 'bamnuni') {
-    const width = Math.round((OWL[0] / OWL[1]) * height)
-    return `<img class="persona__img" src="${owlSrc(1)}" srcset="${owlSrcset()}" sizes="${width}px" width="${width}" height="${height}" alt="" loading="lazy" decoding="async" />`
-  }
+  const pose = POSE[id]
+  if (pose) return `<img class="persona__img" ${poseImg(pose, height, 'alt="" loading="lazy" decoding="async"')} />`
   const [w1, h1] = ART['expr-idle']
   const width = Math.round((w1 / h1) * height)
   return `<img class="persona__img" src="${artSrc('expr-idle')}" srcset="${artSrcset('expr-idle')}" sizes="${width}px" width="${width}" height="${height}" alt="" loading="lazy" decoding="async" />`
@@ -96,11 +112,11 @@ export interface ArtOptions {
 
 /** 여울이 그림 한 장. width/height를 늘 적고, 첫 화면 밖은 lazy. */
 export function art(name: Art, { height, alt = '', cls = '', priority = false, stage = false }: ArtOptions): string {
-  // 밤눈이가 읽을 때는 여울이의 표정 그림(expr-*) 자리에 밤눈이를 그린다. 스티커와 헤더·히어로는 그대로다.
-  if (character === 'bamnuni' && name.startsWith('expr-')) {
-    const width = Math.round((OWL[0] / OWL[1]) * height)
+  // 밤눈이나 산타 할아버지가 읽을 때는 여울이의 표정 그림(expr-*) 자리에 그 캐릭터를 그린다. 스티커와 헤더·히어로는 그대로다.
+  const pose = POSE[character]
+  if (pose && name.startsWith('expr-')) {
     const load = priority ? 'fetchpriority="high" decoding="sync"' : 'loading="lazy" decoding="async"'
-    return `<img class="${cls}" src="${owlSrc(1)}" srcset="${owlSrcset()}" sizes="${width}px" width="${width}" height="${height}" alt="${esc(alt.replaceAll('여울이', characterName()))}" ${load} />`
+    return `<img class="${cls}" ${poseImg(pose, height, `alt="${esc(alt.replaceAll('여울이', characterName()))}" ${load}`)} />`
   }
   const [w1, h1] = ART[name]
   const width = Math.round((w1 / h1) * height)
@@ -192,6 +208,7 @@ export function skyBackdrop(): string {
 const MENU: Array<[string, string]> = [
   ['/', '처음으로'],
   ['/read.html?theme=new-year-2027', '2027 신년운세'],
+  ['/read.html?theme=santa-gift', '산타 선물 확인서'],
   ['/read.html?theme=christmas-love', '이브 연애 일기예보'],
   ['/read.html?theme=natal', '타고난 사주'],
   ['/read.html?theme=love-2027', '2027 연애운'],

@@ -50,6 +50,7 @@ export const covers: Record<ReadingId, [topic: string, subtitle: string, image: 
   'love-2027': ['인연', '마음이 움직이는 시기와 인연의 흐름', 'sticker-love-heart'],
   'money-work-2027': ['한 해', '돈을 모으는 방식과 일에서 맡을 자리', 'expr-thanks-dates'],
   'christmas-love': ['인연', '크리스마스 이틀의 마음 날씨', 'sticker-eve-moon'],
+  'santa-gift': ['연말', '올해의 착한 일을 확인하고 받는 선물', 'expr-thanks-dates'],
   compatibility: ['두 사람', '두 명의 사주를 나란히 놓고 읽는 관계', 'expr-greeting'],
   daily: ['외부 연동', '일진으로 읽는 짧은 한 줄과 본문', 'expr-thinking'],
 }

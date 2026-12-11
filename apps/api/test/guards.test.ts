@@ -209,7 +209,7 @@ describe('prompt contract', () => {
     time: '14:30',
     birthplace: { name: '서울', longitude: 126.978 },
   })
-  const user = (theme: 'new-year-2027' | 'natal' | 'love-2027' | 'christmas-love', preview = false) =>
+  const user = (theme: 'new-year-2027' | 'natal' | 'love-2027' | 'christmas-love' | 'santa-gift', preview = false) =>
     buildMessages({ theme, preview, charts: [adult] })[1].content
 
   it('grounds the Christmas reading on the year and month those two days fall in, not on 2027', () => {
@@ -230,6 +230,35 @@ describe('prompt contract', () => {
     expect(user('new-year-2027')).toContain('1월은 5일까지 경자 정관·편인, 그 뒤 입춘 전까지 신축 편관·편재.')
     // 다른 주제에는 이 줄이 없다.
     for (const theme of ['new-year-2027', 'natal', 'love-2027'] as const) expect(user(theme), theme).not.toContain('크리스마스(')
+  })
+
+  it('frames the Santa reading as a guess about the year, never a verdict, and keeps the gift to words', () => {
+    const line = '크리스마스(2026년 12월 24일·25일): 세운 병오 상관/식신, 월운 경자 정관/편인.'
+    for (const preview of [false, true]) {
+      const text = user('santa-gift', preview)
+      expect(text, String(preview)).toContain(line)
+      expect(text, String(preview)).toContain("[사실]의 '크리스마스' 줄")
+    }
+    const full = user('santa-gift')
+    // 손님이 한 일은 모른다. 단정하지 않고, 나쁜 사람이라는 판정과 실물 약속도 하지 않는다.
+    expect(full).toContain('손님이 올해 실제로 한 일은 모르므로 무엇을 했다고 단정하지 않고')
+    expect(full).toContain('손님은 언제나 착한 사람의 명단에 오른다')
+    expect(full).toContain('선물을 못 받는다')
+    expect(full).toContain('실제 물건, 돈, 당첨, 소원 성취를 약속하지 않는다')
+    expect(full).toContain('24일과 25일의 차이를 간지나 십신으로 설명하지 않는다')
+    expect(full).toContain("'새해 소원' 칸에서만 말한다")
+    // 조각이 서로 못 보고 동시에 불리므로, 되풀이는 지시문이 칸마다 몫을 나눠 막는다.
+    expect(full).toContain('명단에 적혀 있다고 쓰는 것도 한 일이 아니라 마음의 결이다')
+    expect(full).toContain("일간의 이미지(나무나 풀 같은 비유)는 '타고난 결' 칸에서만 쓰고")
+    expect(full).toContain('어느 둘도 같은 행동이나 같은 동사를 쓰지 않고, 적거나 기록하는 행동은 새해 소원 칸에서만 권한다')
+    // 산타는 틀이다. 풀이하는 사람을 지목하지 않아 어느 페르소나로 읽어도 같은 지시문이다.
+    expect(full.split('\n')[0]).not.toMatch(/여울이|밤눈이|사락/)
+    // 달 표와 2027 월운은 싣지 않는다.
+    expect(full).not.toContain('2027 월운(')
+    // 어린 손님도 같은 칸을 읽는다. 어른의 말이 지시문에 없다.
+    const young = buildMessages({ theme: 'santa-gift', preview: false, charts: [child] })[1].content
+    expect(young).toContain('크리스마스(2026년 12월 24일·25일)')
+    expect(young.split('\n')[0]).not.toMatch(/연애|연인|썸|데이트|고백|이별|결혼|투자|계약|취업/)
   })
 
   it('gives the same lucky basis for every theme: the scarcest surface element', () => {

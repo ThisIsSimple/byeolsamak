@@ -68,7 +68,7 @@ curl -s http://localhost:3000/v1/readings/new-year-2027 \
   -d '{"person":{"nickname":"모래","gender":"female","calendar":"solar","date":"1995-03-15","time":"14:30","birthplace":{"name":"서울","longitude":126.978}},"preview":true}'
 ```
 
-주제 id: `new-year-2027`, `christmas-love`, `natal`, `money-work-2027`, `love-2027`. 궁합은 `POST /v1/readings/compatibility`에 `personA`, `personB`. 프로덕션은 `https://api.byeolsamak.com/v1/...`. 예전 경로 `/api/v1/...`도 전환 기간 동안 같이 받는다. 웹 전환 후 제거 예정이다.
+주제 id: `new-year-2027`, `christmas-love`, `santa-gift`, `natal`, `money-work-2027`, `love-2027`. 궁합은 `POST /v1/readings/compatibility`에 `personA`, `personB`. 프로덕션은 `https://api.byeolsamak.com/v1/...`. 예전 경로 `/api/v1/...`도 전환 기간 동안 같이 받는다. 웹 전환 후 제거 예정이다.
 
 화면과 API는 Worker가 따로다. 화면은 `VITE_API_BASE_URL`로 API를 부르고, API는 `CORS_ALLOW_ORIGINS`의 출처에만 CORS 헤더를 붙인다. 키가 없으면 mock이고, 응답의 `sample`이 true다. 배포 명령과 도메인은 [docs/deployment.md](docs/deployment.md).
 

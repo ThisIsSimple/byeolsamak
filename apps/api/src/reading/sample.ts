@@ -70,6 +70,12 @@ export function scoresFor(input: SampleInput, minor: boolean): Reading['scores']
           { key: 'timing', label: '타이밍', score: clamp(base - 3) },
         ]
   }
+  if (input.theme === 'santa-gift') {
+    return [
+      { key: 'deeds', label: '착한 일', score: clamp(base + 6) },
+      { key: 'gift', label: '선물', score: clamp(base + chart.elements.수 * 3) },
+    ]
+  }
   if (input.theme === 'natal') {
     return [
       { key: 'self', label: '기질', score: clamp(base) },

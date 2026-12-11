@@ -7,6 +7,7 @@ import { loadDotEnv } from '../env.js'
 import { createReadingProviders } from '../llm/index.js'
 import { priceRatesFromEnv, type PriceRates } from '../llm/pricing.js'
 import type { LlmProvider } from '../llm/types.js'
+import { PERSONA_IDS, type PersonaId } from '../reading/personas.js'
 import { deadlineFromEnv, generateReading } from '../reading/service.js'
 import { readingLength } from '../reading/text.js'
 import { caseLatencies, percentile } from './stats.js'
@@ -47,6 +48,12 @@ const themes = themeFlag(args)
 const outPath = resolve(flag(args, '--out') ?? 'reports/eval-latest.md')
 const dumpPath = flag(args, '--dump')
 const repeatCache = args.includes('--repeat-cache')
+// --voice santa: 풀이의 목소리(페르소나). 없으면 기본(여울이). 픽스처 페르소나(--personas)와 다르다.
+const voice = flag(args, '--voice') as PersonaId | undefined
+if (voice && !(PERSONA_IDS as readonly string[]).includes(voice)) {
+  console.error(`없는 목소리: ${voice}`)
+  process.exit(1)
+}
 const providerFlag = flag(args, '--provider')
 if (providerFlag) process.env.LLM_PROVIDER = providerFlag
 
@@ -98,6 +105,7 @@ for (const item of cases) {
     generateReading({
       theme: item.theme,
       preview: item.preview,
+      ...(voice ? { persona: voice } : {}),
       charts,
       provider,
       cache,

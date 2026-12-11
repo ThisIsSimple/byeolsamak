@@ -39,6 +39,8 @@ describe('withWebPersona', () => {
     // 화면이 고를 수 있는 밤눈이는 그대로 통과한다. 사락 같은 private 페르소나와 모르는 값은 여울이가 된다.
     expect(JSON.parse(withWebPersona('{"person":{},"persona":"bamnuni"}')).persona).toBe('bamnuni')
     expect(JSON.parse(withWebPersona('{"person":{},"persona":"yeoul"}')).persona).toBe('yeoul')
+    expect(JSON.parse(withWebPersona('{"person":{},"persona":"santa"}')).persona).toBe('santa')
+    expect(JSON.parse(withWebPersona('{"person":{},"persona":"Santa"}')).persona).toBe('yeoul')
     for (const sent of ['"Bamnuni"', '"bamnuni "', '"sarak"', '["bamnuni"]']) {
       expect(JSON.parse(withWebPersona(`{"person":{},"persona":${sent}}`)).persona).toBe('yeoul')
     }

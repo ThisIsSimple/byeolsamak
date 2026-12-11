@@ -6,7 +6,7 @@
  * 키와 토큰은 브라우저로 나가지 않는다. 토큰은 isolate 메모리에만 두고 만료 5분 전에 새로 받는다.
  *
  * 넘기는 경로는 화면이 쓰는 것만이다: GET /v1/health, GET /v1/themes, GET /v1/personas, GET /v1/glossary, POST /v1/readings/<주제>, POST /v1/manse.
- * 풀이 요청 본문의 persona는 허용 목록(yeoul, bamnuni)만 통과하고 그 밖의 값은 yeoul로 덮어쓴다(worker/persona.ts).
+ * 풀이 요청 본문의 persona는 허용 목록(yeoul, bamnuni, santa)만 통과하고 그 밖의 값은 yeoul로 덮어쓴다(worker/persona.ts).
  * 토큰 발급 경로(/v1/auth/token)는 넘기지 않는다. 다른 출처에서 온 브라우저 요청(Origin이 다름)은 403이다.
  */
 import { READING_PATH, withWebPersona } from './persona'

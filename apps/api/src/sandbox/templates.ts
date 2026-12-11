@@ -108,6 +108,19 @@ export const THEME_POOLS: Record<ThemeId | 'compatibility', ThemePool> = {
     ],
     advice: YEAR_ADVICE,
   },
+  'santa-gift': {
+    focusTitle: '산타의 명단',
+    focus: [
+      (f) => `올해의 기운은 세운 ${f.seun} 흐름이에요. ${f.first.name}의 일간에서 보면 ${f.seunStem} 기운이 마음을 쓰는 쪽으로 먼저 닿아요. 산타의 명단에는 어김없이 이름이 올라 있어요.`,
+      (f) => `${f.first.name}의 일주 ${f.first.day} 성향에 올해의 세운 ${f.seun} 흐름이 얹혀요. ${f.first.strongest} 기운이 두터워 곁의 사람을 챙기는 모습으로 드러나기 쉬운 해예요.`,
+      (f) => `선물 꾸러미에는 ${f.first.weakest} 기운을 보태 주는 작은 습관이 들어 있어요. ${f.first.name}에게는 ${f.seunBranch} 기운처럼 차분히 이어지는 것이 어울려요.`,
+    ],
+    advice: [
+      () => '올해 고마웠던 사람에게 짧은 인사를 하나 건네 보세요. 길지 않아도 충분히 닿아요.',
+      () => '연말에 하루는 아무것도 안 하는 날로 비워 두면 좋아요. 새해 소원은 그날 한 줄만 적어 봐요.',
+      () => '올해 스스로 잘한 일을 세 가지만 적어 봐요. 산타의 명단에도 그대로 올라가요.',
+    ],
+  },
   natal: {
     focusTitle: '타고난 결',
     focus: [
