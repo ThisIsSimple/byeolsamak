@@ -1,9 +1,9 @@
 {
-  "recordedAt": "2026-12-03T19:01:42.776Z",
+  "recordedAt": "2026-12-11T01:22:51.753Z",
   "versions": {
     "CALC_VERSION": "4",
     "ENGINE": "manseryeok@2.0.0",
-    "PROMPT_VERSION": "9",
+    "PROMPT_VERSION": "10",
     "DAILY_PROMPT_VERSION": "daily-1",
     "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
     "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
@@ -26,9 +26,9 @@
     }
   },
   "status": 200,
-  "wallMs": 11326,
+  "wallMs": 7222,
   "response": {
-    "requestId": "5b31148d-7478-4fa3-87d5-f3de12e1af47",
+    "requestId": "dd793c98-0652-4271-a6ee-7ae80b996647",
     "theme": "new-year-2027",
     "title": "2027 신년운세",
     "preview": true,
@@ -142,50 +142,50 @@
       }
     ],
     "reading": {
-      "intro": "모래판 위에 두터운 흙의 기운이 먼저 눈에 들어와요.",
-      "summary": "타고난 흙이 이미 두터운데, 다가오는 해에는 따뜻한 불과 흙이 함께 들어와요. 자리가 한층 단단해지지만, 틈틈이 물처럼 흐르는 여유를 보태면 좋아요.",
+      "intro": "모래판 위에 두터운 흙이 자리하고, 그 위로 따뜻한 불빛이 번지는 해예요.",
+      "summary": "타고난 흙의 기운이 이미 넉넉한데, 불의 기운까지 더해져 자리가 한층 단단해져요. 서두르기보다 손에 익은 것을 오래 다지며 보내면 좋아요.",
       "scores": [
         {
-          "key": "stability",
-          "label": "자리 잡는 힘",
-          "score": 82,
-          "note": "두터운 흙 위에 불이 더해져, 제 자리를 지키는 힘이 단단해요."
+          "key": "earth",
+          "label": "흙의 기운",
+          "score": 85,
+          "note": "두터운 흙이 자리를 잡아, 흔들림 없이 머무는 모습이에요."
         },
         {
-          "key": "flexibility",
-          "label": "흐르는 여유",
-          "score": 54,
-          "note": "물의 기운이 비어 있어, 스스로 속도를 늦추는 노력이 필요해요."
+          "key": "water",
+          "label": "물의 기운",
+          "score": 42,
+          "note": "물이 적어 메마르기 쉬우니, 천천히 숨을 고르면 좋아요."
         }
       ],
       "lucky": {
-        "color": "남색",
+        "color": "짙은 남색",
         "direction": "북쪽",
         "number": 1,
-        "item": "남색 손수건"
+        "item": "작은 유리병"
       },
-      "outro": "묵직한 흙 사이로 맑은 물길이 트이듯, 편안한 한 해가 되기를 바라요.",
+      "outro": "차분한 물빛을 곁에 두고, 스스로의 속도에 맞추어 천천히 걸어가면 좋아요.",
       "factLine": "해솔 사주 연주 庚辰(경진) 월주 戊寅(무인) 일주 戊午(무오) 시주 己未(기미) | 오행 목 1 화 1 토 5 금 1 수 0 | 2027세운 丁未(정미)",
       "sections": [
         {
           "id": "earth_fire",
-          "title": "두터워지는 흙과 불",
-          "body": "타고난 다섯 기운 가운데 흙이 유난히 두텁고, 여기에 불의 기운이 더해져 속이 따뜻해져요. 오래 입어 손에 익은 옷처럼, 익숙한 자리에서 힘을 얻기 좋아요. 다만 같은 기운이 겹칠수록 고집이 세지기 쉬우니, 한 번쯤은 남의 말에 귀를 기울여 보면 좋아요."
+          "title": "흙 위에 머무는 불빛",
+          "body": "원래 지닌 흙이 두터운 데다, 새로 드는 불이 흙을 더욱 데워요. 마음이 한곳에 모이고, 하던 일을 묵묵히 이어 가는 힘이 커져요. 도톰한 질감의 옷이나 오래 입어 손에 익은 차림이 잘 어울려요."
         },
         {
-          "id": "need_water",
-          "title": "흐르는 물의 여유",
-          "body": "흙과 불이 넉넉한 대신 물의 기운은 비어 있어, 마음이 마르기 쉬워요. 바쁘게 움직이기보다, 힘을 뺀 차림으로 천천히 숨을 고르는 시간이 잘 어울려요. 부드러운 옷감이나 어두운 빛깔을 곁에 두면, 뭉친 기운이 한결 편안하게 풀려요."
+          "id": "water_balance",
+          "title": "메마름을 달래는 물",
+          "body": "흙과 불이 겹치는 때라, 물의 기운을 곁에 두면 숨통이 트여요. 볕을 오래 쬔 흙에 이슬이 내리듯, 잠깐씩 힘을 빼고 쉬어 가는 시간이 필요해요. 부드럽게 흐르는 옷감이나 차분한 색을 가까이 두면 좋아요."
         }
       ]
     },
     "usage": {
       "inputTokens": 3747,
-      "outputTokens": 502,
-      "thoughtsTokens": 1769,
+      "outputTokens": 614,
+      "thoughtsTokens": 1043,
       "estimatedTokens": false,
-      "estimatedKrw": 31.71,
-      "latencyMs": 11323
+      "estimatedKrw": 25.27,
+      "latencyMs": 7222
     }
   }
 }
