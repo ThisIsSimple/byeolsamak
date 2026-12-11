@@ -1,0 +1,162 @@
+{
+  "recordedAt": "2026-12-11T01:16:42.477Z",
+  "versions": {
+    "CALC_VERSION": "4",
+    "ENGINE": "manseryeok@2.0.0",
+    "PROMPT_VERSION": "10",
+    "DAILY_PROMPT_VERSION": "daily-1",
+    "TODAY_FORTUNE_PROMPT_VERSION": "today-fortune-3",
+    "TODAY_SCORE_PROMPT_VERSION": "today-score-1"
+  },
+  "path": "/v1/readings/today-fortune",
+  "input": {
+    "persona": "bamnuni",
+    "preview": true,
+    "on": "2026-12-04",
+    "person": {
+      "date": "2000-01-26",
+      "calendar": "lunar"
+    },
+    "schedule": "rest"
+  },
+  "status": 200,
+  "wallMs": 3514,
+  "response": {
+    "cache": "miss",
+    "attempts": 1,
+    "usage": {
+      "inputTokens": 636,
+      "outputTokens": 146,
+      "thoughtsTokens": 329,
+      "estimatedTokens": false,
+      "estimatedKrw": 6.32,
+      "latencyMs": 3499
+    },
+    "reading": {
+      "line": "흐름을 억지로 막기보다, 물이 지나가도록 자리를 비워두는 날이에요.",
+      "body": "단단한 흙에 맑은 물이 넉넉히 스며들듯, 모처럼 고요하게 숨을 고르기 좋은 흐름이에요. 휴식을 선택하셨다면 머릿속을 채우던 생각들을 잠시 내려놓고, 몸이 원하는 속도에 맞춰 천천히 쉬어가세요.",
+      "action": "따뜻한 물이나 차를 한 잔 마시며 십 분 동안 스마트폰을 보지 않고 눈을 감아보세요.",
+      "basis": "내 일간 戊(무) · 토 / 오늘 일진 壬子(임자) · 천간 수, 지지 수",
+      "sections": [
+        {
+          "id": "body",
+          "title": "오늘의 흐름",
+          "body": "단단한 흙에 맑은 물이 넉넉히 스며들듯, 모처럼 고요하게 숨을 고르기 좋은 흐름이에요. 휴식을 선택하셨다면 머릿속을 채우던 생각들을 잠시 내려놓고, 몸이 원하는 속도에 맞춰 천천히 쉬어가세요."
+        },
+        {
+          "id": "action",
+          "title": "오늘 해볼 일",
+          "body": "따뜻한 물이나 차를 한 잔 마시며 십 분 동안 스마트폰을 보지 않고 눈을 감아보세요."
+        }
+      ]
+    },
+    "requestId": "0636b256-bb6c-45a9-9ceb-f4d2bf69d215",
+    "theme": "today-fortune",
+    "title": "오늘의 운세",
+    "on": "2026-12-04",
+    "preview": true,
+    "persona": "bamnuni",
+    "provider": "gemini",
+    "model": "gemini-4-hydrogen",
+    "sample": false,
+    "charts": [
+      {
+        "pillars": {
+          "year": {
+            "ko": "경진",
+            "hanja": "庚辰",
+            "stem": {
+              "ko": "경",
+              "hanja": "庚",
+              "element": "금",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "진",
+              "hanja": "辰",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "식신",
+              "branch": "비견"
+            },
+            "stage": "관대"
+          },
+          "month": {
+            "ko": "무인",
+            "hanja": "戊寅",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "인",
+              "hanja": "寅",
+              "element": "목",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "비견",
+              "branch": "편관"
+            },
+            "stage": "장생"
+          },
+          "day": {
+            "ko": "무오",
+            "hanja": "戊午",
+            "stem": {
+              "ko": "무",
+              "hanja": "戊",
+              "element": "토",
+              "yinYang": "양"
+            },
+            "branch": {
+              "ko": "오",
+              "hanja": "午",
+              "element": "화",
+              "yinYang": "양"
+            },
+            "tenGod": {
+              "stem": "일간",
+              "branch": "정인"
+            },
+            "stage": "제왕"
+          },
+          "hour": null
+        },
+        "elements": {
+          "목": 1,
+          "화": 1,
+          "토": 3,
+          "금": 1,
+          "수": 0
+        },
+        "caveats": [
+          "태어난 시간을 몰라 12:00으로 연·월·일주를 잡고 시주는 비웠다.",
+          "출생지를 받지 않아 진태양시 보정을 하지 않았다."
+        ],
+        "uncertain": []
+      }
+    ],
+    "today": {
+      "pillar": {
+        "hanja": "壬子",
+        "ko": "임자",
+        "stem": {
+          "hanja": "壬",
+          "ko": "임",
+          "element": "수"
+        },
+        "branch": {
+          "hanja": "子",
+          "ko": "자",
+          "element": "수"
+        }
+      },
+      "element": "수"
+    }
+  }
+}
