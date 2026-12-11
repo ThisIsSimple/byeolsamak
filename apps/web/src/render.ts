@@ -1,6 +1,6 @@
 import type { TodayFortuneResponse } from '@byeolsamak/contracts'
 /** 기다림과 결과 화면의 부품들. 기둥과 오행은 풀이 문장이 아니라 charts에서 읽는다. */
-import type { ChartView, ReadingResponse, ReadingView } from './api.js'
+import type { ChartView, PairRelationView, PairView, ReadingResponse, ReadingView } from './api.js'
 import { ELEMENTS, columnsOf, elClass, natalTable, profileChips, profileOf } from './chart-table.js'
 import { drawShareCard, saveCanvas, shareLink } from './share.js'
 import { openPaySheet } from './sheet.js'
@@ -91,6 +91,127 @@ function pillarsCard(charts: ChartView[], names: string[]): string {
     .join('')
   const more = single ? `<a class="pillars__more" href="/manse.html?go=1">${icon.star4}<span>만세력으로 자세히 보기</span>${icon.next}</a>` : ''
   return `<section class="glass" aria-label="사주 기둥">${people}${more}</section>`
+}
+
+/* ── 궁합: 두 사람 사이 ─────────────────────────────── */
+
+/** 관계 이름을 쉬운 말로. 좋다·나쁘다로 가르지 않고 어떤 맞물림인지만 적는다. */
+const PAIR_KIND_NOTE: Record<PairRelationView['kind'], string> = {
+  천간합: '두 글자가 묶여 한 기운을 만드는 짝',
+  천간충: '두 글자가 서로 밀어내는 짝',
+  육합: '서로 끌려 묶이는 짝',
+  삼합: '같은 기운으로 모이는 짝',
+  반합: '같은 기운으로 모이는 짝',
+  방합: '같은 방향의 기운으로 모이는 짝',
+  충: '정면으로 마주 부딪는 짝',
+  형: '서로 긁으며 다듬는 짝',
+  파: '맞물린 것을 흔드는 짝',
+  해: '은근히 거슬리기 쉬운 짝',
+  원진: '서운함이 쌓이기 쉬운 짝',
+}
+const CLASH_KINDS = new Set<PairRelationView['kind']>(['천간충', '충', '형', '파', '해', '원진'])
+const KIND_ORDER: Array<PairRelationView['kind']> = ['천간합', '육합', '충', '천간충', '반합', '방합', '형', '원진', '파', '해', '삼합']
+const SEAT: Record<string, string> = { year: '연', month: '월', day: '일', hour: '시' }
+const PILLAR_NAME: Record<string, string> = { year: '연주', month: '월주', day: '일주', hour: '시주' }
+const SEAT_RANK: Record<string, number> = { day: 0, month: 1, year: 2, hour: 3 }
+/** 그 밖의 맞물림은 몇 개만 보여 준다. 풀이가 기대는 개수(프롬프트)와 같다. */
+const PAIR_OTHERS_SHOWN = 4
+
+/** 받침이 있으면 withFinal, 없으면 without. */
+function josa(word: string, withFinal: string, without: string): string {
+  const code = (word.at(-1) ?? '').charCodeAt(0) - 0xac00
+  return code >= 0 && code <= 11171 && code % 28 !== 0 ? `${word}${withFinal}` : `${word}${without}`
+}
+
+function relRow(relation: PairRelationView, where: string): string {
+  const tone = CLASH_KINDS.has(relation.kind) ? 'clash' : 'join'
+  const el = relation.element ? `<small class="${elClass(relation.element)} rel__el">${relation.element}</small>` : ''
+  return `
+    <li class="rel rel--${tone}">
+      <span class="rel__kind">${esc(relation.kind)}</span>
+      <span class="rel__chars"><span lang="zh-Hant">${esc(relation.chars.join(' · '))}</span>${el}</span>
+      <span class="rel__where">${esc(where)}</span>
+      <span class="rel__rule">${esc(relation.ko.join('·'))}, ${PAIR_KIND_NOTE[relation.kind]}이에요.</span>
+    </li>`
+}
+
+function quietRow(label: string, text: string): string {
+  return `<li class="rel rel--quiet"><span class="rel__kind">${esc(label)}</span><span class="rel__rule">${esc(text)}</span></li>`
+}
+
+/**
+ * 두 사람의 글자를 한 자리씩 짝지은 계산 결과(응답의 pair). 문장은 화면이 정해 둔 말이고 풀이(모델)가 아니다.
+ * 미리보기는 미리보기 풀이가 읽은 것(일간끼리, 일지끼리, 채움)만 보여 주고, 띠끼리와 그 밖의 맞물림은 개수만 적는다.
+ */
+function pairCard(pair: PairView | undefined, names: string[], preview: boolean): string {
+  if (!pair) return ''
+  const [first, second] = [0, 1].map((index) => honorific(names[index] ?? (index ? '상대' : '손님')))
+  const who = (index: 0 | 1) => (index === 0 ? first : second)
+  const rows: string[] = []
+
+  const day = pair.dayStem
+  if (day) {
+    const flow =
+      day.flow.kind === '같음'
+        ? `두 사람의 중심 기운이 ${josa(day.elements[0], '으로', '로')} 같아요.`
+        : `${who(day.flow.from ?? 0)}의 ${josa(day.elements[day.flow.from ?? 0], '이', '가')} ${who(day.flow.from === 1 ? 0 : 1)}의 ${josa(day.elements[day.flow.from === 1 ? 0 : 1], '을', '를')} ${day.flow.kind === '생' ? '북돋는' : '누르는'} 사이예요.`
+    const els = day.elements.map((element) => `<small class="${elClass(element)} rel__el">${element}</small>`)
+    rows.push(`
+      <li class="rel rel--${day.relation ? (CLASH_KINDS.has(day.relation.kind) ? 'clash' : 'join') : 'self'}">
+        <span class="rel__kind">${day.relation ? esc(day.relation.kind) : '일간'}</span>
+        <span class="rel__chars"><span lang="zh-Hant">${esc(day.chars[0])}</span>${els[0]}<span class="rel__dot" aria-hidden="true">·</span><span lang="zh-Hant">${esc(day.chars[1])}</span>${els[1]}</span>
+        <span class="rel__where">일간끼리</span>
+        <span class="rel__rule">${esc(flow)} ${esc(first)}에게 ${josa(second, '은', '는')} ${esc(day.tenGods[0])}, ${esc(second)}에게 ${josa(first, '은', '는')} ${esc(josa(day.tenGods[1], '이에요', '예요'))}.</span>
+      </li>`)
+  } else {
+    rows.push(quietRow('일간', '태어난 시각에 따라 일주가 갈려 일간끼리는 보지 않았어요.'))
+  }
+
+  const seat = (list: PairRelationView[] | null, label: string, skipped: string) => {
+    if (list === null) rows.push(quietRow(label, skipped))
+    else if (list.length === 0) rows.push(quietRow(label, '서로 묶이거나 부딪는 짝이 없어요.'))
+    else rows.push(...list.map((relation) => relRow(relation, label)))
+  }
+  seat(pair.dayBranch, '일지끼리', '일주가 갈려 보지 않았어요.')
+  if (!preview) seat(pair.yearBranch, '띠끼리', '연주가 갈려 보지 않았어요.')
+
+  // 고르는 순서는 풀이가 받은 것(apps/api의 pickPairOthers)과 같다: 관계의 종류, 일·월이 든 짝, 두 자리의 합, 원래 순서.
+  const rank = (relation: PairRelationView) => [
+    KIND_ORDER.indexOf(relation.kind),
+    Math.min(SEAT_RANK[relation.positions[0]], SEAT_RANK[relation.positions[1]]),
+    SEAT_RANK[relation.positions[0]] + SEAT_RANK[relation.positions[1]],
+  ]
+  const others = pair.others
+    .map((relation, index) => ({ relation, index, key: rank(relation) }))
+    .sort((x, y) => x.key[0] - y.key[0] || x.key[1] - y.key[1] || x.key[2] - y.key[2] || x.index - y.index)
+    .slice(0, preview ? 0 : PAIR_OTHERS_SHOWN)
+    .map((item) => item.relation)
+  const layer = (relation: PairRelationView) => (relation.layer === 'stem' ? '간' : '지')
+  rows.push(...others.map((relation) => relRow(relation, `${SEAT[relation.positions[0]]}${layer(relation)} · ${SEAT[relation.positions[1]]}${layer(relation)}`)))
+  const rest = pair.others.length - others.length
+  // 미리보기에서 접은 줄: 띠끼리와 그 밖의 맞물림. 전체 풀이가 이 줄들까지 읽는다.
+  const locked = preview ? (pair.yearBranch?.length ?? 0) + pair.others.length : 0
+
+  const fills = pair.fills.map(
+    (fill) =>
+      `<li class="pairfill__item"><i class="${elClass(fill.element)} elements__dot" aria-hidden="true"></i><span>${esc(who(fill.to))}에게 ${fill.level === '없음' ? '없는' : '모자란'} <b>${fill.element}</b>, ${esc(who(fill.to === 0 ? 1 : 0))}에게 ${fill.giverCount}개</span></li>`,
+  )
+  const skippedOf = (reason: 'unknown' | 'uncertain') =>
+    pair.skipped.filter((item) => item.reason === reason).map((item) => `${who(item.who)} ${PILLAR_NAME[item.position]}`)
+  const unknown = skippedOf('unknown')
+  const uncertain = skippedOf('uncertain')
+
+  return `
+    <article class="paper pair" data-testid="pair-card">
+      <h2 class="paper__title"><span class="paper__icon">${icon.compass}</span>두 사람 사이</h2>
+      <p class="pair__lead">두 사람의 글자를 한 자리씩 짝지어 맞물림을 셌어요. 앞이 ${esc(first)}, 뒤가 ${esc(second)}의 글자예요.</p>
+      <ul class="rels">${rows.join('')}</ul>
+      ${locked > 0 ? `<p class="pair__more">띠끼리와 그 밖의 자리에서 맞물림이 ${locked}개 더 있어요. 전체 풀이에서 함께 읽어요.</p>` : ''}
+      ${!preview && rest > 0 ? `<p class="pair__more">그 밖의 맞물림 ${rest}개는 접어 두었어요.</p>` : ''}
+      ${fills.length > 0 ? `<h3 class="pair__sub">서로 채워 주는 기운</h3><ul class="pairfill">${fills.join('')}</ul>` : ''}
+      ${unknown.length > 0 ? `<p class="pair__more">${esc(unknown.join(', '))}는 태어난 시간을 몰라 짝짓지 않았어요.</p>` : ''}
+      ${uncertain.length > 0 ? `<p class="pair__more">${esc(uncertain.join(', '))}는 계산 방식에 따라 달라질 수 있어 짝짓지 않았어요.</p>` : ''}
+    </article>`
 }
 
 /** 기둥에 오행·십성이 없는 예전 응답의 네 칸. */
@@ -302,6 +423,7 @@ export function renderResult(target: HTMLElement, payload: ReadingResponse, them
     ${summaryHero(headline)}
     ${scoreCard(reading.scores)}
     ${pillarsCard(payload.charts, names)}
+    ${pairCard(payload.pair, names, preview)}
     ${overview}
     ${sectionCards(beforeMonths, overview ? 1 : 0)}
     ${preview ? lockedCards(theme, payload.title, payload.outline) : full()}

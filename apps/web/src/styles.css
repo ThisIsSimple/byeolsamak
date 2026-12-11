@@ -768,6 +768,19 @@ main { position: relative; flex: 1; padding-top: 104px; padding-bottom: var(--s-
 .rel__el { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: var(--r-pill); font-size: var(--t-12); font-weight: 800; letter-spacing: 0; vertical-align: 2px; }
 .rel__where { font-size: var(--t-12); font-weight: 700; color: var(--c-muted-on-card); }
 .rel__rule { grid-column: 1 / -1; font-size: var(--t-13); line-height: 1.5; color: var(--c-muted-on-card); }
+.rel--self .rel__kind { color: var(--c-text-on-card); }
+.rel--quiet { grid-template-columns: auto 1fr; }
+.rel--quiet .rel__kind { color: var(--c-muted-on-card); }
+.rel--quiet .rel__rule { grid-column: auto; }
+.rel__dot { margin: 0 6px 0 8px; color: var(--c-muted-on-card); }
+
+/* 궁합: 두 사람 사이. 만세력의 관계 줄(.rels)을 그대로 쓴다. */
+.pair__lead { margin-top: var(--s-2); font-size: var(--t-14); line-height: 1.55; color: var(--c-muted-on-card); }
+.pair__sub { margin-top: var(--s-4); font-size: var(--t-15); font-weight: 800; line-height: var(--lh-tight); }
+.pair__more { margin-top: var(--s-2); font-size: var(--t-12); line-height: 1.5; color: var(--c-muted-on-card); }
+.pairfill { display: grid; gap: 6px; margin-top: var(--s-2); }
+.pairfill__item { display: flex; align-items: center; gap: var(--s-2); padding: 8px 12px; border-radius: 12px; background: rgba(28, 31, 61, .05); font-size: var(--t-14); line-height: 1.45; }
+.pairfill__item b { font-weight: 800; }
 .mark { display: grid; gap: 1px; padding: 8px 10px; border-radius: 12px; background: rgba(28, 31, 61, .05); }
 .mark__name { font-size: var(--t-15); font-weight: 800; }
 .mark__where { font-size: var(--t-12); font-weight: 700; color: var(--c-muted-on-card); }

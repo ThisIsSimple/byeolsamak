@@ -1,4 +1,4 @@
-import { allowedHanja, type Chart } from '@byeolsamak/saju-engine'
+import { allowedHanja, calculatePair, relationsOf, type Chart } from '@byeolsamak/saju-engine'
 import { guestFactLine, guestLabels } from './facts.js'
 import type { ReadingPart } from './schema.js'
 import { collectText } from './text.js'
@@ -193,3 +193,67 @@ export function checkUncertain(reading: ReadingPart, charts: Chart[]): { ok: tru
   }
   return { ok: true }
 }
+
+const PAIR_BRANCH_KINDS = ['육합', '반합', '방합', '삼합', '원진', '합', '충', '형', '파', '해'] as const
+const PAIR_STEM_KINDS = ['천간합', '천간충', '합', '충'] as const
+/** 근거 줄의 "해·사 충", "자축 육합", "인 · 오 반합". 1·2 두 글자, 3 관계. 관계 낱말 뒤에 한글이 이어지면(충분, 합격, 형편, 해요) 다른 낱말이다. */
+const PAIR_BRANCH_CLAIM = new RegExp(
+  `(?<![가-힣])([${BRANCHES_KO}])[ \\t]*[·・]?[ \\t]*([${BRANCHES_KO}])[ \\t]*(${PAIR_BRANCH_KINDS.join('|')})(?![가-힣])`,
+  'g',
+)
+const PAIR_STEM_CLAIM = new RegExp(
+  `(?<![가-힣])([${STEMS_KO}])[ \\t]*[·・]?[ \\t]*([${STEMS_KO}])[ \\t]*(${PAIR_STEM_KINDS.join('|')})(?![가-힣])`,
+  'g',
+)
+
+/**
+ * 궁합의 근거 줄(basis)에 적은 두 사람 사이의 관계가 calculatePair()에 있는가. 본문은 보지 않는다(본문에는 용어를 쓰지 않는다).
+ * 두 글자와 관계가 붙어 있는 꼴만 읽는다. '합'은 육합·반합·방합(천간이면 천간합), '충'은 충(천간이면 천간충) 어느 것이든 된다.
+ * 한 사람의 원국 안의 관계도 근거 줄에 올 수 있으므로, 원국 안에서 이루어지는 관계면 통과한다.
+ */
+export function checkPairClaims(reading: ReadingPart, charts: Chart[]): { ok: true } | { ok: false; reason: string; logReason: string } {
+  if (charts.length !== 2) return { ok: true }
+  const basis = (reading.sections ?? []).map((section) => section.basis ?? '').join('\n')
+  if (basis === '') return { ok: true }
+  const pair = calculatePair(charts[0], charts[1])
+  const known = [
+    ...(pair.dayStem?.relation ? [pair.dayStem.relation] : []),
+    ...(pair.dayBranch ?? []),
+    ...(pair.yearBranch ?? []),
+    ...pair.others,
+    ...charts.flatMap((chart) =>
+      relationsOf(chart).map((relation) => ({
+        kind: relation.kind,
+        layer: relation.layer,
+        ko: relation.chars.map((char) => KO_OF_HANJA[char] ?? char),
+      })),
+    ),
+  ]
+  const matches = (layer: 'stem' | 'branch', a: string, b: string, word: string) =>
+    known.some((relation) => {
+      if (relation.layer !== layer) return false
+      const same = relation.ko.length >= 2 && relation.ko.includes(a) && relation.ko.includes(b) && (a !== b || relation.ko.filter((ko) => ko === a).length >= 2)
+      if (!same) return false
+      if (word === '합') return relation.kind.endsWith('합')
+      if (word === '충') return relation.kind === '충' || relation.kind === '천간충'
+      return relation.kind === word
+    })
+  for (const [layer, pattern] of [['branch', PAIR_BRANCH_CLAIM], ['stem', PAIR_STEM_CLAIM]] as const) {
+    for (const match of basis.matchAll(pattern)) {
+      const [whole, a, b, word] = match
+      if (!matches(layer, a, b, word)) {
+        return {
+          ok: false,
+          reason: `근거 줄의 '${whole.trim()}'는 [두 사람 사이]에 없는 관계다. [두 사람 사이]에 적힌 관계만 '○·○ 관계' 꼴로 적는다.`,
+          // 두 글자 가운데 하나는 손님의 실제 글자일 수 있다. 로그에는 글자 없이 사건만 남긴다.
+          logReason: '근거 줄에 [두 사람 사이]에 없는 관계가 있습니다.',
+        }
+      }
+    }
+  }
+  return { ok: true }
+}
+
+const KO_OF_HANJA: Record<string, string> = Object.fromEntries(
+  [...'甲乙丙丁戊己庚辛壬癸'].map((char, index) => [char, STEMS_KO[index]]).concat([...'子丑寅卯辰巳午未申酉戌亥'].map((char, index) => [char, BRANCHES_KO[index]])),
+)

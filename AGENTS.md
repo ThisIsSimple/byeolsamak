@@ -61,6 +61,7 @@ SHA-256 캐시 키           계산 버전 + 프롬프트 버전 + 엔진 + 제�
 | `apps/api/src/api/app.ts` | Hono 앱. 런타임 의존 없음. `/v1`, 전환용 `/api/v1`, CORS |
 | `apps/api/src/api/auth.ts`, `apps/api/src/auth/live.ts` | 프로덕션 인증. API 키(`bsk_live_<clientId>_<서명>`) → `POST /v1/auth/token` → 1시간 토큰 → `Authorization: Bearer`. DB 없이 Worker 시크릿 `API_KEY_SIGNING_SECRET` 하나로 서명·검증한다 |
 | `packages/saju-engine/src/manse.ts`, `today-score.ts`, `tables.ts` | 만세력(`calculateManse()`), 오늘의 운세 점수(`calculateTodayScore()`), 지장간·12운성·신살·관계 표. 간지는 만들지 않고 표만 찾는다 |
+| `packages/saju-engine/src/pair.ts` | 궁합의 두 사람 사이(`calculatePair()`). 두 원국의 글자를 한 쌍씩 짝지어 관계 표를 찾는다. 두 차트를 합쳐 세지 않는다. [docs/compatibility-pair.md](docs/compatibility-pair.md) |
 | `apps/api/src/today-score/` | 오늘의 운세 점수의 행운 표(`lucky.ts`), 문장 스키마·검사·문장 틀(`today-score.ts`, 샌드박스도 쓴다), 프롬프트, 서비스 |
 | `apps/api/src/content/` | 용어 풀이 114편. 손님마다 바뀌지 않는 고정 글 |
 | `apps/api/src/reading/personas.ts` | 페르소나 등록부. 말투는 `persona-voice.ts`, 전용 검사는 `persona-checks.ts`. 일일 풀이는 `daily*.ts` |
@@ -125,7 +126,7 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 4. 프롬프트에 간지를 새로 만들라는 문장을 넣지 않는다. 원국 라벨(연주·월주·일주·시주)은 그 사람의 원국에만 붙인다.
 5. `npm test`와 `LLM_PROVIDER=mock npm run eval`이 통과해야 한다.
 
-궁합은 주제가 아니라 `POST /v1/readings/compatibility`다. 두 차트를 평균내지 않는다.
+궁합은 주제가 아니라 `POST /v1/readings/compatibility`다. 두 차트를 평균내지 않는다. 두 사람 사이의 관계는 `calculatePair()`가 계산해 프롬프트의 `[두 사람 사이]`와 응답의 `pair`에 싣고, 모델은 그 값만 인용한다(근거 줄은 `checkPairClaims`가 본다). 궁합의 프롬프트·검사를 고치면 `COMPATIBILITY_PROMPT_VERSION`(`apps/api/src/version.ts`)만 올리고, `pair.ts`의 규칙을 고치면 `CALC_VERSION`을 올린다. [docs/compatibility-pair.md](docs/compatibility-pair.md).
 
 일일 풀이도 주제가 아니라 `POST /v1/readings/daily`다. `THEME_IDS`와 `GET /v1/themes`에 넣지 않는다(화면이 버튼으로 그리지 않는다). 이 경로에서만 `gender`, `nickname`이 선택이고(`birthplace`는 모든 경로에서 선택) `time` 대신 시진(`hourBranch`)을 받는다. 그날의 일진과 오행(`today`)은 `calculateToday()`가, 원국은 `calculateDailyChart()`가 만든다. 대운은 계산하지 않는다. `line` 60자, `body` 200자를 넘으면 자르지 않고 한 번 다시 받고, 또 넘으면 502다. 프롬프트를 고치면 `DAILY_PROMPT_VERSION`(`apps/api/src/version.ts`)만 올린다. 모양은 [docs/reading-schema.md](docs/reading-schema.md).
 
@@ -141,7 +142,8 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 - `apps/api/test/http.test.ts`는 `/v1`과 `/api/v1` 별칭, 응답이 contracts 스키마와 맞는지, CORS 허용 출처와 거부 출처를 본다. 응답·오류·로그·캐시에 받은 개인 정보가 없는지도 여기서 본다(`personal data`). 응답에 필드를 더하면 이 테스트가 먼저 막는다.
 - `apps/api/test/daily.test.ts`와 `packages/saju-engine/test/daily.test.ts`는 일일 풀이(프로덕션 앱과 샌드박스), 시진으로 세운 시주, 없는 음력 날짜의 400, 일일 풀이의 캐시 키와 골든(`apps/api/fixtures/sandbox-golden-daily.json`)을 본다.
 - `packages/saju-engine/test/manse.test.ts`는 만세력과 오늘의 운세 점수를, `apps/api/test/today-score.test.ts`는 `/v1/manse`·`/v1/readings/today-score`·`/v1/glossary`(응답 모양, 개인 정보, 재시도, 캐시, 인증, 샌드박스, 용어 풀이의 길이·말투·빠진 낱말)를 본다.
-- `apps/api/test/live-auth.test.ts`는 프로덕션의 키 → 토큰 → Bearer 인증을, `apps/api/test/personas.test.ts`는 페르소나 등록부·권한·사락 검사와 기본 풀이의 프롬프트 해시를, `apps/api/test/sandbox.test.ts`는 스테이징 샌드박스와 그 골든을 본다. `apps/web/test/worker.test.ts`는 화면 Worker가 `/v1/*`을 넘기는 방식을 본다.
+- `packages/saju-engine/test/pair.test.ts`와 `apps/api/test/pair.test.ts`는 궁합의 두 사람 사이를 본다: 알려진 짝, 사람을 바꾸면 거울처럼 바뀌는지, 두 사람에 걸친 삼합을 만들지 않는지, 시간 모름·갈리는 기둥을 빼는지, 채움의 문턱, `[두 사람 사이]`에 한자가 없는지, 근거 줄 검사, 응답의 `pair`.
+- `apps/api/test/live-auth.test.ts`는 프로덕션의 키 → 토큰 → Bearer 인증을, `apps/api/test/personas.test.ts`는 페르소나 등록부·권한·사락 검사와 기본 풀이의 프롬프트 해시(다섯 주제와 궁합을 따로)를, `apps/api/test/sandbox.test.ts`는 스테이징 샌드박스와 그 골든을 본다. `apps/web/test/worker.test.ts`는 화면 Worker가 `/v1/*`을 넘기는 방식을 본다.
 - 샌드박스 골든(`apps/api/fixtures/sandbox-golden*.json`)의 `expect`는 손으로 고치지 않는다. 응답 모양이나 계산 버전을 일부러 바꿨을 때 `UPDATE_GOLDEN=1 npx vitest run test/sandbox.test.ts test/personas.test.ts`, `UPDATE_GOLDEN_DAILY=1 npx vitest run test/daily.test.ts`로 다시 만들고, `daily.test.ts`가 적어 둔 두 파일의 해시를 같이 고친다.
 - 화면은 스크린샷으로 본다. 방법은 `byeolsamak-design` 스킬의 검증 절.
 - 골든값을 바꿀 때는 saju-verify를 따로 돌린 결과로만 바꾼다. 기억으로 기둥을 고치지 않는다.
@@ -156,4 +158,4 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 
 ## 고칠 때
 
-계산 규칙을 바꾸면 차트 JSON이 바뀌고 캐시가 깨져야 한다. `CALC_VERSION`(`packages/saju-engine/src/version.ts`)을 올린다. 프롬프트 문장만 바꾸면 `PROMPT_VERSION`(`apps/api/src/version.ts`)을 올린다. `manseryeok`을 올리면 `ENGINE`과 골든 테스트를 함께 본다.
+계산 규칙을 바꾸면 차트 JSON이 바뀌고 캐시가 깨져야 한다. `CALC_VERSION`(`packages/saju-engine/src/version.ts`)을 올린다. 프롬프트 문장만 바꾸면 `PROMPT_VERSION`(`apps/api/src/version.ts`)을 올린다. 궁합만의 프롬프트(`[두 사람 사이]`, 궁합 지시문, 근거 줄 검사)는 `COMPATIBILITY_PROMPT_VERSION`이다. `manseryeok`을 올리면 `ENGINE`과 골든 테스트를 함께 본다.

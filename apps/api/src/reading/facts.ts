@@ -1,4 +1,4 @@
-import { FORTUNE_YEAR, factLine, type Chart, type PillarJson } from '@byeolsamak/saju-engine'
+import { FORTUNE_YEAR, factLine, type Chart, type Pair, type PairRelation, type PillarJson, type Who } from '@byeolsamak/saju-engine'
 import type { Reading } from './schema.js'
 import { hasChristmas, hasMonths, type PartId, type ThemeId } from './themes.js'
 
@@ -263,4 +263,96 @@ function daeunLine(chart: Chart): string {
   }
   if (next) parts.push(`다음 ${next.ko}(만 ${next.age}세부터, ${tenGods(next)}).`)
   return parts.join(' ')
+}
+
+const SEAT_KO: Record<'year' | 'month' | 'day' | 'hour', string> = { year: '연', month: '월', day: '일', hour: '시' }
+const PILLAR_KO = { year: '연주', month: '월주', day: '일주', hour: '시주' } as const
+const ELEMENT_ORDER = ['목', '화', '토', '금', '수'] as const
+
+/** 그 밖의 맞물림을 프롬프트에 적는 최대 개수. 다 적으면 모델이 사소한 원진·파를 앞세운다. */
+export const PAIR_OTHERS_MAX = 4
+/** 그 밖의 맞물림을 고르는 순서. 합과 충을 먼저, 일주·월주가 든 짝을 먼저 둔다. */
+const KIND_RANK = ['천간합', '육합', '충', '천간충', '반합', '방합', '형', '원진', '파', '해', '삼합'] as const
+const SEAT_RANK = { day: 0, month: 1, year: 2, hour: 3 } as const
+
+/** 두 글자는 늘 '·'로 띄운다. 붙여 쓰면 '신해'처럼 간지로 읽혀 쉬운 말 검사가 차트에 없는 간지로 거절한다. */
+export function pairRelationText(relation: PairRelation): string {
+  return `${relation.ko[0]}·${relation.ko[1]} ${relation.kind}${relation.element ? `(${relation.element})` : ''}`
+}
+
+export function pickPairOthers(others: PairRelation[]): PairRelation[] {
+  const rank = (relation: PairRelation) => [
+    KIND_RANK.indexOf(relation.kind as (typeof KIND_RANK)[number]),
+    Math.min(SEAT_RANK[relation.positions[0]], SEAT_RANK[relation.positions[1]]),
+    SEAT_RANK[relation.positions[0]] + SEAT_RANK[relation.positions[1]],
+  ]
+  return [...others]
+    .map((relation, index) => ({ relation, index, key: rank(relation) }))
+    .sort((x, y) => x.key[0] - y.key[0] || x.key[1] - y.key[1] || x.key[2] - y.key[2] || x.index - y.index)
+    .slice(0, PAIR_OTHERS_MAX)
+    .map((item) => item.relation)
+}
+
+/**
+ * 궁합의 [두 사람 사이]. calculatePair()의 값을 한글로만 적는다(한자는 factLine에만 있다).
+ * 미리보기에는 일간, 일지, 채움만 싣는다. 본편에는 연지(띠), 그 밖의 맞물림, 보지 않은 자리까지 싣는다.
+ */
+export function pairFacts(pair: Pair, preview: boolean): string {
+  const [first, second] = guestLabels(2)
+  const who = (index: Who) => (index === 0 ? first : second)
+  const lines = ['[두 사람 사이] 두 원국의 글자를 한 자리씩 짝지어 표에서 찾은 값이다. 여기 없는 합·충·형·파·해·원진은 쓰지 않는다.']
+
+  const day = pair.dayStem
+  if (day) {
+    const flow =
+      day.flow.kind === '같음'
+        ? `두 일간의 오행이 ${josa(day.elements[0], '으로', '로')} 같다.`
+        : `${who(day.flow.from)}의 ${josa(day.elements[day.flow.from], '이', '가')} ${who((1 - day.flow.from) as Who)}의 ${josa(day.elements[1 - day.flow.from], '을', '를')} ${day.flow.kind === '생' ? '생한다' : '극한다'}.`
+    const relation = day.relation ? ` 두 일간은 ${pairRelationText(day.relation)}이다.` : ''
+    lines.push(
+      `일간: ${first} ${day.ko[0]}(${day.elements[0]}), ${second} ${day.ko[1]}(${day.elements[1]}). ${flow} ${first}에게 ${josa(second, '은', '는')} ${day.tenGods[0]}, ${second}에게 ${josa(first, '은', '는')} ${day.tenGods[1]}.${relation}`,
+    )
+  } else {
+    lines.push('일간: 일주가 갈려 보지 않았다.')
+  }
+  lines.push(`일지: ${seatLine(pair.dayBranch, '일주가 갈려 보지 않았다')}`)
+  if (!preview) lines.push(`연지(띠): ${seatLine(pair.yearBranch, '연주가 갈려 보지 않았다')}`)
+
+  const fills = pair.fills
+    .slice()
+    .sort((x, y) => x.to - y.to || ELEMENT_ORDER.indexOf(x.element) - ELEMENT_ORDER.indexOf(y.element))
+    .map((fill) => `${who(fill.to)}에게 ${fill.level === '없음' ? '없는' : '모자란'} ${josa(fill.element, '을', '를')} ${josa(who((1 - fill.to) as Who), '이', '가')} ${fill.giverCount}개 가졌다`)
+  lines.push(`채움: ${fills.length > 0 ? `${fills.join('. ')}.` : '한쪽에 없거나 모자란 오행을 상대가 넉넉히 가진 경우가 없다.'}`)
+
+  if (!preview) {
+    const picked = pickPairOthers(pair.others)
+    const seat = (relation: PairRelation, index: 0 | 1) =>
+      `${who(index)} ${SEAT_KO[relation.positions[index]]}${relation.layer === 'stem' ? '간' : '지'}`
+    lines.push(
+      picked.length === 0
+        ? '그 밖의 맞물림: 없다.'
+        : `그 밖의 맞물림(모두 ${pair.others.length}개 중 ${picked.length}개): ${picked.map((relation) => `${josa(seat(relation, 0), '과', '와')} ${seat(relation, 1)}의 ${pairRelationText(relation)}`).join(', ')}.`,
+    )
+    if (pair.skipped.length > 0) {
+      const skipped = pair.skipped.map(
+        (item) => `${who(item.who)} ${PILLAR_KO[item.position]}(${item.reason === 'unknown' ? '태어난 시간 모름' : '갈릴 수 있음'})`,
+      )
+      lines.push(`보지 않은 자리: ${skipped.join(', ')}. 이 자리의 관계는 말하지 않는다.`)
+    }
+  }
+  return lines.join('\n')
+}
+
+function seatLine(relations: PairRelation[] | null, skipped: string): string {
+  if (relations === null) return skipped
+  return relations.length === 0 ? '적을 관계가 없다.' : `${relations.map(pairRelationText).join(', ')}.`
+}
+
+/** 받침이 있으면 withFinal, 없으면 without. 'ㄹ' 받침 뒤의 '으로'는 '로'다. */
+function josa(word: string, withFinal: string, without: string): string {
+  const code = (word.at(-1) ?? '').charCodeAt(0) - 0xac00
+  if (code < 0 || code > 11171) return `${word}${without}`
+  const final = code % 28
+  if (final === 0 || (withFinal === '으로' && final === 8)) return `${word}${without}`
+  return `${word}${withFinal}`
 }

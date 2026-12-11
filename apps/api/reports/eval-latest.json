@@ -15,7 +15,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 10,
+      "latencyMs": 9,
       "inputTokens": 10778,
       "outputTokens": 2110,
       "thoughtsTokens": 0,
@@ -102,21 +102,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 2,
           "outputTokens": 461,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 2,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 2,
           "outputTokens": 352,
           "thoughtsTokens": 0
         }
@@ -135,7 +135,7 @@
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 2,
       "inputTokens": 2377,
       "outputTokens": 261,
       "thoughtsTokens": 0,
@@ -203,7 +203,7 @@
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 2,
+      "latencyMs": 0,
       "inputTokens": 2319,
       "outputTokens": 255,
       "thoughtsTokens": 0,
@@ -278,7 +278,7 @@
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2326,
       "outputTokens": 256,
       "thoughtsTokens": 0,
@@ -353,7 +353,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2325,
       "outputTokens": 259,
       "thoughtsTokens": 0,
@@ -428,7 +428,7 @@
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2330,
       "outputTokens": 259,
       "thoughtsTokens": 0,
@@ -519,7 +519,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8214,
       "outputTokens": 1320,
       "thoughtsTokens": 0,
@@ -531,21 +531,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 454,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 516,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 350,
           "thoughtsTokens": 0
         }
@@ -564,7 +564,7 @@
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2326,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -639,7 +639,7 @@
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2333,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -674,28 +674,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 455,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -714,7 +714,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2325,
       "outputTokens": 258,
       "thoughtsTokens": 0,
@@ -1098,7 +1098,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 10907,
       "outputTokens": 2116,
       "thoughtsTokens": 0,
@@ -1110,28 +1110,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 460,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 341,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 350,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -1150,7 +1150,7 @@
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2364,
       "outputTokens": 260,
       "thoughtsTokens": 0,
@@ -1218,7 +1218,7 @@
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2409,
       "outputTokens": 261,
       "thoughtsTokens": 0,
@@ -1241,7 +1241,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8268,
       "outputTokens": 1321,
       "thoughtsTokens": 0,
@@ -1253,21 +1253,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 458,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 512,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 351,
           "thoughtsTokens": 0
         }
@@ -1361,7 +1361,7 @@
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2357,
       "outputTokens": 262,
       "thoughtsTokens": 0,
@@ -1436,7 +1436,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2356,
       "outputTokens": 260,
       "thoughtsTokens": 0,
@@ -1459,7 +1459,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 10847,
       "outputTokens": 2105,
       "thoughtsTokens": 0,
@@ -1471,28 +1471,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 456,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 338,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 346,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -1534,7 +1534,7 @@
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8561,
       "outputTokens": 1157,
       "thoughtsTokens": 0,
@@ -1614,21 +1614,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 454,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 516,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 350,
           "thoughtsTokens": 0
         }
@@ -1872,7 +1872,7 @@
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2325,
       "outputTokens": 261,
       "thoughtsTokens": 0,
@@ -1895,7 +1895,7 @@
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8510,
       "outputTokens": 1158,
       "thoughtsTokens": 0,
@@ -1907,21 +1907,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 457,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 352,
           "thoughtsTokens": 0
         }
@@ -2158,7 +2158,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2327,
       "outputTokens": 259,
       "thoughtsTokens": 0,
@@ -2193,28 +2193,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 460,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 341,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 350,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -2256,7 +2256,7 @@
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8489,
       "outputTokens": 1162,
       "thoughtsTokens": 0,
@@ -2268,21 +2268,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 460,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 351,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 351,
           "thoughtsTokens": 0
         }
@@ -2301,7 +2301,7 @@
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2421,
       "outputTokens": 261,
       "thoughtsTokens": 0,
@@ -2324,7 +2324,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8302,
       "outputTokens": 1321,
       "thoughtsTokens": 0,
@@ -2336,21 +2336,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 458,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 512,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 351,
           "thoughtsTokens": 0
         }
@@ -2369,7 +2369,7 @@
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2364,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -2392,7 +2392,7 @@
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 10862,
       "outputTokens": 2116,
       "thoughtsTokens": 0,
@@ -2404,28 +2404,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 462,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 341,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 348,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -2444,7 +2444,7 @@
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2372,
       "outputTokens": 262,
       "thoughtsTokens": 0,
@@ -2467,7 +2467,7 @@
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 10879,
       "outputTokens": 2115,
       "thoughtsTokens": 0,
@@ -2479,28 +2479,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 460,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 342,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 348,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -2519,7 +2519,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2365,
       "outputTokens": 260,
       "thoughtsTokens": 0,
@@ -2903,7 +2903,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 10866,
       "outputTokens": 2105,
       "thoughtsTokens": 0,
@@ -2915,28 +2915,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 456,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 338,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 346,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -2955,7 +2955,7 @@
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2348,
       "outputTokens": 259,
       "thoughtsTokens": 0,
@@ -2978,7 +2978,7 @@
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8568,
       "outputTokens": 1157,
       "thoughtsTokens": 0,
@@ -2990,21 +2990,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 456,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 352,
           "thoughtsTokens": 0
         }
@@ -3023,7 +3023,7 @@
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2395,
       "outputTokens": 260,
       "thoughtsTokens": 0,
@@ -3091,7 +3091,7 @@
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2348,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -3114,7 +3114,7 @@
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 10897,
       "outputTokens": 2116,
       "thoughtsTokens": 0,
@@ -3126,28 +3126,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 455,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -3384,7 +3384,7 @@
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2414,
       "outputTokens": 263,
       "thoughtsTokens": 0,
@@ -3407,7 +3407,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8280,
       "outputTokens": 1323,
       "thoughtsTokens": 0,
@@ -3419,21 +3419,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 460,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 512,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 351,
           "thoughtsTokens": 0
         }
@@ -3527,7 +3527,7 @@
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2365,
       "outputTokens": 263,
       "thoughtsTokens": 0,
@@ -3550,7 +3550,7 @@
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 10855,
       "outputTokens": 2116,
       "thoughtsTokens": 0,
@@ -3562,28 +3562,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 461,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 342,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 348,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -3602,7 +3602,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2359,
       "outputTokens": 262,
       "thoughtsTokens": 0,
@@ -3648,7 +3648,7 @@
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 0,
       "outputTokens": 0,
       "thoughtsTokens": 0,
@@ -3694,7 +3694,7 @@
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 0,
       "outputTokens": 0,
       "thoughtsTokens": 0,
@@ -3763,7 +3763,7 @@
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 0,
       "outputTokens": 0,
       "thoughtsTokens": 0,
@@ -3930,7 +3930,7 @@
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8509,
       "outputTokens": 1159,
       "thoughtsTokens": 0,
@@ -3942,21 +3942,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 458,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 352,
           "thoughtsTokens": 0
         }
@@ -3975,7 +3975,7 @@
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2376,
       "outputTokens": 259,
       "thoughtsTokens": 0,
@@ -3998,7 +3998,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8184,
       "outputTokens": 1322,
       "thoughtsTokens": 0,
@@ -4010,21 +4010,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 456,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 516,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 350,
           "thoughtsTokens": 0
         }
@@ -4720,7 +4720,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8186,
       "outputTokens": 1320,
       "thoughtsTokens": 0,
@@ -4732,21 +4732,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 454,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 516,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 350,
           "thoughtsTokens": 0
         }
@@ -4765,7 +4765,7 @@
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2325,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -4788,7 +4788,7 @@
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 10796,
       "outputTokens": 2116,
       "thoughtsTokens": 0,
@@ -4800,28 +4800,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 455,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -5013,7 +5013,7 @@
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8509,
       "outputTokens": 1154,
       "thoughtsTokens": 0,
@@ -5025,21 +5025,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 453,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 352,
           "thoughtsTokens": 0
         }
@@ -5058,7 +5058,7 @@
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2375,
       "outputTokens": 260,
       "thoughtsTokens": 0,
@@ -5081,7 +5081,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8201,
       "outputTokens": 1317,
       "thoughtsTokens": 0,
@@ -5093,21 +5093,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 451,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 516,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 350,
           "thoughtsTokens": 0
         }
@@ -5201,7 +5201,7 @@
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2323,
       "outputTokens": 255,
       "thoughtsTokens": 0,
@@ -5236,28 +5236,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 452,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -5299,7 +5299,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 10778,
       "outputTokens": 2109,
       "thoughtsTokens": 0,
@@ -5311,28 +5311,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 460,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 338,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 346,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -5351,7 +5351,7 @@
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2330,
       "outputTokens": 260,
       "thoughtsTokens": 0,
@@ -5419,7 +5419,7 @@
       "theme": "christmas-love",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2374,
       "outputTokens": 260,
       "thoughtsTokens": 0,
@@ -5442,7 +5442,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 8189,
       "outputTokens": 1324,
       "thoughtsTokens": 0,
@@ -5454,21 +5454,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 458,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 516,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 350,
           "thoughtsTokens": 0
         }
@@ -5562,7 +5562,7 @@
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2329,
       "outputTokens": 255,
       "thoughtsTokens": 0,
@@ -5585,7 +5585,7 @@
       "theme": "love-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 10852,
       "outputTokens": 2120,
       "thoughtsTokens": 0,
@@ -5597,28 +5597,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 459,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -5637,7 +5637,7 @@
       "theme": "love-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 2330,
       "outputTokens": 258,
       "thoughtsTokens": 0,
@@ -5660,7 +5660,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 10760,
       "outputTokens": 2105,
       "thoughtsTokens": 0,
@@ -5672,28 +5672,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 456,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 338,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 346,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -5803,7 +5803,7 @@
       "theme": "natal",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8184,
       "outputTokens": 1320,
       "thoughtsTokens": 0,
@@ -5815,21 +5815,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 454,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 516,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 350,
           "thoughtsTokens": 0
         }
@@ -5848,7 +5848,7 @@
       "theme": "natal",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2321,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -5871,7 +5871,7 @@
       "theme": "money-work-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 10791,
       "outputTokens": 2116,
       "thoughtsTokens": 0,
@@ -5883,28 +5883,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 455,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 347,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -5923,7 +5923,7 @@
       "theme": "money-work-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2321,
       "outputTokens": 254,
       "thoughtsTokens": 0,
@@ -6021,7 +6021,7 @@
       "theme": "new-year-2027",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 10777,
       "outputTokens": 2102,
       "thoughtsTokens": 0,
@@ -6033,28 +6033,28 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 453,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 338,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 346,
           "thoughtsTokens": 0
         },
         {
           "part": "months",
           "attempts": 1,
-          "ms": 0,
+          "ms": 1,
           "outputTokens": 965,
           "thoughtsTokens": 0
         }
@@ -6073,7 +6073,7 @@
       "theme": "new-year-2027",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
+      "latencyMs": 1,
       "inputTokens": 2327,
       "outputTokens": 259,
       "thoughtsTokens": 0,
@@ -6096,7 +6096,7 @@
       "theme": "christmas-love",
       "preview": false,
       "ok": true,
-      "latencyMs": 1,
+      "latencyMs": 0,
       "inputTokens": 8508,
       "outputTokens": 1154,
       "thoughtsTokens": 0,
@@ -6108,21 +6108,21 @@
         {
           "part": "opening",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 453,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-a",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 349,
           "thoughtsTokens": 0
         },
         {
           "part": "areas-b",
           "attempts": 1,
-          "ms": 1,
+          "ms": 0,
           "outputTokens": 352,
           "thoughtsTokens": 0
         }
@@ -6382,13 +6382,13 @@
       "theme": "compatibility",
       "preview": false,
       "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 2752,
-      "outputTokens": 437,
+      "latencyMs": 2,
+      "inputTokens": 3104,
+      "outputTokens": 444,
       "thoughtsTokens": 0,
-      "estimatedKrw": 10.37,
+      "estimatedKrw": 11.18,
       "attempts": 1,
-      "chars": 387,
+      "chars": 401,
       "retryReasons": [],
       "parts": []
     },
@@ -6405,13 +6405,13 @@
       "theme": "compatibility",
       "preview": true,
       "ok": true,
-      "latencyMs": 0,
-      "inputTokens": 2555,
-      "outputTokens": 309,
+      "latencyMs": 1,
+      "inputTokens": 2824,
+      "outputTokens": 313,
       "thoughtsTokens": 0,
-      "estimatedKrw": 8.61,
+      "estimatedKrw": 9.22,
       "attempts": 1,
-      "chars": 176,
+      "chars": 183,
       "retryReasons": [],
       "parts": []
     }

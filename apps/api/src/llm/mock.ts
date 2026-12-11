@@ -1,11 +1,11 @@
 import { TODAY_FORTUNE } from '@byeolsamak/contracts'
 import { sampleToday, type TodayContext } from '../reading/today-fortune.js'
-import type { Chart } from '@byeolsamak/saju-engine'
+import { calculatePair, type Chart } from '@byeolsamak/saju-engine'
 import { readingIsMinor } from '../reading/age.js'
 import { DAILY_THEME } from '../reading/daily.js'
 import type { DailyPromptContext } from '../reading/daily-prompts.js'
 import { draftDaily } from '../reading/daily-sample.js'
-import { weakestElement } from '../reading/facts.js'
+import { pairRelationText, pickPairOthers, weakestElement } from '../reading/facts.js'
 import type { PromptContext } from '../reading/prompts.js'
 import { displayTitle, luckyFor, sampleSections, scoresFor } from '../reading/sample.js'
 import { draftSarakReading } from '../reading/sarak-sample.js'
@@ -86,6 +86,17 @@ function pad(text: string, min: number): string {
 /** 근거 한 줄. 용어와 간지는 이 줄에만, 한글로 적는다. */
 function basisOf(chart: Chart): string {
   return `일간 ${chart.pillars.day.stem.ko} · 세운 ${chart.fortune2027.pillarKo}`
+}
+
+/**
+ * 궁합의 근거 줄. calculatePair()에서 실제로 계산된 관계 하나를 '○·○ 관계' 꼴로 인용한다(checkPairClaims).
+ * 관계가 없으면 일간 줄만, 일주가 갈려 일간도 보지 않았으면 한 사람의 근거 줄로 돌아간다.
+ */
+function pairBasisOf(charts: Chart[]): string {
+  const pair = calculatePair(charts[0], charts[1])
+  const relation = pair.dayStem?.relation ?? pair.dayBranch?.[0] ?? pair.yearBranch?.[0] ?? pickPairOthers(pair.others)[0]
+  const day = pair.dayStem ? `일간 ${pair.dayStem.ko[0]}·${pair.dayStem.ko[1]}` : basisOf(charts[0])
+  return relation ? `${day} · ${pairRelationText(relation)}` : day
 }
 
 /** 절입 경계 차트의 안내. 본문이라 기둥 이름을 적지 않는다. 절의 이름은 적는다(checkUncertain). */
@@ -169,7 +180,7 @@ export function renderMockReading(input: Envelope): Reading {
         {
           id: 'preview',
           title: '짧은 미리보기',
-          basis: basisOf(primary),
+          basis: input.theme === 'compatibility' ? pairBasisOf(input.charts) : basisOf(primary),
           body: `${names}의 ${title}은 태어난 날의 글자를 중심으로 봐요. 태어난 시간의 글자는 ${primary.pillars.hour ? '같이 읽었어요' : '아직 비어 있어요'}.`,
         },
       ]
@@ -183,7 +194,7 @@ export function renderMockReading(input: Envelope): Reading {
         {
           id: 'flow',
           title: input.theme === 'compatibility' ? '두 사람' : '흐름',
-          basis: `세운 ${primary.fortune2027.pillarKo}`,
+          basis: input.theme === 'compatibility' ? pairBasisOf(input.charts) : `세운 ${primary.fortune2027.pillarKo}`,
           body: flowBody(input),
         },
       ]

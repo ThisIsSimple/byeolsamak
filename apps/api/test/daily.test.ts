@@ -716,8 +716,8 @@ interface DailyGoldenCase {
 describe('golden fixtures', () => {
   it('leaves the existing golden files byte-identical', () => {
     // 주제 풀이의 골든을 다시 만들었으면(UPDATE_GOLDEN=1) 이 두 값도 같이 적는다. 일일 풀이만 고쳤을 때는 바뀌지 않아야 한다.
-    expect(sha256(readFileSync(here('../fixtures/sandbox-golden.json')))).toBe('ae3cfd5f128b9d6f9ec6efbaf621c942182f7b3d2570d438ceb1de2a2a594253')
-    expect(sha256(readFileSync(here('../fixtures/sandbox-golden-personas.json')))).toBe('93abcf3a45ab4976fc7a82d1016a895df330d42f4dd86992490ceb20a9d1d1fc')
+    expect(sha256(readFileSync(here('../fixtures/sandbox-golden.json')))).toBe('eecf737a69c980272924dd5fa4d582ebc8733b7993d581a6ef6de2822ec19376')
+    expect(sha256(readFileSync(here('../fixtures/sandbox-golden-personas.json')))).toBe('12e256844412056f7575301d5b50966f9e955de701a65205aede6044848518fa')
   })
 
   const file = here('../fixtures/sandbox-golden-daily.json')

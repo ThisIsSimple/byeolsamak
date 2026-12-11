@@ -1,7 +1,7 @@
 import { todayFortuneResponseSchema } from '@byeolsamak/contracts'
-import type { ChartView, GlossaryResponse, ManseResponse, PersonInput, ReadingResponse, ReadingView } from '@byeolsamak/contracts'
+import type { ChartView, GlossaryResponse, ManseResponse, PairRelationView, PairView, PersonInput, ReadingResponse, ReadingView } from '@byeolsamak/contracts'
 
-export type { ChartView, GlossaryResponse, ManseResponse, PersonInput, ReadingResponse, ReadingView }
+export type { ChartView, GlossaryResponse, ManseResponse, PairRelationView, PairView, PersonInput, ReadingResponse, ReadingView }
 
 /**
  * Reading API의 주소. 빌드할 때 VITE_API_BASE_URL로 정한다(프로덕션은 .env.production).

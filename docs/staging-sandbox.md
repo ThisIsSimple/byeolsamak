@@ -13,6 +13,8 @@
 
 경로와 입력 검증은 프로덕션과 같다: `GET /v1/health`, `GET /v1/themes`, `POST /v1/readings/:theme`, `POST /v1/readings/compatibility`, 그리고 전환용 `/api/v1` 별칭. 요청 스키마는 `packages/contracts`를 같이 쓴다. 스테이징에만 `POST /v1/auth/token`이 더 있다.
 
+궁합 응답의 `pair`(두 사람 사이)는 모델 없이 계산만 하므로 프로덕션과 같은 값이 온다([compatibility-pair.md](compatibility-pair.md)). 궁합의 시드에는 응답 모양 표시(`pairShape`)가 들어가, `pair`가 없던 때의 ETag로는 304가 나지 않는다.
+
 페르소나(`GET /v1/personas`, 요청 본문의 `persona`, 400 `unknown_persona`)도 프로덕션과 같다. 인증은 `GET /v1/themes`와 같다. 샌드박스에서의 시드, ETag, `[샌드박스 예시]` 표시는 [personas.md](personas.md).
 
 ## 인증

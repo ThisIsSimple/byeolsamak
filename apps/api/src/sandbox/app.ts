@@ -21,7 +21,7 @@ import {
   type ReadingOptions,
   type ReadingResponse,
 } from '@byeolsamak/contracts'
-import { ChartError, calculateChart, calculateDailyChart, calculateManse, calculateToday, type Chart, type DailyChart } from '@byeolsamak/saju-engine'
+import { ChartError, calculateChart, calculateDailyChart, calculateManse, calculatePair, calculateToday, type Chart, type DailyChart } from '@byeolsamak/saju-engine'
 import { Hono, type Context as HonoContext } from 'hono'
 import { cors } from 'hono/cors'
 import { fortuneView, koreanToday, manseView } from '../api/views.js'
@@ -305,6 +305,8 @@ export function createSandboxApp(deps: SandboxDeps = {}) {
       sandboxTemplateVersion: SANDBOX_TEMPLATE_VERSION,
       seed,
       charts: charts.map(chartView),
+      // 두 사람 사이는 모델 없이 계산만 하므로 프로덕션과 같은 값을 싣는다.
+      ...(job.theme === 'compatibility' ? { pair: calculatePair(charts[0], charts[1]) } : {}),
       reading: renderSandboxReading(charts, job.theme, job.preview, seed, persona),
       usage: ZERO_USAGE,
     }

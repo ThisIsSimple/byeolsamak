@@ -240,8 +240,8 @@
       },
       "expect": {
         "status": 200,
-        "seed": "b0a94856b3ffb1d293db457168d2883c7ef0f34816e89d84730fa044cb12a4d0",
-        "bodySha256": "f926c01426159775f40622a429a26abd2e238a5b0ff9bf386a79b77022985766",
+        "seed": "d0e72045ac7a66f6902d493208667b8651a010e3d4ea18d22b3f9c9dfb271b23",
+        "bodySha256": "b069ff5593cd2903d7e382d979a7f5a6dffa69bf2e670bf1804b3467e1b0e298",
         "pillars": [
           [
             "乙亥",
