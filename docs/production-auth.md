@@ -15,6 +15,6 @@
 - 화면은 같은 출처 `/v1/...`로 부른다(`apps/web/.env.production`의 `VITE_API_BASE_URL`이 비어 있다).
 - 웹 Worker `byeolsamak`(`apps/web/worker/index.ts`)가 `run_worker_first: ["/v1/*"]`로 받아 서비스 바인딩 `API`(byeolsamak-api)로 넘긴다.
   Worker 시크릿 `SAJU_API_KEY`(bsk_live_saju-web_…)로 토큰을 받아 isolate 메모리에 두고 붙인다. 키·토큰은 브라우저로 나가지 않는다.
-- 넘기는 경로: GET /v1/health, GET /v1/themes, GET /v1/personas, POST /v1/readings/<id>. 풀이 요청 본문에는 Worker가 `persona: "yeoul"`을 적어 넣는다(브라우저가 보낸 값은 덮어쓴다). 토큰 발급 경로는 넘기지 않는다. 다른 Origin은 403. API의 `x-request-id`는 그대로 화면에 넘기고, Worker가 직접 내는 오류에도 `requestId`를 붙인다.
+- 넘기는 경로: GET /v1/health, GET /v1/themes, GET /v1/personas, POST /v1/readings/<id>. 풀이 요청 본문의 `persona`는 Worker가 허용 목록(`yeoul`, `bamnuni`)으로 맞춘다(그 밖의 값은 `yeoul`로 덮어쓴다). 토큰 발급 경로는 넘기지 않는다. 다른 Origin은 403. API의 `x-request-id`는 그대로 화면에 넘기고, Worker가 직접 내는 오류에도 `requestId`를 붙인다.
 - 남은 위험: 웹 경로는 이용자 화면이라 원래처럼 누구나 부를 수 있다(호출 제한 없음). 필요하면 Workers Rate Limiting 바인딩을 웹 Worker에 붙인다.
 - 로컬: `npm run dev`(Vite)가 /v1 을 localhost:3000 Node API로 넘긴다. Node API는 `API_KEY_SIGNING_SECRET`이 없으면 인증 없이 열린다.
