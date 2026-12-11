@@ -68,6 +68,8 @@ export interface FactsOptions {
   preview: boolean
   /** 긴 본편의 조각. 없으면 whole. 월운 줄은 열두 달 조각에만, 행운 기준은 lucky를 쓰는 조각에만 싣는다. */
   part?: PartId
+  /** 행운 기준 줄을 싣는가. 궁합은 첫째 손님만 싣는다(lucky는 첫째 손님 기준이다). 없으면 싣는다. */
+  lucky?: boolean
 }
 
 /**
@@ -129,7 +131,7 @@ export function chartFacts(chart: Chart, label: string, options: FactsOptions): 
     )
   }
 
-  if (piece === 'whole' || piece === 'opening') lines.push(luckyLine(chart))
+  if ((piece === 'whole' || piece === 'opening') && options.lucky !== false) lines.push(luckyLine(chart))
 
   // 전제는 차트의 caveats를 옮기지 않고 프롬프트에 맞는 문장으로 따로 적는다.
   if (chart.clock.dayShift !== 0 && chart.timeKnown) {

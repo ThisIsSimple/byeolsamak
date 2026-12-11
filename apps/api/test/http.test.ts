@@ -316,17 +316,17 @@ describe('personal data', () => {
     const app = makeApp()
     const single = await send(app, '/v1/readings/natal', { person: guest })
     const pair = await send(app, '/v1/readings/compatibility', { personA: guest, personB: partner })
-    for (const [response, long] of [[single, true], [pair, false]] as const) {
+    for (const [response, isPair] of [[single, false], [pair, true]] as const) {
       expect(response.status).toBe(200)
       const text = await response.text()
       const json = JSON.parse(text) as Record<string, unknown> & { requestId: string; charts: Array<Record<string, unknown>>; reading: unknown }
-      // 응답에는 계약에 적힌 필드만 있다. outline은 긴 본편이 있는 주제에만 온다(칸 제목뿐이다). 궁합에는 없다.
+      // 응답에는 계약에 적힌 필드만 있다. outline(칸 제목뿐이다)은 긴 본편이 있는 다섯 주제와 궁합에 온다.
       // pair(두 사람 사이)는 궁합에만 온다. persona는 요청에 적었을 때만, environment·sandboxTemplateVersion·seed는 스테이징 샌드박스만 싣는다.
-      const absent = ['persona', 'environment', 'sandboxTemplateVersion', 'seed', ...(long ? ['pair'] : ['outline'])]
+      const absent = ['persona', 'environment', 'sandboxTemplateVersion', 'seed', ...(isPair ? [] : ['pair'])]
       expect(Object.keys(json).sort()).toEqual(Object.keys(readingResponseSchema.shape).filter((key) => !absent.includes(key)).sort())
       for (const chart of json.charts) expect(Object.keys(chart).sort()).toEqual(['caveats', 'elements', 'pillars', 'uncertain'])
       // 두 사람 사이는 계산 결과뿐이다. 계약의 모양 그대로다.
-      if (!long) expect(pairViewSchema.strict().safeParse(json.pair).success).toBe(true)
+      if (isPair) expect(pairViewSchema.strict().safeParse(json.pair).success).toBe(true)
       expect(json.requestId).toMatch(UUID)
       expect(response.headers.get('x-request-id')).toBe(json.requestId)
       for (const value of RECEIVED) expect(text, value).not.toContain(value)

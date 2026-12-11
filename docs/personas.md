@@ -17,7 +17,7 @@
 
 `yeoul`은 기본 풀이의 프롬프트와 샌드박스 문장 틀 그대로다. 새 말투를 만들지 않았다. `persona`를 적지 않은 요청과 `yeoul`이라고 적은 요청은 프롬프트와 캐시 키가 같다.
 
-**본편의 길이.** 기본 페르소나의 본편은 긴 본편이다(조각으로 나눠 받는 약 3,000~5,000자, 칸마다 근거 줄. [reading-schema.md](reading-schema.md)의 '긴 본편'). `sarak`의 본편은 한 번에 받는 짧은 모양 그대로다: 긴 본편의 칸은 근거 줄에 간지와 십신 이름을 적고 돈·만남을 다루는데, 사락은 한자와 전문 용어, 돈과 만남의 예언을 쓰지 않는다(`personaWritesLong()`, `apps/api/src/reading/personas.ts`). 그래서 `sarak` 응답에는 `outline`, `keywords`, `sections[].basis`가 없다.
+**본편의 길이.** 기본 페르소나의 본편은 긴 본편이다(다섯 주제와 궁합. 조각으로 나눠 받는 약 3,000~5,000자, 칸마다 근거 줄. [reading-schema.md](reading-schema.md)의 '긴 본편'). `sarak`의 본편은 한 번에 받는 짧은 모양 그대로다: 긴 본편의 칸은 근거 줄에 간지와 십신 이름을 적고 돈·만남을 다루는데, 사락은 한자와 전문 용어, 돈과 만남의 예언을 쓰지 않는다(`personaWritesLong()`, `apps/api/src/reading/personas.ts`). 그래서 `sarak` 응답에는 `outline`, `keywords`, `sections[].basis`가 없다.
 
 ## 요청
 

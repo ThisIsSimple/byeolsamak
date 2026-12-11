@@ -8,7 +8,7 @@ import type { LlmProvider, LlmRequest, LlmResponse } from '../src/llm/types.js'
 import { buildMessages, promptContext, type PromptContext } from '../src/reading/prompts.js'
 import { generateReading } from '../src/reading/service.js'
 import { readingLength } from '../src/reading/text.js'
-import { THEME_IDS, areasOf, areasOfPart, hasMonths, outlineOf, partsOf, type PartId, type ThemeId } from '../src/reading/themes.js'
+import { THEME_IDS, areasOf, areasOfPart, hasMonths, openingSectionOf, outlineOf, partsOf, type PartId, type ThemeId } from '../src/reading/themes.js'
 
 // 지어낸 입력이다. 실제 사람의 생일이 아니다.
 const person = {
@@ -21,6 +21,11 @@ const person = {
 } as const
 const chart = calculateChart(person)
 const child = calculateChart({ ...person, nickname: '새싹', date: '2018-06-01' })
+const other = calculateChart({ ...person, nickname: '별', gender: 'male', date: '1990-05-15' })
+/** 긴 본편이 있는 것: 다섯 주제와 궁합. 궁합은 두 사람이다(어린 손님 쌍은 어른 한 명과 어린 손님 한 명). */
+const LONG = [...THEME_IDS, 'compatibility'] as const
+const chartsFor = (theme: (typeof LONG)[number], who: 'adult' | 'child') =>
+  theme === 'compatibility' ? (who === 'child' ? [other, child] : [chart, other]) : [who === 'child' ? child : chart]
 const rates = { inputUsdPerMtok: 0.75, outputUsdPerMtok: 3.75, usdKrw: 1400 }
 
 /** mock의 조각을 내되, 조각별로 처음 몇 번은 고친 값을 낸다. */
@@ -67,12 +72,14 @@ describe('a long reading in parts', () => {
       expect(partsOf(theme, true), theme).toEqual(['whole'])
     }
     expect(partsOf('natal', false)).toEqual(['opening', 'areas-a', 'areas-b'])
-    // 궁합은 한 번에 받는다.
-    expect(partsOf('compatibility', false)).toEqual(['whole'])
+    // 궁합의 본편도 긴 본편이다. 달 표가 없다. 미리보기와, 긴 모양을 쓰지 않는 페르소나(사락)는 한 번에 받는다.
+    expect(partsOf('compatibility', false)).toEqual(['opening', 'areas-a', 'areas-b'])
+    expect(partsOf('compatibility', true)).toEqual(['whole'])
+    expect(partsOf('compatibility', false, false)).toEqual(['whole'])
   })
 
   it('halves the area cards between the two area parts, the first taking the odd one', () => {
-    for (const theme of THEME_IDS) {
+    for (const theme of LONG) {
       for (const minor of [false, true]) {
         const first = areasOfPart(theme, minor, 'areas-a')
         const second = areasOfPart(theme, minor, 'areas-b')
@@ -84,18 +91,20 @@ describe('a long reading in parts', () => {
     }
     expect(areasOfPart('natal', false, 'areas-a').map((area) => area.id)).toEqual(['talent', 'work', 'wealth'])
     expect(areasOfPart('natal', false, 'areas-b').map((area) => area.id)).toEqual(['relations', 'daeun'])
+    expect(areasOfPart('compatibility', false, 'areas-a').map((area) => area.id)).toEqual(['talk', 'fill', 'friction'])
+    expect(areasOfPart('compatibility', false, 'areas-b').map((area) => area.id)).toEqual(['daily', 'year'])
   })
 
   it('passes the mock parts of every theme through the schema and the checks, for an adult and a child', async () => {
-    for (const theme of THEME_IDS) {
-      for (const [who, charts] of [['adult', [chart]], ['child', [child]]] as const) {
+    for (const theme of LONG) {
+      for (const who of ['adult', 'child'] as const) {
         const provider = new PartProvider()
-        const outcome = await run({ provider, theme, charts: [...charts] })
+        const outcome = await run({ provider, theme, charts: chartsFor(theme, who) })
         const label = `${theme} ${who}`
         expect(outcome.attempts, label).toBe(1)
         const areas = areasOf(theme, who === 'child')
         expect(outcome.reading.sections.map((section) => section.title), label).toEqual([
-          '타고난 결',
+          openingSectionOf(theme).title,
           ...areas.map((area) => area.title),
           ...(hasMonths(theme) ? ['좋은 때와 조심할 때'] : []),
         ])
@@ -113,7 +122,7 @@ describe('a long reading in parts', () => {
 
   it('keeps adult words out of every card title and prompt line a child gets', () => {
     const adultWord = /연애|연인|썸|데이트|고백|이별|결혼|배우자|애인|투자|계약|주식|부동산|대출|취업/
-    for (const theme of THEME_IDS) {
+    for (const theme of LONG) {
       for (const area of areasOf(theme, true)) {
         expect(area.title, `${theme} ${area.id}`).not.toMatch(adultWord)
         expect(area.focus, `${theme} ${area.id}`).not.toMatch(adultWord)
@@ -227,7 +236,12 @@ describe('a long reading in parts', () => {
       approxChars: 5000,
     })
     expect(outlineOf('natal', false)?.sections).toEqual(['총평', '타고난 결', '재능', '일과 자리', '돈의 결', '사람 사이', '대운의 흐름', '행운과 습관'])
-    expect(outlineOf('compatibility', false)).toBeNull()
+    expect(outlineOf('compatibility', false)).toEqual({
+      sections: ['총평', '두 사람의 결', '말과 마음', '서로 채움', '부딪힐 때', '함께하는 날', '2027 둘의 해', '행운과 습관'],
+      approxChars: 4000,
+    })
+    // 어린 손님 쌍도 같은 칸 제목이다(볼 것만 친구·가족 말로 바뀐다).
+    expect(outlineOf('compatibility', true)).toEqual(outlineOf('compatibility', false))
   })
 
   it('asks again only for the part that failed, with the reason', async () => {
@@ -314,12 +328,38 @@ describe('a long reading in parts', () => {
     expect(natal.outline).toEqual(outlineOf('natal', false))
     expect(natal.reading.months).toBeUndefined()
     expect(natal.reading.sections.map((section) => section.id)).toEqual(['natal', 'talent', 'work', 'wealth', 'relations', 'daeun'])
-    // 한 번에 받는 궁합에는 차례가 없다.
-    const pair = await app.request('/v1/readings/compatibility', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ personA: person, personB: { ...person, nickname: '별', gender: 'male', date: '1990-05-15' } }),
-    })
-    expect(readingResponseSchema.parse(await pair.json()).outline).toBeUndefined()
+    // 궁합의 본편도 긴 본편이라 차례와 열쇠말이 온다. 미리보기에도 차례가 온다.
+    const postPair = (preview: boolean) =>
+      app.request('/v1/readings/compatibility', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ personA: person, personB: { ...person, nickname: '별', gender: 'male', date: '1990-05-15' }, preview }),
+      })
+    const pair = readingResponseSchema.parse(await (await postPair(false)).json())
+    expect(pair.outline).toEqual(outlineOf('compatibility', false))
+    expect(pair.reading.keywords).toHaveLength(3)
+    expect(pair.reading.sections.map((section) => section.id)).toEqual(['people', 'talk', 'fill', 'friction', 'daily', 'year'])
+    expect(pair.reading.scores.map((score) => score.label)).toEqual(['말과 마음', '서로 채움', '부딪힐 때', '함께하는 날', '2027 둘의 해'])
+    expect(pair.reading.lucky.note).toBeTruthy()
+    // 손님 라벨은 닉네임으로 바뀐다.
+    expect(JSON.stringify(pair.reading)).not.toMatch(/첫째 손님|둘째 손님/)
+    const pairPreview = readingResponseSchema.parse(await (await postPair(true)).json())
+    expect(pairPreview.outline).toEqual(pair.outline)
+    expect(pairPreview.reading.keywords).toBeUndefined()
+  })
+})
+
+describe('the long compatibility reading', () => {
+  it('checks the basis lines of each area part against the two people, and retries only that part', async () => {
+    // 子는 두 사람 어디에도 없다. 자·오 충은 [두 사람 사이]에도, 한 사람의 원국 안에도 없는 관계다.
+    const spoil = (value: Record<string, { basis: string }>) => ({ ...value, talk: { ...value.talk, basis: '일간 을·경 · 자·오 충' } })
+    const provider = new PartProvider({ 'areas-a': [spoil] })
+    const logs: Array<Record<string, unknown>> = []
+    const outcome = await run({ provider, theme: 'compatibility', charts: [chart, other], log: (entry) => logs.push(entry as never) })
+    expect(outcome.attempts).toBe(2)
+    expect(['opening', 'areas-a', 'areas-b'].map((part) => provider.calls(part as PartId))).toEqual([1, 2, 1])
+    const invalid = logs.filter((entry) => entry.event === 'reading_invalid')
+    expect(invalid.map((entry) => entry.part)).toEqual(['areas-a'])
+    expect(invalid[0].reason).toBe('근거 줄에 [두 사람 사이]에 없는 관계가 있습니다.')
   })
 })
