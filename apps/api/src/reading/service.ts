@@ -1,3 +1,4 @@
+import type { PairRelationship } from '@byeolsamak/contracts'
 import type { Chart } from '@byeolsamak/saju-engine'
 import { readingCacheKey } from '../cache/key.js'
 import type { ReadingCache } from '../cache/memory.js'
@@ -7,6 +8,7 @@ import { checkMinorReading, readingIsMinor } from './age.js'
 import { checkClaims, checkPairClaims, checkUncertain } from './claims.js'
 import { renderForGuests } from './facts.js'
 import { toGeminiSchema } from './gemini-schema.js'
+import { checkRelationship } from './relationship-check.js'
 import { normalizeReading } from './normalize.js'
 import { mergeParts, planParts, type PartPlan } from './parts.js'
 import { personaChecks } from './persona-checks.js'
@@ -83,6 +85,8 @@ export interface GenerateArgs {
   charts: Chart[]
   /** intro·outro의 목소리. 없으면 기본 페르소나이고 프롬프트와 캐시 키가 persona를 받기 전과 같다. 권한 검사는 부르는 쪽(api/app.ts)이 한다. */
   persona?: PersonaId
+  /** 궁합에서 손님이 고른 두 사람의 사이. 프롬프트에 들어가므로 캐시 키는 따로 손대지 않아도 갈린다. */
+  relationship?: PairRelationship
   provider: LlmProvider
   cache: ReadingCache
   ttlSeconds: number
@@ -120,7 +124,7 @@ export async function generateReading(args: GenerateArgs): Promise<ReadingOutcom
         model: args.provider.model,
         theme: args.theme,
         preview: args.preview,
-        prompt: buildMessages({ theme: args.theme, preview: args.preview, charts: args.charts, part: plan.id, persona }).map(
+        prompt: buildMessages({ theme: args.theme, preview: args.preview, charts: args.charts, part: plan.id, persona, relationship: args.relationship }).map(
           (message) => message.content,
         ),
         ...(persona === DEFAULT_PERSONA_ID ? {} : { persona }),
@@ -230,7 +234,7 @@ async function producePart(
   // 나눠 받는 풀이는 어느 조각의 일인지 로그에 적는다.
   const log: LogFn = split ? (entry) => base({ ...entry, part: plan.id }) : base
   const responseSchema = toGeminiSchema(plan.schema)
-  const input = { theme: args.theme, preview: args.preview, charts: args.charts, part: plan.id, persona }
+  const input = { theme: args.theme, preview: args.preview, charts: args.charts, part: plan.id, persona, relationship: args.relationship }
   const context = promptContext(input)
   const done = await runAttempts<unknown>({
     started,
@@ -246,7 +250,7 @@ async function producePart(
         timeoutMs,
         context,
       }),
-    check: (text, truncated) => validate(text, truncated, plan, args.charts, persona),
+    check: (text, truncated) => validate(text, truncated, plan, args.charts, persona, args.relationship),
   })
   await writeCache(args, key, done.value)
   // 나눠 받는 풀이는 조각마다 걸린 시간과 토큰을 남긴다. 어느 조각이 시한을 끌어당기는지 여기서 본다.
@@ -354,6 +358,7 @@ function validate(
   plan: PartPlan,
   charts: Chart[],
   persona: PersonaId,
+  relationship: PairRelationship | undefined,
 ): { ok: true; value: unknown } | { ok: false; reason: string; logReason?: string } {
   const parsed = parseModelJson(text)
   if (!parsed.ok) {
@@ -369,6 +374,8 @@ function validate(
     const result = check(lifted, charts)
     if (!result.ok) return result
   }
+  const related = checkRelationship(lifted, charts, relationship)
+  if (!related.ok) return related
   return { ok: true, value: shaped.data }
 }
 

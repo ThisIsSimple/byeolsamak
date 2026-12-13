@@ -1,5 +1,8 @@
 import type { PriceRates } from '../llm/pricing.js'
 import { TODAY_FORTUNE } from '@byeolsamak/contracts'
+import type { PairRelationship } from '@byeolsamak/contracts'
+import type { Chart } from '@byeolsamak/saju-engine'
+import { allAdultsIn2027, readingIsMinor } from './age.js'
 
 export const THEME_IDS = [
   'new-year-2027',
@@ -306,7 +309,7 @@ export const THEMES: Record<ThemeId, Theme> = {
 /**
  * 궁합의 긴 본편. 궁합은 주제가 아니라(THEME_IDS, GET /themes에 없다) 따로 둔다. 달 표는 없다.
  * 칸은 [두 사람 사이](facts.ts의 pairFacts)를 재료로 읽는다. 제목은 게이지 이름표라 손님 라벨을 넣지 않는다
- * (라벨은 닉네임으로 바뀌어 이름표가 길어진다). 관계의 종류(연인, 친구, 가족)는 받지 않으므로 어느 쪽으로도 단정하지 않는다.
+ * (라벨은 닉네임으로 바뀌어 이름표가 길어진다). 칸은 관계(PAIR_RELATIONSHIP_LINES)와 무관하게 같으므로 제목과 볼 것은 어느 쪽으로도 단정하지 않는다.
  * approxChars는 Gemini 실측의 최솟값(2026-12-11, 여덟 쌍, 4,184자)보다 크지 않게 둔다. docs/compatibility-pair.md.
  */
 const PAIR_FRICTION = "[두 사람 사이]의 충·형·파·해·원진·천간충과 일간끼리의 극으로 본 부딪히기 쉬운 자리와 푸는 법. 그런 맞물림이 없으면 성향의 차이로 쓴다"
@@ -345,6 +348,33 @@ export const PAIR_LONG: LongTheme = {
     shape:
       '첫째 손님 3~4문장, 이어서 둘째 손님 3~4문장(합쳐 450자 이상)으로 사람마다 따로 쓴다. 두 사람을 섞거나 평균내지 않는다. 사람마다 남들이 보는 모습과 속마음, 힘이 나는 때와 지치는 때를 쓴다.',
   },
+}
+
+/**
+ * 손님이 두 사람의 사이를 골랐을 때 궁합 지시문 뒤에 붙는 줄. 고르지 않았으면 아무것도 붙지 않는다.
+ * 장면의 보기를 적지 않는다(모델이 그대로 옮겨 쓴다). 연인 줄에는 사락이 거절하는 낱말(결혼, 이별)을 적지 않는다.
+ * 받지 않은 것(누가 부모인지, 누가 윗사람인지, 사귄 기간)은 지어내지 않게 한다.
+ */
+export const PAIR_RELATIONSHIP_LINES: Record<PairRelationship, string> = {
+  lover:
+    '두 사람은 연인 또는 부부 사이다. 모든 칸의 장면, 생기기 쉬운 일, 해 볼 일을 친구나 동료가 아니라 연인이라서 겪는 일로 쓴다. 칸마다 애정을 주고받는 방식, 서운함과 질투, 둘만의 시간과 거리 가운데 그 칸에 맞는 것을 담는다. [자리]의 장면도 연인과 함께 있는 순간으로 옮긴다. 함께한 기간, 같이 사는지, 지금 어느 단계인지는 받지 않았으니 단정하지 않는다.',
+  friend:
+    '두 사람은 친구 사이다. 모든 칸의 장면, 생기기 쉬운 일, 해 볼 일을 친구로 지낼 때의 일로 쓴다. 연애, 썸, 데이트, 결혼은 쓰지 않는다.',
+  family:
+    '두 사람은 가족 사이다. 모든 칸의 장면, 생기기 쉬운 일, 해 볼 일을 가족으로 지낼 때의 일로 쓴다. 누가 부모이고 자녀인지, 형제자매인지는 받지 않았으니 단정하지 않는다. 함께 사는지 따로 사는지는 받지 않았으니, 어느 쪽이어도 겪는 일과 할 수 있는 일만 쓴다. 연애, 썸, 데이트, 결혼은 쓰지 않는다.',
+  coworker:
+    '두 사람은 함께 일하는 사이다. 모든 칸의 장면, 생기기 쉬운 일, 해 볼 일을 같이 일할 때의 일로 쓴다. 누가 윗사람인지는 받지 않았으니 단정하지 않는다. 연애, 썸, 데이트, 결혼은 쓰지 않는다.',
+}
+
+/**
+ * 프롬프트와 검사에 실제로 쓰는 관계. 받지 않는 관계는 고르지 않은 것처럼 읽는다.
+ * 연인은 두 사람이 모두 성인일 때만 본다(age.ts의 ADULT_MIN_AGE). 15세 기준으로 열면 청소년과 어른을 연인으로 읽는다.
+ * 동료는 2027년 세는나이 15세 미만이 든 쌍에서 보지 않는다.
+ */
+export function pairRelationshipOf(relationship: PairRelationship | undefined, charts: Chart[]): PairRelationship | undefined {
+  if (relationship === 'lover' && !allAdultsIn2027(charts)) return undefined
+  if (relationship === 'coworker' && readingIsMinor(charts)) return undefined
+  return relationship
 }
 
 /** 긴 본편의 정의. 다섯 주제와 궁합. areas가 없는 주제(없지만, 새로 만들면)는 null이라 한 번에 받는다. */

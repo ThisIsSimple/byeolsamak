@@ -128,7 +128,7 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 4. 프롬프트에 간지를 새로 만들라는 문장을 넣지 않는다. 원국 라벨(연주·월주·일주·시주)은 그 사람의 원국에만 붙인다.
 5. `npm test`와 `LLM_PROVIDER=mock npm run eval`이 통과해야 한다.
 
-궁합은 주제가 아니라 `POST /v1/readings/compatibility`다(`THEME_IDS`에 없다). 본편은 긴 본편이고 칸은 `themes.ts`의 `PAIR_LONG`이 정한다(`longThemeOf('compatibility')`). 두 차트를 평균내지 않는다. 두 사람 사이의 관계는 `calculatePair()`가 계산해 프롬프트의 `[두 사람 사이]`와 응답의 `pair`에 싣고, 모델은 그 값만 인용한다(근거 줄은 `checkPairClaims`가 본다). 궁합의 프롬프트·검사를 고치면 `COMPATIBILITY_PROMPT_VERSION`(`apps/api/src/version.ts`)만 올리고, `pair.ts`의 규칙을 고치면 `CALC_VERSION`을 올린다. [docs/compatibility-pair.md](docs/compatibility-pair.md).
+궁합은 주제가 아니라 `POST /v1/readings/compatibility`다(`THEME_IDS`에 없다). 본편은 긴 본편이고 칸은 `themes.ts`의 `PAIR_LONG`이 정한다(`longThemeOf('compatibility')`). 두 차트를 평균내지 않는다. 두 사람 사이의 관계는 `calculatePair()`가 계산해 프롬프트의 `[두 사람 사이]`와 응답의 `pair`에 싣고, 모델은 그 값만 인용한다(근거 줄은 `checkPairClaims`가 본다). 궁합의 프롬프트·검사를 고치면 `COMPATIBILITY_PROMPT_VERSION`(`apps/api/src/version.ts`)만 올리고, `pair.ts`의 규칙을 고치면 `CALC_VERSION`을 올린다. 손님은 두 사람의 사이를 `relationship`(`lover`, `friend`, `family`, `coworker`)으로 고를 수 있고 선택이다. 지시문 한 줄(`PAIR_RELATIONSHIP_LINES`)만 바뀌고 칸과 계산은 같다. `lover`는 두 사람이 모두 2027년 세는나이 21세 이상일 때만, `coworker`는 15세 미만이 없을 때만 본다(`pairRelationshipOf`). 받은 값이라 응답과 로그에 남기지 않는다. [docs/compatibility-pair.md](docs/compatibility-pair.md).
 
 일일 풀이도 주제가 아니라 `POST /v1/readings/daily`다. `THEME_IDS`와 `GET /v1/themes`에 넣지 않는다(화면이 버튼으로 그리지 않는다). 이 경로에서만 `gender`, `nickname`이 선택이고(`birthplace`는 모든 경로에서 선택) `time` 대신 시진(`hourBranch`)을 받는다. 그날의 일진과 오행(`today`)은 `calculateToday()`가, 원국은 `calculateDailyChart()`가 만든다. 대운은 계산하지 않는다. `line` 60자, `body` 200자를 넘으면 자르지 않고 한 번 다시 받고, 또 넘으면 502다. 프롬프트를 고치면 `DAILY_PROMPT_VERSION`(`apps/api/src/version.ts`)만 올린다. 모양은 [docs/reading-schema.md](docs/reading-schema.md).
 
@@ -145,6 +145,7 @@ Gemini 실측은 README의 명령을 그대로 쓴다. 키가 없는데 `LLM_PRO
 - `apps/api/test/daily.test.ts`와 `packages/saju-engine/test/daily.test.ts`는 일일 풀이(프로덕션 앱과 샌드박스), 시진으로 세운 시주, 없는 음력 날짜의 400, 일일 풀이의 캐시 키와 골든(`apps/api/fixtures/sandbox-golden-daily.json`)을 본다.
 - `packages/saju-engine/test/manse.test.ts`는 만세력과 오늘의 운세 점수를, `apps/api/test/today-score.test.ts`는 `/v1/manse`·`/v1/readings/today-score`·`/v1/glossary`(응답 모양, 개인 정보, 재시도, 캐시, 인증, 샌드박스, 용어 풀이의 길이·말투·빠진 낱말)를 본다.
 - `packages/saju-engine/test/pair.test.ts`와 `apps/api/test/pair.test.ts`는 궁합의 두 사람 사이를 본다: 알려진 짝, 사람을 바꾸면 거울처럼 바뀌는지, 두 사람에 걸친 삼합을 만들지 않는지, 시간 모름·갈리는 기둥을 빼는지, 채움의 문턱, `[두 사람 사이]`에 한자가 없는지, 근거 줄 검사, 응답의 `pair`.
+- `apps/api/test/relationship.test.ts`는 궁합의 `relationship`을 본다: 지시문 줄과 그 해시, 어린 손님이 든 쌍과 연인의 성인 기준, 연애 낱말 검사, 캐시가 갈리는지, 값을 되돌려 적지 않는지, 샌드박스.
 - `apps/api/test/live-auth.test.ts`는 프로덕션의 키 → 토큰 → Bearer 인증을, `apps/api/test/personas.test.ts`는 페르소나 등록부·권한·사락 검사와 기본 풀이의 프롬프트 해시(다섯 주제, 산타 선물, 궁합을 따로)를, `apps/api/test/sandbox.test.ts`는 스테이징 샌드박스와 그 골든을 본다. `apps/web/test/worker.test.ts`는 화면 Worker가 `/v1/*`을 넘기는 방식을 본다.
 - 샌드박스 골든(`apps/api/fixtures/sandbox-golden*.json`)의 `expect`는 손으로 고치지 않는다. 응답 모양이나 계산 버전을 일부러 바꿨을 때 `UPDATE_GOLDEN=1 npx vitest run test/sandbox.test.ts test/personas.test.ts`, `UPDATE_GOLDEN_DAILY=1 npx vitest run test/daily.test.ts`로 다시 만들고, `daily.test.ts`가 적어 둔 두 파일의 해시를 같이 고친다.
 - 화면은 스크린샷으로 본다. 방법은 `byeolsamak-design` 스킬의 검증 절.

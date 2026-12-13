@@ -44,9 +44,17 @@ export const readingBodySchema = z.object({
   persona: personaField,
 })
 
+/**
+ * 궁합의 두 사람이 어떤 사이인지. 손님이 고른 값이고 선택이다. 없으면 어느 사이인지 단정하지 않고 읽는다.
+ * lover는 연인·부부, family는 부모·자녀·형제자매 같은 가족, coworker는 함께 일하는 사이다.
+ */
+export const PAIR_RELATIONSHIPS = ['lover', 'friend', 'family', 'coworker'] as const
+export type PairRelationship = (typeof PAIR_RELATIONSHIPS)[number]
+
 export const compatibilityBodySchema = z.object({
   personA: personSchema,
   personB: personSchema,
+  relationship: z.enum(PAIR_RELATIONSHIPS).optional(),
   preview: z.boolean().optional(),
   options: optionsSchema,
   persona: personaField,

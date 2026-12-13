@@ -1,3 +1,4 @@
+import { PAIR_RELATIONSHIPS, type PairRelationship } from '@byeolsamak/contracts'
 import './styles.css'
 import { startFlow } from './flow.js'
 import { hasAnyInput, loadPerson, fill, personFields, placeList, wirePerson } from './form.js'
@@ -6,6 +7,12 @@ import { themeArt, themeById } from './themes.js'
 import { dateBadge, mountChrome } from './ui.js'
 
 mountChrome('두 사람 생일을 차례로 알려 줘요.')
+
+/** 두 사람의 사이. 빈 값은 '선택 안 함'이고 요청에 싣지 않는다. */
+const RELATIONSHIP_LABELS: Record<PairRelationship, string> = { lover: '연인·부부', friend: '친구', family: '가족', coworker: '동료' }
+const relationshipChips = [['', '선택 안 함'], ...PAIR_RELATIONSHIPS.map((id) => [id, RELATIONSHIP_LABELS[id]])]
+  .map(([value, label]) => `<label class="chip"><input type="radio" name="relationship" value="${value}"${value ? '' : ' checked'} /><span>${label}</span></label>`)
+  .join('')
 
 const theme = themeById('compatibility')
 const form = document.querySelector('#pair')
@@ -23,6 +30,10 @@ if (theme && form instanceof HTMLFormElement && fields && head) {
       </div>
     </div>`
   fields.innerHTML = `
+    <div class="field">
+      <span class="field__label" id="f-relationship">둘은 어떤 사이인가요 <small>선택</small></span>
+      <div class="chips chips--wrap" role="radiogroup" aria-labelledby="f-relationship" data-testid="relationship">${relationshipChips}</div>
+    </div>
     <div class="tabs" role="tablist" aria-label="누구의 생일인가요">
       <button class="tab" type="button" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true">나</button>
       <button class="tab" type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false" tabindex="-1">상대</button>
@@ -64,6 +75,10 @@ if (theme && form instanceof HTMLFormElement && fields && head) {
     form,
     theme: () => 'compatibility',
     people: ['', 'b_'],
+    relationship: () => {
+      const picked = new FormData(form).get('relationship')
+      return PAIR_RELATIONSHIPS.find((id) => id === picked)
+    },
     // 상대 칸을 아직 열어 보지 않았으면 오류 문장 없이 상대 탭으로 넘긴다
     quiet: (prefix) => prefix === 'b_' && active === '' && !hasAnyInput(form, 'b_'),
     onInvalid: (prefix) => show(prefix),

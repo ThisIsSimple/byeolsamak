@@ -6,6 +6,9 @@ import type { ThemeId } from './themes.js'
 /** 2027 세는나이. 만 나이가 아니다. */
 export const MINOR_MAX_AGE = 15
 
+/** 연인으로 읽어도 되는 2027 세는나이. 2027년에 만 19세가 되는 해까지 태어난 사람이다(청소년보호법의 청소년이 아니다). */
+export const ADULT_MIN_AGE = 21
+
 const ADULT_THEMES = new Set<ThemeId>(['love-2027', 'christmas-love', 'money-work-2027'])
 
 const ADULT_WORD = /연애|연인|썸|데이트|고백|이별|결혼|배우자|애인|투자|계약|주식|부동산|대출|취업/
@@ -16,6 +19,10 @@ export function isMinorIn2027(chart: Chart): boolean {
 
 export function readingIsMinor(charts: Chart[]): boolean {
   return charts.some(isMinorIn2027)
+}
+
+export function allAdultsIn2027(charts: Chart[]): boolean {
+  return charts.every((chart) => chart.daeun.activeIn2027.koreanAge >= ADULT_MIN_AGE)
 }
 
 export function isAdultTheme(theme: ThemeId | 'compatibility'): boolean {
