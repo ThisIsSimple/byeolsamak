@@ -1,4 +1,5 @@
 /** 입력 → 기다림 → 결과. 세 페이지가 같은 흐름을 쓴다. */
+import type { PairRelationship } from '@byeolsamak/contracts'
 import { ReadingRequestError, postReading, postTodayFortune, readBirth, readPerson } from './api.js'
 import { fill, savePerson, validatePerson, type StoredPerson } from './form.js'
 import { renderLoader, renderResult, renderTodayResult } from './render.js'
@@ -18,6 +19,8 @@ export interface FlowConfig {
   quiet?: (prefix: string) => boolean
   /** 읽어 줄 캐릭터를 고르는 화면이면 고른 값. 없으면 persona를 보내지 않는다(Worker가 여울이로 맞춘다). */
   persona?: () => Character
+  /** 궁합에서 손님이 고른 두 사람의 사이. 고르지 않았으면 undefined이고 보내지 않는다. */
+  relationship?: () => PairRelationship | undefined
 }
 
 const MIN_WAIT_MS = 900
@@ -67,7 +70,10 @@ export function startFlow(config: FlowConfig): void {
         const second = people.length === 2 ? readPerson(form, people[1]) : null
         // 둘 다 이름을 비우면 두 번째 사람은 "상대"로 부른다
         if (second && second.nickname === first.nickname) second.nickname = `${first.nickname === '손님' ? '' : first.nickname + '의 '}상대`
-        const body = second ? { personA: first, personB: second, preview } : { person: first, preview, ...personaField }
+        const relationship = second ? config.relationship?.() : undefined
+        const body = second
+          ? { personA: first, personB: second, preview, ...(relationship ? { relationship } : {}) }
+          : { person: first, preview, ...personaField }
         const [payload] = await Promise.all([postReading(`/readings/${theme}`, body), wait(MIN_WAIT_MS)])
         bright = renderResult(result, payload, theme, second ? [first.nickname, second.nickname] : [first.nickname])
       }

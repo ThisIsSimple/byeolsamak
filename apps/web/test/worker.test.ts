@@ -76,6 +76,13 @@ describe('web worker proxy', () => {
     }
   })
 
+  it('forwards the compatibility relationship untouched', async () => {
+    const { env, calls } = fakeEnv()
+    await worker.fetch(post('/v1/readings/compatibility', JSON.stringify({ personA: {}, personB: {}, relationship: 'friend' })), env)
+    const call = calls.find((item) => item.path === '/v1/readings/compatibility')
+    expect(JSON.parse(call?.body ?? '{}').relationship).toBe('friend')
+  })
+
   it('never sends the key or the token back to the browser', async () => {
     const { env } = fakeEnv()
     const response = await worker.fetch(post('/v1/readings/natal', JSON.stringify({ person: {}, note: 'x' })), env)

@@ -189,6 +189,7 @@ export function createApp(deps: AppDeps) {
         preview: parsed.data.preview === true,
         charts,
         persona: persona.id,
+        relationship: parsed.data.relationship,
       })
       return c.json(toResponse(outcome, c.get('requestId'), persona.requested, calculatePair(charts[0], charts[1])))
     } catch (error) {

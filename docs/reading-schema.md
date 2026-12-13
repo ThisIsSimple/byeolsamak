@@ -139,6 +139,8 @@
 
 궁합의 프롬프트에는 두 사람의 사실 뒤에 `[두 사람 사이]` 묶음이 붙는다. 엔진의 `calculatePair()`가 계산한 일간끼리, 일지끼리, 띠끼리, 그 밖의 맞물림, 서로 채워 주는 오행을 한글로 적는다. 근거 줄의 보기도 `일간 ○·○ · 일지 ○·○ 육합`으로 바뀐다. 자세한 것은 [compatibility-pair.md](compatibility-pair.md).
 
+궁합 요청은 `personA`, `personB` 옆에 선택 값 `relationship`(`lover`, `friend`, `family`, `coworker`)을 받는다. 프롬프트의 주제 문장 뒤에 그 사이의 지시 한 줄이 붙고, 응답의 모양은 같다. 값을 되돌려 적지 않는다. [두 사람의 사이](compatibility-pair.md#두-사람의-사이-relationship).
+
 ## 사실 검사
 
 `apps/api/src/reading/claims.ts`가 본편과 미리보기를 같이 본다.

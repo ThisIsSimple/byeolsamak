@@ -1,3 +1,4 @@
+import type { PairRelationship } from '@byeolsamak/contracts'
 import { calculatePair, type Chart } from '@byeolsamak/saju-engine'
 import type { LlmMessage } from '../llm/types.js'
 import { readingIsMinor } from './age.js'
@@ -5,6 +6,7 @@ import { chartFacts, guestFactLine, guestLabels, pairFacts, wantsMonths } from '
 import {
   CHILD_INSTRUCTIONS,
   NATAL_SECTION,
+  PAIR_RELATIONSHIP_LINES,
   THEMES,
   TIMING_SECTION,
   areasOf,
@@ -15,6 +17,7 @@ import {
   longThemeOf,
   longWording,
   openingSectionOf,
+  pairRelationshipOf,
   partsOf,
   type Area,
   type PartId,
@@ -31,6 +34,8 @@ export interface PromptInput {
   part?: PartId
   /** intro·outro의 목소리. 없으면 기본 페르소나(여울이)이고, 프롬프트는 persona를 받기 전과 한 글자도 다르지 않다. */
   persona?: PersonaId
+  /** 궁합에서 손님이 고른 두 사람의 사이. 없으면 프롬프트는 이 값을 받기 전과 한 글자도 다르지 않다. */
+  relationship?: PairRelationship
   retry?: { reason: string; previous: string }
 }
 
@@ -207,6 +212,7 @@ function userPrompt(input: PromptInput): string {
   const moments = momentsFor(input, part)
   return [
     themeText(input.theme, minor, input.preview),
+    relationshipText(input),
     minor ? '손님 중 2027년 세는나이가 15세 미만인 사람이 있다. 연애, 투자, 계약, 취업을 다루지 않고 친구, 가족, 공부, 용돈으로 쓴다.' : '',
     part === 'whole' ? wholeShape(input, voice) : partShape(input, part, minor, voice),
     ...(writesIntro && voice.scene ? ['[장면]', sceneFor(input)] : []),
@@ -218,6 +224,13 @@ function userPrompt(input: PromptInput): string {
   ]
     .filter(Boolean)
     .join('\n')
+}
+
+/** 궁합의 주제 문장 바로 뒤에 붙는 관계 줄. 미리보기, 한 번에 받는 본편, 긴 본편의 모든 조각이 같이 받는다. */
+function relationshipText(input: PromptInput): string {
+  if (input.theme !== 'compatibility') return ''
+  const relationship = pairRelationshipOf(input.relationship, input.charts)
+  return relationship ? PAIR_RELATIONSHIP_LINES[relationship] : ''
 }
 
 /** 한 번에 받는 풀이의 모양. intro·outro 칸 옆의 안내는 페르소나가 정한다(없으면 괄호를 붙이지 않는다). */

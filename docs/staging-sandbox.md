@@ -15,6 +15,8 @@
 
 궁합 응답의 `pair`(두 사람 사이)는 모델 없이 계산만 하므로 프로덕션과 같은 값이 온다([compatibility-pair.md](compatibility-pair.md)). 궁합의 시드에는 응답 모양 표시(`pairShape`)가 들어가, `pair`가 없던 때의 ETag로는 304가 나지 않는다.
 
+궁합의 `relationship`(`lover`, `friend`, `family`, `coworker`)은 프로덕션과 같이 받고 검증한다(목록 밖의 값은 400). 문장 틀은 관계를 반영하지 않아 어느 값이든 같은 응답이다. 관계에 따라 풀이가 달라지는 것은 프로덕션에서만 확인할 수 있다.
+
 페르소나(`GET /v1/personas`, 요청 본문의 `persona`, 400 `unknown_persona`)도 프로덕션과 같다. 인증은 `GET /v1/themes`와 같다. 샌드박스에서의 시드, ETag, `[샌드박스 예시]` 표시는 [personas.md](personas.md).
 
 ## 인증
